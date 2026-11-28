@@ -160,6 +160,164 @@ button:focus-visible,input:focus-visible{outline:3px solid var(--ic);outline-off
 [data-theme=jahili] #toast{background:#2B1A0E;color:#F2D48A;border:2px solid #C79A4A;border-radius:4px}
 [data-theme=jahili] :is(.xc,.xp){border-radius:5px;background:#F0E1B6}
 .t-jahili i{background:linear-gradient(135deg,#E8D5A8 50%,#6B3B1A 50%)}
+/* ===== قائمة الألعاب: الطراز الأسود الفاخر ===== */
+.nx-g[hidden],.nx-grp[hidden],.nx-em[hidden]{display:none!important}
+:root:not(.z) body:has(.nx-wrap){background:#050506 fixed;color:#efe6d0}
+:root:not(.z) body:has(.nx-wrap)::before{content:"";position:fixed;inset:-10%;z-index:-1;pointer-events:none;background:radial-gradient(55% 38% at 85% 2%,rgba(109,74,255,.20),transparent 70%),radial-gradient(50% 36% at 8% 92%,rgba(201,162,75,.12),transparent 70%),radial-gradient(70% 50% at 50% 50%,transparent 55%,rgba(0,0,0,.7));animation:nxfog 18s ease-in-out infinite alternate}
+:root:not(.z) body:has(.nx-wrap)::after{content:none}
+:root:not(.z) body:has(.nx-wrap) header{background:rgba(5,5,6,.72);backdrop-filter:blur(14px);-webkit-backdrop-filter:blur(14px);border-radius:0;border:0;border-bottom:1px solid rgba(201,162,75,.28);box-shadow:none;animation:none;padding-bottom:12px}
+:root:not(.z) body:has(.nx-wrap) header::after{content:none}
+:root:not(.z) body:has(.nx-wrap) header h1{font:700 1.2rem 'Reem Kufi',Cairo,sans-serif;letter-spacing:.06em;text-shadow:none;background:linear-gradient(#f6e8c0,#c9a24b);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+:root:not(.z) body:has(.nx-wrap) header h1::before,:root:not(.z) body:has(.nx-wrap) header h1::after{content:none}
+:root:not(.z) body:has(.nx-wrap) header button{background:transparent;border:1px solid rgba(201,162,75,.45);border-radius:50%;color:#e8d3a0}
+:root:not(.z) body:has(.nx-wrap) nav{background:rgba(7,7,9,.88);backdrop-filter:blur(16px);-webkit-backdrop-filter:blur(16px);border:0;border-top:1px solid rgba(201,162,75,.28);border-radius:0;box-shadow:none}
+:root:not(.z) body:has(.nx-wrap) nav button{color:#7d7666}:root:not(.z) body:has(.nx-wrap) nav button.on{color:#f0d68a;text-shadow:0 0 14px rgba(240,214,138,.5)}
+@keyframes nxfog{to{transform:translate3d(-3%,2%,0) scale(1.06)}}
+@keyframes nxsp{to{transform:rotate(360deg)}}@keyframes nxpu{50%{transform:scale(1.1);opacity:.8}}
+@keyframes nxpd{to{box-shadow:0 0 0 12px transparent}}@keyframes nxsh{to{background-position:0 0,-300% 0}}
+@keyframes nxin{from{opacity:0;transform:translateY(16px);filter:blur(6px)}}
+.nx-hd{text-align:center;padding:10px 0 4px}
+.nx-sig{position:relative;width:112px;height:112px;margin:0 auto 10px;display:grid;place-items:center;color:#e8c96f}
+.nx-sig::before,.nx-sig::after{content:"";position:absolute;border-radius:50%}
+.nx-sig::before{inset:0;border:1px dashed rgba(201,162,75,.55);animation:nxsp 40s linear infinite}
+.nx-sig::after{inset:12px;border:1px solid rgba(201,162,75,.4);box-shadow:0 0 30px rgba(201,162,75,.18),inset 0 0 24px rgba(201,162,75,.12)}
+.nx-sig .ic{width:44px;height:44px;filter:drop-shadow(0 0 10px rgba(232,201,111,.7));animation:nxpu 4s ease-in-out infinite}
+.nx-tag{font:700 1.9rem/1.3 'Reem Kufi',Cairo,sans-serif;background:linear-gradient(180deg,#fff6d8,#e0bd63 55%,#9b7424);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+.nx-sub{color:#8d8570;font-weight:600;font-size:.88rem}
+.nx-pl{display:flex;align-items:center;gap:12px;margin:16px 0 12px;padding:10px 14px;border:1px solid rgba(201,162,75,.25);border-radius:16px;background:linear-gradient(120deg,rgba(255,255,255,.04),rgba(255,255,255,.01));cursor:pointer;color:#e8d3a0}
+.nx-pl>.ic{color:#7d7666}
+.nx-av{display:flex}.nx-av i{width:30px;height:30px;border-radius:50%;display:grid;place-items:center;font:700 .85rem Cairo,sans-serif;font-style:normal;color:#e8d3a0;background:#0d0d11;border:1px solid rgba(201,162,75,.6);margin-inline-start:-9px}.nx-av i:first-child{margin:0}
+.nx-dot{width:10px;height:10px;margin:0 10px;border-radius:50%;background:#e8c96f;animation:nxpd 2s infinite}
+.nx-pt{flex:1;min-width:0;display:flex;flex-direction:column}.nx-pt b{font-size:.95rem}.nx-pt small{color:#8d8570;font-weight:600;font-size:.76rem}
+.nx-act{display:flex;gap:10px;margin-bottom:18px}
+.nx-btn{flex:1;min-width:0;display:flex;align-items:center;justify-content:center;gap:8px;padding:13px 10px;border-radius:16px;font:700 .95rem Cairo,sans-serif;color:#efe6d0;cursor:pointer;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;border:1px solid rgba(201,162,75,.35);background:rgba(255,255,255,.03)}
+.nx-btn.main{flex:1.6;border:1.5px solid transparent;color:#f6e8c0;background:linear-gradient(#0b0b0e,#0b0b0e) padding-box,linear-gradient(120deg,#6a4c12,#f3e2b0,#8f6a1f,#f3e2b0,#6a4c12) border-box;background-size:100% 100%,300% 100%;animation:nxsh 5s linear infinite;box-shadow:0 0 28px rgba(201,162,75,.12)}
+.nx-btn .ic{width:20px;height:20px;flex:none;color:#e8c96f}.nx-btn:active{transform:scale(.97)}
+.nx-q{display:flex;align-items:center;gap:8px;color:#8d8570;border-bottom:1px solid rgba(201,162,75,.3);padding:0 2px;margin-bottom:12px}.nx-q:focus-within{border-color:#e8c96f;color:#e8c96f}
+.nx-q input{border:0;background:none;color:#efe6d0;padding:10px 0;border-radius:0;font:600 .95rem Cairo,sans-serif}.nx-q input:focus-visible{outline:0}.nx-q input::placeholder{color:#6e6858}
+.nx-ch{display:flex;gap:8px;overflow-x:auto;margin:0 -16px 8px;padding:2px 16px 8px;scrollbar-width:none}.nx-ch::-webkit-scrollbar{display:none}
+.nx-ch button{flex:none;border:1px solid rgba(201,162,75,.3);background:transparent;color:#b3a98d;border-radius:20px;padding:5px 14px;font:700 .82rem Cairo,sans-serif;cursor:pointer}
+.nx-ch button.on{background:linear-gradient(135deg,#f3e2b0,#c9a24b);border-color:transparent;color:#1a1204}
+.nx-sec{display:flex;align-items:center;gap:10px;margin:18px 2px 12px;font:700 .95rem 'Reem Kufi',Cairo,sans-serif;color:#c9a24b;letter-spacing:.04em}
+.nx-sec::after{content:"";flex:1;height:1px;background:linear-gradient(270deg,rgba(201,162,75,.45),transparent)}.nx-sec em{font-style:normal;color:#6e6858;font-size:.8rem;order:1}
+.nx-ic{position:relative;flex:none;width:84px;height:84px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(201,162,75,.45);background:radial-gradient(circle,rgba(var(--ga),.30),rgba(var(--ga),.05) 65%,transparent 70%)}
+.nx-ic::before{content:"";position:absolute;inset:-7px;border-radius:50%;border:1px dashed rgba(201,162,75,.35);animation:nxsp 30s linear infinite}
+.nx-ic .ic{width:36px;height:36px;color:#f6ecd2;filter:drop-shadow(0 0 8px rgba(var(--ga),.9))}
+.nx-f{position:relative;overflow:hidden;display:flex;align-items:center;gap:18px;padding:20px 18px;border-radius:24px;cursor:pointer;border:1px solid rgba(201,162,75,.5);background:radial-gradient(120% 140% at 0% 0%,rgba(var(--ga),.26),transparent 60%),linear-gradient(160deg,#17171d,#08080b);box-shadow:0 24px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08),0 0 40px rgba(201,162,75,.08);animation:nxin .7s both}
+.nx-f::after,.nx-c::after{content:"";position:absolute;inset:5px;border:1px solid rgba(201,162,75,.14);border-radius:18px;pointer-events:none}
+.nx-f .nx-ic{width:104px;height:104px}.nx-f .nx-ic .ic{width:46px;height:46px}
+.nx-f .fav{position:absolute;top:12px;inset-inline-end:12px}
+.nx-fb{flex:1;min-width:0;display:flex;flex-direction:column;gap:6px;position:relative;z-index:1}.nx-fb small{color:#c9a24b;font:700 .78rem Cairo,sans-serif;letter-spacing:.12em}
+.nx-fb b{font:700 1.7rem/1.25 'Reem Kufi',Cairo,sans-serif;color:#f6ecd2}
+.nx-mt{display:flex;flex-wrap:wrap;align-items:center;gap:4px 12px;color:#8d8570;font-weight:700;font-size:.78rem}.nx-mt span{display:flex;align-items:center;gap:4px}
+.nx-cta{align-self:flex-start;margin-top:6px;display:flex;align-items:center;gap:6px;padding:8px 18px;border-radius:30px;background:linear-gradient(135deg,#f3e2b0,#c9a24b 55%,#8f6a1f);color:#1a1204;font-weight:900;font-size:.92rem;box-shadow:0 6px 20px rgba(201,162,75,.3)}.nx-cta .ic{color:#1a1204}
+.nx-grid{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.nx-c{position:relative;overflow:hidden;min-width:0;min-height:214px;display:flex;flex-direction:column;align-items:center;gap:10px;padding:12px 10px 14px;border-radius:20px;cursor:pointer;border:1px solid rgba(201,162,75,.32);background:radial-gradient(90% 60% at 50% 0%,rgba(var(--ga),.14),transparent 70%),linear-gradient(170deg,#15151b,#09090c);box-shadow:0 16px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06);animation:nxin .7s both;animation-delay:calc(var(--i)*70ms)}
+.nx-c:active,.nx-f:active{transform:scale(.97)}
+.nx-top{align-self:stretch;display:flex;justify-content:space-between;align-items:center;position:relative;z-index:1}.nx-no{font:700 .85rem 'Reem Kufi',Cairo,sans-serif;color:#c9a24b;letter-spacing:.1em;opacity:.85}
+.nx-nm{margin-top:auto;text-align:center;position:relative;z-index:1}.nx-nm b{display:block;font:700 1.08rem/1.35 'Reem Kufi',Cairo,sans-serif;color:#f6ecd2}.nx-nm .nx-mt{justify-content:center;margin-top:6px}
+.nx-st{color:#c9a24b}.nx-st i{width:6px;height:6px;border-radius:50%;background:currentColor;box-shadow:0 0 8px currentColor}
+.nx-bad{opacity:.55}.nx-bad .nx-st{color:#d4605a}
+.nx-lk{border-color:rgba(255,255,255,.08);background:repeating-linear-gradient(135deg,rgba(255,255,255,.025) 0 6px,transparent 6px 12px),linear-gradient(170deg,#101013,#060607)}
+.nx-lk .nx-ic,.nx-lk .nx-nm{opacity:.45}.nx-lk .nx-st{color:#7d7666}
+.nx-g .fav{width:30px;height:30px;padding:6px;border-radius:50%;background:rgba(255,255,255,.05);color:#8d8570}.nx-g .fav.on{color:#e8c96f;background:rgba(201,162,75,.15)}
+.nx-g .lockic{width:24px;height:24px;color:#c9a24b}
+.nx-g.hl{outline:2px solid #e8c96f;outline-offset:3px;box-shadow:0 0 40px rgba(232,201,111,.45);transform:scale(1.02)}
+.nx-em{text-align:center;color:#8d8570;padding:34px 10px;display:flex;flex-direction:column;align-items:center;gap:4px}.nx-em .ic{width:40px;height:40px;color:#c9a24b}.nx-em b{color:#efe6d0}
+:root:not(.z) .nx-wrap .zk{background:rgba(255,255,255,.03);border:1px solid rgba(201,162,75,.3);border-radius:20px;box-shadow:none;color:#e8d3a0;rotate:none}
+[data-theme=jahili] .nx-wrap .zk::before{content:none}
+.nx-wrap .zk :is(small,em){color:#8d8570}.nx-wrap .zi{color:#c9a24b}.nx-wrap .ver{color:#6e6858}
+/* ===== الطراز الأسود الفاخر لبقية الواجهات: النتائج، الأسماء، الإعدادات (نفس قائمة الألعاب) ===== */
+:root:not(.z) :is(.nx-wrap,.nx-set){--t:#efe6d0;--mut:#8d8570;--bd:rgba(201,162,75,.3);--card:#101015;--ic:#e8c96f;--gi:rgba(255,255,255,.05);--on:#1a1204;--pbg:linear-gradient(135deg,#f3e2b0,#c9a24b 55%,#8f6a1f);--sh:0 14px 30px rgba(0,0,0,.55);color:#efe6d0}
+:root:not(.z) body:has(.nx-wrap) #toast{background:rgba(12,12,16,.94);color:#f6ecd2;border:1px solid rgba(201,162,75,.45);border-radius:16px;box-shadow:0 12px 30px rgba(0,0,0,.6);-webkit-backdrop-filter:blur(10px);backdrop-filter:blur(10px)}
+@keyframes nxrp{50%{transform:scale(1.03);border-color:#e8c96f}}
+/* رأس الشاشة المصغّر */
+.nx-hd.nx-mini{padding:4px 0 2px}
+.nx-hd.nx-mini .nx-sig{width:84px;height:84px;margin-bottom:6px}
+.nx-hd.nx-mini .nx-sig::after{inset:9px}
+.nx-hd.nx-mini .nx-sig .ic{width:34px;height:34px}
+.nx-hd.nx-mini .nx-tag{font-size:1.6rem}
+/* عناوين وتسميات */
+:root:not(.z) .nx-wrap h2{margin:10px 0 2px;font:700 1.4rem 'Reem Kufi',Cairo,sans-serif;background:linear-gradient(180deg,#fff6d8,#e0bd63 55%,#9b7424);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+:root:not(.z) .nx-wrap h2::before,:root:not(.z) .nx-wrap h2::after{content:none}
+:root:not(.z) :is(.nx-wrap,.nx-set) .lbl{display:flex;align-items:center;gap:10px;margin:14px 2px 10px;font:700 .95rem 'Reem Kufi',Cairo,sans-serif;color:#c9a24b;letter-spacing:.04em}
+:root:not(.z) :is(.nx-wrap,.nx-set) .lbl::after{content:"";flex:1;height:1px;background:linear-gradient(270deg,rgba(201,162,75,.45),transparent)}
+:root:not(.z) .nx-wrap :is(.sec h4,h4.sub4){display:flex;align-items:center;gap:10px;margin:0 0 12px;font:700 .95rem 'Reem Kufi',Cairo,sans-serif;color:#c9a24b;letter-spacing:.04em}
+:root:not(.z) .nx-wrap h4.sub4{margin:18px 0 8px}
+:root:not(.z) .nx-wrap :is(.sec h4,h4.sub4)::after{content:"";flex:1;height:1px;background:linear-gradient(270deg,rgba(201,162,75,.45),transparent)}
+:root:not(.z) .nx-wrap summary{color:#e8d3a0;font-weight:700;cursor:pointer}
+/* البطاقات */
+:root:not(.z) .nx-wrap :is(.sec,.pc,.blb,.ses){position:relative;border:1px solid rgba(201,162,75,.32);border-radius:20px;background:radial-gradient(90% 60% at 50% 0%,rgba(201,162,75,.08),transparent 70%),linear-gradient(170deg,#15151b,#09090c);box-shadow:0 16px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.06)}
+:root:not(.z) .nx-wrap :is(.sec,.pc,.blb)::after{content:"";position:absolute;inset:4px;border:1px solid rgba(201,162,75,.12);border-radius:16px;pointer-events:none}
+:root:not(.z) .nx-wrap :is(.sec,.pc,.blb,.ses,.kp,li)::before{content:none}
+:root:not(.z) .nx-wrap .ses{border-color:rgba(201,162,75,.5);border-radius:22px;background:radial-gradient(120% 140% at 0% 0%,rgba(232,201,111,.16),transparent 60%),linear-gradient(160deg,#17171d,#08080b);box-shadow:0 24px 50px rgba(0,0,0,.7),inset 0 1px 0 rgba(255,255,255,.08),0 0 40px rgba(201,162,75,.08)}
+:root:not(.z) .nx-wrap .ses b{font-family:'Reem Kufi',Cairo,sans-serif;color:#f6ecd2}
+:root:not(.z) .nx-wrap .blb.top{border-color:rgba(232,201,111,.75);box-shadow:0 16px 32px rgba(0,0,0,.6),0 0 30px rgba(232,201,111,.16),inset 0 1px 0 rgba(255,255,255,.08)}
+:root:not(.z) .nx-wrap .ent{border-inline-start:3px solid var(--c)}
+:root:not(.z) .nx-wrap :is(.ph b,.blbn b,.pcol>b){font-family:'Reem Kufi',Cairo,sans-serif;color:#f6ecd2}
+:root:not(.z) .nx-wrap :is(.ph em,.blb em,.rec em){font-family:'Reem Kufi',Cairo,sans-serif;color:#e8c96f}
+/* تبويبات النتائج */
+:root:not(.z) .nx-wrap .btabs{gap:8px;margin:4px 0 16px;padding:0;border-radius:0;background:none}
+:root:not(.z) .nx-wrap .btabs button{display:flex;flex-direction:column;align-items:center;gap:4px;padding:10px 4px;border:1px solid rgba(201,162,75,.28);border-radius:16px;background:rgba(255,255,255,.03);color:#9d957f;font:700 .8rem Cairo,sans-serif}
+:root:not(.z) .nx-wrap .btabs button .ic{width:20px;height:20px;color:#c9a24b}
+:root:not(.z) .nx-wrap .btabs button.on{border-color:transparent;background:linear-gradient(135deg,#f3e2b0,#c9a24b 55%,#8f6a1f);color:#1a1204;box-shadow:0 6px 20px rgba(201,162,75,.28)}
+:root:not(.z) .nx-wrap .btabs button.on .ic{color:#1a1204}
+/* الشرائح */
+:root:not(.z) .nx-wrap .chip{padding:5px 14px;border:1px solid rgba(201,162,75,.3);border-radius:20px;background:transparent;color:#b3a98d;font:700 .82rem Cairo,sans-serif}
+:root:not(.z) .nx-wrap .hc .chip{padding:5px 14px;font-size:.82rem}
+:root:not(.z) .nx-wrap .chip.on{border-color:transparent;background:linear-gradient(135deg,#f3e2b0,#c9a24b);color:#1a1204;box-shadow:none}
+/* أرقام ومؤشرات */
+:root:not(.z) .nx-wrap .kp{border:1px solid rgba(201,162,75,.22);border-radius:14px;background:rgba(255,255,255,.03)}
+:root:not(.z) .nx-wrap .kp b{font:700 1.15rem 'Reem Kufi',Cairo,sans-serif;color:#f6ecd2}
+:root:not(.z) .nx-wrap .rk{border:1px solid rgba(201,162,75,.6);background:#0d0d11;color:#e8d3a0;font-family:'Reem Kufi',Cairo,sans-serif}
+:root:not(.z) .nx-wrap .rk.r0{border-color:transparent;background:linear-gradient(135deg,#f3e2b0,#c9a24b 55%,#8f6a1f);color:#1a1204}
+:root:not(.z) .nx-wrap .rk.r1{border-color:transparent;background:linear-gradient(135deg,#f1eee6,#b5b1a5 60%,#8a8678);color:#1a1204}
+:root:not(.z) .nx-wrap .rk.r2{border-color:transparent;background:linear-gradient(135deg,#e9b985,#b0722f 60%,#7a4a1d);color:#1a1204}
+:root:not(.z) .nx-wrap :is(.bar,.bht,.stk){background:rgba(255,255,255,.08)}
+:root:not(.z) .nx-wrap .bar:not(.thin) i{background:linear-gradient(90deg,#8f6a1f,#e8c96f)!important}
+:root:not(.z) .nx-wrap .lv{padding:2px 12px;border:1px solid rgba(201,162,75,.5);background:#17150e;background:color-mix(in srgb,var(--c) 28%,#0c0c10);color:#f6ecd2;font-family:'Reem Kufi',Cairo,sans-serif}
+:root:not(.z) .nx-wrap .pav{border:1px solid rgba(201,162,75,.6);background:#0d0d11;box-shadow:0 0 18px rgba(201,162,75,.2),inset 0 0 14px rgba(201,162,75,.12);box-shadow:0 0 22px color-mix(in srgb,var(--c) 45%,transparent),inset 0 0 14px rgba(201,162,75,.12)}
+:root:not(.z) .nx-wrap .pst{box-shadow:0 16px 32px rgba(0,0,0,.6),inset 0 1px 0 rgba(255,255,255,.35);color:#1a1204}
+:root:not(.z) .nx-wrap .p0 .pst{background:linear-gradient(180deg,#f6e8c0,#d9b650 45%,#8f6a1f)}
+:root:not(.z) .nx-wrap .p1 .pst{background:linear-gradient(180deg,#f3f1ea,#b8b4a8 55%,#7d796c)}
+:root:not(.z) .nx-wrap .p2 .pst{background:linear-gradient(180deg,#efc596,#b8793a 55%,#7a4a1d)}
+:root:not(.z) .nx-wrap .pst em{background:rgba(26,18,4,.78);color:#f6e8c0}
+:root:not(.z) .nx-wrap .rec{border-bottom:1px solid rgba(201,162,75,.15)}
+:root:not(.z) .nx-wrap .rec:last-child{border:0}
+:root:not(.z) .nx-wrap :is(.formula,.bvc){border:1px solid rgba(201,162,75,.3);background:rgba(201,162,75,.1);color:#f6ecd2}
+:root:not(.z) .nx-wrap .bvc.ok{border-color:transparent;background:#2fb344;color:#fff}
+/* الأزرار */
+:root:not(.z) :is(.nx-wrap,.nx-set) .btn{border:0;border-radius:30px;background:linear-gradient(135deg,#f3e2b0,#c9a24b 55%,#8f6a1f);color:#1a1204;box-shadow:0 6px 20px rgba(201,162,75,.3);font:900 .98rem Cairo,sans-serif}
+:root:not(.z) :is(.nx-wrap,.nx-set) .btn.ghost{border:1px solid rgba(201,162,75,.35);border-radius:16px;background:rgba(255,255,255,.03);color:#efe6d0;box-shadow:none;font-weight:700}
+:root:not(.z) :is(.nx-wrap,.nx-set) .btn.danger{margin:12px 0 0;border:1px solid rgba(229,72,77,.5);border-radius:16px;background:rgba(229,72,77,.1);color:#ff9fa2;box-shadow:none;font-weight:700}
+:root:not(.z) .nx-wrap .btn.start{box-shadow:0 10px 34px rgba(201,162,75,.35)}
+/* الأسماء */
+.nx-add{display:flex;align-items:stretch;gap:10px;margin:16px 0 8px}
+.nx-q.nx-box{flex:1;min-width:0;margin:0;padding:0 14px;border:1px solid rgba(201,162,75,.35);border-radius:16px;background:rgba(255,255,255,.04)}
+.nx-q.nx-box:focus-within{border-color:#e8c96f;box-shadow:0 0 0 3px rgba(232,201,111,.12)}
+.nx-q.nx-box input{font-size:1rem}
+.nx-btn.nx-addb{flex:none;padding:0 20px;border-radius:16px}
+.nx-list{display:flex;flex-direction:column;gap:10px;margin-top:14px}
+:root:not(.z) .nx-wrap .nx-list li{display:flex;align-items:center;gap:12px;margin:0;padding:10px 14px;border:1px solid rgba(201,162,75,.25);border-radius:16px;background:linear-gradient(120deg,rgba(255,255,255,.05),rgba(255,255,255,.01));box-shadow:none;font-weight:700;animation:nxin .45s both;animation-delay:calc(var(--i)*40ms)}
+:root:not(.z) .nx-wrap .nx-list li.pop{animation:nxrp .4s}
+.nx-pa{flex:none;width:36px;height:36px;display:grid;place-items:center;border-radius:50%;border:1px solid rgba(201,162,75,.6);background:#0d0d11;color:#e8d3a0;font:700 .95rem 'Reem Kufi',Cairo,sans-serif;font-style:normal}
+.nx-ln{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font:700 1.05rem 'Reem Kufi',Cairo,sans-serif;color:#f6ecd2}
+:root:not(.z) .nx-wrap .nx-list li button{flex:none;width:32px;height:32px;display:grid;place-items:center;padding:0;border:1px solid rgba(201,162,75,.3);border-radius:50%;background:none;color:#8d8570;cursor:pointer}
+/* الإعدادات */
+:root:not(.z) .ov:has(.nx-set){background:rgba(3,3,5,.74);-webkit-backdrop-filter:blur(8px);backdrop-filter:blur(8px)}
+:root:not(.z) .box:has(.nx-set){border:1px solid rgba(201,162,75,.5);border-radius:24px;background:radial-gradient(120% 60% at 50% 0%,rgba(201,162,75,.10),transparent 70%),linear-gradient(160deg,#17171d,#08080b);color:#efe6d0;box-shadow:0 30px 70px rgba(0,0,0,.8),inset 0 1px 0 rgba(255,255,255,.08),0 0 40px rgba(201,162,75,.08)}
+:root:not(.z) .nx-set h3{margin:0 0 10px;text-align:center;font:700 1.5rem 'Reem Kufi',Cairo,sans-serif;background:linear-gradient(180deg,#fff6d8,#e0bd63 55%,#9b7424);-webkit-background-clip:text;background-clip:text;-webkit-text-fill-color:transparent}
+:root:not(.z) .nx-set .sw{padding:12px 2px;border-bottom:1px solid rgba(201,162,75,.14);color:#efe6d0}
+:root:not(.z) .nx-set .sw button{width:50px;height:28px;border:1px solid rgba(201,162,75,.35);border-radius:20px;background:rgba(255,255,255,.06)}
+:root:not(.z) .nx-set .sw b{top:3px;inset-inline-start:3px;width:20px;height:20px;border-radius:50%;background:#9d957f}
+:root:not(.z) .nx-set .sw .on{border-color:transparent;background:linear-gradient(135deg,#f3e2b0,#c9a24b 55%,#8f6a1f)}
+:root:not(.z) .nx-set .sw .on b{inset-inline-start:25px;background:#1a1204}
+:root:not(.z) .nx-set .th{gap:8px}
+:root:not(.z) .nx-set .th button{border:1px solid rgba(201,162,75,.28);border-radius:16px;background:rgba(255,255,255,.03);color:#b3a98d;font:700 .85rem Cairo,sans-serif}
+:root:not(.z) .nx-set .th button.on{border-color:#e8c96f;color:#f0d68a;box-shadow:0 0 0 1px #e8c96f,0 0 22px rgba(232,201,111,.25)}
+:root:not(.z) .nx-set .th i{border:1px solid rgba(201,162,75,.4)}
+.nx-note{margin:8px 2px 14px;color:#8d8570;font-weight:600;font-size:.76rem}
+:root:not(.z) .nx-set .btn{margin-top:10px}
 </style>
 </head>
 <body>
@@ -248,14 +406,46 @@ const applyTheme = () => {
 // العرض
 let T = 'games';
 const tab = t => { T = t; render(); window.scrollTo(0, 0); };
+Object.assign(P, {play:'<path d="M7 4l13 8-13 8z"/>', chev:'<path d="M15 5l-7 7 7 7"/>',
+  plus:'<path d="M12 5v14M5 12h14"/>',
+  log:'<path d="M8 6h12M8 12h12M8 18h12M4 6h.01M4 12h.01M4 18h.01"/>',
+  bars:'<path d="M3 20h18M6 20v-8M12 20V5M18 20v-5"/>',
+  scale:'<path d="M12 4v16M8 20h8M4 7h16M4 7l-2.5 6a2.8 2.8 0 005 0zM20 7l-2.5 6a2.8 2.8 0 005 0z"/>'});
+// قائمة الألعاب بالطراز الأسود الفاخر: أسود، ذهبي باهت، وغموض
+const GX = {q:'', f:'all'};
+const GC = {bara:'255,77,141', xo:'56,189,248', c4:'251,191,36', pent:'52,211,153', chess:'167,139,250', cn:'251,122,84'}; // هالة كل لعبة (RGB)
+const nxa = x => String(x).replace(/\d/g, d => '٠١٢٣٤٥٦٧٨٩'[d]);
+const rd = g => { const r = S.g && S.g[g.id]; return r ? (r.rounds || (r.log ? r.log.length : 0)) : 0; };
+const nxData = (g, i) => `id="c-${g.id}" data-a="play" data-v="${g.id}" data-n="${esc(g.n.toLowerCase())}" data-c="${g.s ? 'duo' : 'grp'}" data-f="${S.fav.includes(g.id) ? 1 : 0}" data-ok="${!g.l && fits(g) ? 1 : 0}" style="--i:${i};--ga:${GC[g.id] || '201,162,75'}"`;
+const nxFav = g => g.l ? ic('lock', 'lockic') : `<button class="fav ${S.fav.includes(g.id) ? 'on' : ''}" data-a="fav" data-v="${g.id}" aria-label="المفضلة">${ic('heart')}</button>`;
 function card(g, i) {
-  const bad = !g.l && !fits(g), fav = S.fav.includes(g.id);
-  const note = g.l ? 'قريباً' : bad ? (n() < g.a ? `تحتاج ${g.a} لاعبين على الأقل` : `الحد الأقصى ${g.b} لاعباً`) : '';
-  return `<div class="card ${g.l ? 'lk' : ''} ${bad ? 'dim' : ''}" id="c-${g.id}" data-a="play" data-v="${g.id}" style="--i:${i}">
-    <div class="gi">${ic(g.i)}</div>
-    <div class="ct"><b>${g.n}</b><span>${ic('users', 'sm')}${g.s || g.a + '-' + g.b}</span>${note ? `<em>${note}</em>` : ''}</div>
-    ${g.l ? ic('lock', 'lockic') : `<button class="fav ${fav ? 'on' : ''}" data-a="fav" data-v="${g.id}" aria-label="المفضلة">${ic('heart')}</button>`}
+  const bad = !g.l && !fits(g);
+  const st = g.l ? 'مختومة' : bad ? (n() < g.a ? `تحتاج ${nxa(g.a)}+` : `حتى ${nxa(g.b)}`) : 'جاهزة';
+  return `<div class="nx-g nx-c ${g.l ? 'nx-lk' : ''} ${bad ? 'nx-bad' : ''}" ${nxData(g, i)}>
+    <div class="nx-top"><span class="nx-no">${nxa(String(G.indexOf(g) + 1).padStart(2, '0'))}</span>${nxFav(g)}</div>
+    <div class="nx-ic">${ic(g.i)}</div>
+    <div class="nx-nm"><b>${g.n}</b><div class="nx-mt"><span>${ic('users', 'sm')}${nxa(g.s || g.a + '-' + g.b)}</span><span class="nx-st"><i></i>${st}</span></div></div>
   </div>`;
+}
+function feat(g) {
+  const r = rd(g);
+  return `<div class="nx-g nx-f" ${nxData(g, 0)}>
+    <div class="nx-ic">${ic(g.i)}</div>
+    <div class="nx-fb"><small>${S.fav.includes(g.id) ? 'من مفضلتك' : 'اقتراح الليلة'}</small><b>${g.n}</b>
+      <div class="nx-mt"><span>${ic('users', 'sm')}${nxa(g.s || g.a + '-' + g.b)} لاعبين</span>${r ? `<span>${nxa(r)} جولة</span>` : ''}</div>
+      <span class="nx-cta">ابدأ الآن ${ic('play', 'sm')}</span></div>
+    ${nxFav(g)}
+  </div>`;
+}
+// البحث والتصنيف بلا إعادة رسم حتى تبقى الحركة انسيابية
+function gxApply() {
+  const q = GX.q.trim().toLowerCase(), f = GX.f; let vis = 0;
+  document.querySelectorAll('.nx-g').forEach(c => {
+    const d = c.dataset, ok = (!q || d.n.includes(q)) && (f === 'all' || (f === 'fav' ? d.f === '1' : f === 'ok' ? d.ok === '1' : d.c === f));
+    c.hidden = !ok; vis += ok;
+  });
+  document.querySelectorAll('.nx-grp').forEach(s => s.hidden = !s.querySelector('.nx-g:not([hidden])'));
+  const e = $('.nx-em'); if (e) e.hidden = !!vis;
 }
 // أذكار وأحاديث صحيحة تتبدل كل 30 ثانية أو بالضغط عليها، والأيقونة الإسلامية تتبدل معها
 const Z = [
@@ -279,23 +469,35 @@ const zk = () => `<div class="zk" data-a="zk">${zhtml()}</div>`;
 const zup = () => { const e = $('.zk'); if (e) { e.innerHTML = zhtml(); e.classList.remove('f'); void e.offsetWidth; e.classList.add('f'); } };
 function games() {
   const r = g => g.l ? 3 : !fits(g) ? 2 : S.fav.includes(g.id) ? 0 : 1;
-  const list = [...G].sort((x, y) => r(x) - r(y));
-  return `<h2>قائمة الألعاب</h2>
-  <p class="hint">${n() ? `عدد اللاعبين: ${n()}` : 'أضف اللاعبين من تبويب «تعديل الأسماء»'}</p>
-  <button class="btn rnd" data-a="rand">${ic('dice')} لعبة عشوائية</button>
-  ${list.map(card).join('')}
-  ${zk()}<div class="ver"><small>الإصدار 1.4.0</small><small class="by">NIDAL</small></div>`;
+  const list = [...G].sort((x, y) => r(x) - r(y)), last = gm(S.last);
+  const open = list.filter(g => !g.l), ft = open.find(g => fits(g)), rest = open.filter(g => g !== ft), sealed = list.filter(g => g.l);
+  const grid = a => `<div class="nx-grid">${a.map((g, i) => card(g, i + 1)).join('')}</div>`;
+  const grp = (t, a, body) => a.length ? `<section class="nx-grp"><div class="nx-sec">${t}<em>${nxa(a.length)}</em></div>${body}</section>` : '';
+  const av = S.names.slice(0, 5).map(x => `<i>${esc([...x][0])}</i>`).join('');
+  const chips = [['all', 'الكل'], ['fav', 'المفضلة'], ['ok', 'تناسب فريقك'], ['grp', 'جماعية'], ['duo', 'ثنائية']];
+  return `<div class="nx-wrap">
+  <div class="nx-hd"><div class="nx-sig">${ic('k8')}</div><div class="nx-tag">من يملك السرّ؟</div><div class="nx-sub">اختر لعبتك الليلة</div></div>
+  <div class="nx-pl" data-a="tab" data-v="names">${n() ? `<div class="nx-av">${av}</div>` : '<span class="nx-dot"></span>'}
+    <div class="nx-pt"><b>${n() ? `${nxa(n())} لاعبين في المجلس` : 'المجلس فارغ'}</b><small>${n() ? 'اضغط لتعديل الأسماء' : 'أضف أسماء اللاعبين لتبدأ'}</small></div>${ic('chev')}</div>
+  <div class="nx-act"><button class="nx-btn main" data-a="rand">${ic('dice')} اترك الحظ يختار</button>${last && !last.l ? `<button class="nx-btn" data-a="play" data-v="${last.id}">${ic('play')} ${last.n}</button>` : ''}</div>
+  <label class="nx-q">${ic('search', 'sm')}<input id="gq" placeholder="ابحث عن لعبة..." value="${esc(GX.q)}" autocomplete="off" enterkeyhint="search"></label>
+  <div class="nx-ch">${chips.map(([k, l]) => `<button data-a="gxf" data-v="${k}" class="${GX.f === k ? 'on' : ''}">${l}</button>`).join('')}</div>
+  ${ft ? grp('الأبرز', [ft], feat(ft)) : ''}${grp('الألعاب', rest, grid(rest))}${grp('مختومة', sealed, grid(sealed))}
+  <div class="nx-em" hidden>${ic('search')}<b>لا توجد ألعاب مطابقة</b><small>جرّب كلمة أخرى أو غيّر التصنيف</small></div>
+  ${zk()}<div class="ver"><small>الإصدار 1.4.0</small><small class="by">NIDAL</small></div></div>`;
 }
 function names() {
-  return `<h2>أدخل أسماء اللاعبين</h2>
-  <div class="row"><input id="nm" maxlength="14" placeholder="اسم اللاعب" autocomplete="off"><button class="btn add" data-a="add">إضافة</button></div>
-  <p class="hint">${n()}/12</p>
-  <ul>${S.names.map(x => `<li><span>${esc(x)}</span><button data-a="del" data-v="${esc(x)}" aria-label="حذف">${ic('x')}</button></li>`).join('')}</ul>
-  <button class="btn start" data-a="start">ابدأ</button>`;
+  const cnt = n() ? `${nxa(n())} من ${nxa(12)} لاعباً في المجلس` : 'أضف لاعبيك ليبدأ المجلس';
+  return `<div class="nx-wrap">
+  <div class="nx-hd"><div class="nx-sig">${ic('users')}</div><div class="nx-tag">أدخل أسماء اللاعبين</div><div class="nx-sub">${cnt}</div></div>
+  <div class="nx-add"><label class="nx-q nx-box">${ic('users', 'sm')}<input id="nm" maxlength="14" placeholder="اسم اللاعب" autocomplete="off" enterkeyhint="done"></label><button class="nx-btn main nx-addb" data-a="add">${ic('plus')} إضافة</button></div>
+  ${n() ? `<ul class="nx-list">${S.names.map((x, i) => `<li style="--i:${i}"><i class="nx-pa">${esc([...x][0])}</i><span class="nx-ln">${esc(x)}</span><span class="nx-no">${nxa(String(i + 1).padStart(2, '0'))}</span><button data-a="del" data-v="${esc(x)}" aria-label="حذف">${ic('x', 'sm')}</button></li>`).join('')}</ul>` : `<div class="nx-em">${ic('users')}<b>المجلس فارغ</b><small>اكتب اسم أول لاعب ثم اضغط إضافة</small></div>`}
+  <button class="btn start" data-a="start">ابدأ</button></div>`;
 }
 function render() {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === T));
   $('#app').innerHTML = T === 'res' && window.hubHTML ? hubHTML() : T === 'games' ? games() : names();
+  if (T === 'games') gxApply();
 }
 const modal = h => { $('#modal').innerHTML = `<div class="ov" data-a="close"><div class="box">${h}</div></div>`; };
 const sw = (k, l) => `<div class="sw"><span>${l}</span><button data-a="tg" data-v="${k}" class="${S[k] ? 'on' : ''}" role="switch" aria-checked="${!!S[k]}"><b></b></button></div>`;
@@ -341,9 +543,10 @@ const A = {
     tab('games');
   },
   settings() {
-    modal(`<h3>الإعدادات</h3>${sw('mute', 'وضع الصامت')}${sw('vib', 'الاهتزاز')}<p class="lbl">المظهر</p>
+    modal(`<div class="nx-set"><h3>الإعدادات</h3>${sw('mute', 'وضع الصامت')}${sw('vib', 'الاهتزاز')}<p class="lbl">المظهر</p>
     <div class="th">${[['light','نهاري'],['dark','ليلي'],['gold','ذهبي'],['jahili','جاهلي']].map(([k, l]) => `<button data-a="theme" data-v="${k}" class="t-${k} ${S.theme === k ? 'on' : ''}"><i></i>${l}</button>`).join('')}</div>
-    <button class="btn ghost" data-a="exp">تصدير نسخة احتياطية</button><button class="btn ghost" data-a="imp">استيراد نسخة احتياطية</button><input type="file" id="impf" accept="application/json,.json" hidden><button class="btn danger" data-a="clear">محو البيانات</button><button class="btn ghost" data-a="close">إغلاق</button>`);
+    <p class="nx-note">يُطبَّق المظهر على شاشات الألعاب فقط</p>
+    <button class="btn ghost" data-a="exp">تصدير نسخة احتياطية</button><button class="btn ghost" data-a="imp">استيراد نسخة احتياطية</button><input type="file" id="impf" accept="application/json,.json" hidden><button class="btn danger" data-a="clear">محو البيانات</button><button class="btn ghost" data-a="close">إغلاق</button></div>`);
   },
   tg(k, el) { S[k] = +!S[k]; save(); el.classList.toggle('on'); el.setAttribute('aria-checked', !!S[k]); },
   theme(v) {
@@ -402,6 +605,15 @@ window.gameRes = {
   reset: id => { gameRes.get(id); S.g[id] = {pts: {}, rounds: 0}; save(); }
 };
 A.zk = () => { Zi = (Zi + 1) % Z.length; zup(); };
+// أزرار القائمة: التصنيف، البحث، وتذكّر آخر لعبة
+A.gxf = v => { GX.f = v; document.querySelectorAll('.nx-ch button').forEach(b => b.classList.toggle('on', b.dataset.v === v)); gxApply(); };
+document.addEventListener('input', e => { if (e.target.id === 'gq') { GX.q = e.target.value; gxApply(); } });
+{
+  const p0 = A.play, r0 = A.rand;
+  A.play = id => { const g = gm(id); if (g && !g.l && n() && fits(g)) { S.last = id; save(); } p0(id); };
+  A.rand = () => { if (GX.q || GX.f !== 'all') { GX.q = ''; GX.f = 'all'; render(); } r0(); };
+}
+
 setInterval(() => { if (!document.hidden && $('.zk')) { Zi = (Zi + 1) % Z.length; zup(); } }, 30000);
 // البداية
 $('header').innerHTML = `<h1>ألعاب جماعية</h1><button data-a="settings" aria-label="الإعدادات">${ic('set')}</button>`;
@@ -2090,10 +2302,11 @@ function fair(D) {
   ${old.length ? `<p class="hint">الأرقام القديمة لـ${old.map(gname).join('، ')} تخلط مباريات الحاسوب، فلا تدخل في النسب.</p>` : ''}`;
 }
 
-const TABS = [['lead', '🏆 الصدارة', lead], ['players', '👥 اللاعبون', players], ['games', '🎮 الألعاب', gamesTab], ['log', '📜 السجل', logTab], ['stats', '📈 إحصائيات', stats], ['fair', '⚖️ العادلة', fair]];
+const TABS = [['lead', 'الصدارة', lead, 'cup'], ['players', 'اللاعبون', players, 'users'], ['games', 'الألعاب', gamesTab, 'dice'], ['log', 'السجل', logTab, 'log'], ['stats', 'إحصائيات', stats, 'bars'], ['fair', 'العادلة', fair, 'scale']];
 window.hubHTML = () => {
   const D = data(), t = TABS.find(x => x[0] === H.tab);
-  return `<div id="hub"><div class="btabs htabs" role="tablist">${TABS.map(([k, l]) => `<button class="${H.tab === k ? 'on' : ''}" data-a="hub" data-v="tab:${k}" role="tab" aria-selected="${H.tab === k}">${l}</button>`).join('')}</div>${H.tab === 'fair' ? '<h2>إحصائيات عادلة</h2><p class="hint">ترتيب لا يظلم من لعب أكثر ولا من لعب أقل</p>' : ''}${t[2](D)}</div>`;
+  return `<div class="nx-wrap"><div class="nx-hd nx-mini"><div class="nx-sig">${ic('cup')}</div><div class="nx-tag">النتائج</div><div class="nx-sub">ترتيب المجلس وسجلّ الجولات</div></div>
+  <div id="hub"><div class="btabs htabs" role="tablist">${TABS.map(([k, l, , i]) => `<button class="${H.tab === k ? 'on' : ''}" data-a="hub" data-v="tab:${k}" role="tab" aria-selected="${H.tab === k}">${ic(i)}<span>${l}</span></button>`).join('')}</div>${H.tab === 'fair' ? '<h2>إحصائيات عادلة</h2><p class="hint">ترتيب لا يظلم من لعب أكثر ولا من لعب أقل</p>' : ''}${t[2](D)}</div></div>`;
 };
 A.results = () => tab('res');
 A.hub = v => {
