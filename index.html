@@ -4,6 +4,8 @@
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
 <title>ألعاب جماعية</title>
+<script>/* غرفة كود نيمز: ضع رابط Firebase Realtime Database بين علامتي التنصيص ليعمل كود الغرفة وحده على كل الأجهزة (اختياري) */
+window.CN_ROOM_DB = 'https://nidal-e56d6-default-rtdb.europe-west1.firebasedatabase.app';</script>
 <meta name="theme-color" content="#6D4AFF">
 <link rel="manifest" href="./manifest.json">
 <link rel="icon" href="data:image/svg+xml;base64,PHN2ZyB4bWxucz0iaHR0cDovL3d3dy53My5vcmcvMjAwMC9zdmciIHZpZXdCb3g9IjAgMCA1MTIgNTEyIiB4bWxuczpjMnBhPSJodHRwOi8vYzJwYS5vcmcvbWFuaWZlc3QiPjxtZXRhZGF0YT48YzJwYTptYW5pZmVzdD5BQUFXZ21wMWJXSUFBQUFlYW5WdFpHTXljR0VBRVFBUWdBQUFxZ0E0bTNFRFl6SndZUUFBQUJaY2FuVnRZZ0FBQUVkcWRXMWtZekp0WVFBUkFCQ0FBQUNxQURpYmNRTjFjbTQ2WXpKd1lUbzVNemN4WW1VeVlpMDVOakEzTFRReVptWXRZalJqTXkwME56Sm1Nek0xTkRsbFl6UUFBQUFEbDJwMWJXSUFBQUFwYW5WdFpHTXlZWE1BRVFBUWdBQUFxZ0E0bTNFRFl6SndZUzVoYzNObGNuUnBiMjV6QUFBQUFMeHFkVzFpQUFBQVJHcDFiV1JqWW05eUFCRUFFSUFBQUtvQU9KdHhFMk15Y0dFdWFXNW5jbVZrYVdWdWRDNTJNd0FBQUFBWVl6SnphSFlJZGROOElBT3hRazcwTmNxUG5zMEFBQUJ3WTJKdmNxTnBaR002Wm05eWJXRjBiV2x0WVdkbEwzTjJaeXQ0Yld4cWFXNXpkR0Z1WTJWSlJIZ3NlRzF3T21scFpEcGhaalk1TVRCaVlTMWxabVptTFRSalpqRXRPVEpoTVMxbE1UZzRORE01WldSak56UnNjbVZzWVhScGIyNXphR2x3YUhCaGNtVnVkRTltQUFBQjRtcDFiV0lBQUFCQmFuVnRaR05pYjNJQUVRQVFnQUFBcWdBNG0zRVRZekp3WVM1aFkzUnBiMjV6TG5ZeUFBQUFBQmhqTW5Ob1d3Z0RTMTF4WmFDeG85TDVlQ1R4V3dBQUFabGpZbTl5b21kaFkzUnBiMjV6Z3FKbVlXTjBhVzl1YTJNeWNHRXViM0JsYm1Wa2FuQmhjbUZ0WlhSbGNuT2hhMmx1WjNKbFpHbGxiblJ6Z2FKamRYSnNlQzF6Wld4bUkycDFiV0ptUFdNeWNHRXVZWE56WlhKMGFXOXVjeTlqTW5CaExtbHVaM0psWkdsbGJuUXVkak5rYUdGemFGZ2dZbVNDSitSYzdvNFhUMlMvQ0xmVFpOWi82Qkk3WHZ0SnVmSy9lMW5pNXhha1ptRmpkR2x2Ym5nZFkyOXRMbUZ1ZEdoeWIzQnBZeTVqYkdGMVpHVXVjSEp2ZG1sa1pXUnFjR0Z5WVcxbGRHVnljNkY0SDJOdmJTNWhiblJvY205d2FXTXViM0pwWjJsdUxXTnZibVpwWkdWdVkyVm5kVzVyYm05M2JtdGtaWE5qY21sd2RHbHZibmhtUTJ4aGRXUmxJSEJ5YjNacFpHVmtJSFJvYVhNZ1ptbHNaU0JoZENCMGFHVWdjbVZ4ZFdWemRDQnZaaUJoSUhWelpYSWdZVzVrSUcxaGVTQm9ZWFpsSUdOeVpXRjBaV1FnYjNJZ2JXOWthV1pwWldRZ2RHaGxJR1pwYkdVZ1kyOXVkR1Z1ZEhNdWJYTnZablIzWVhKbFFXZGxiblNoWkc1aGJXVm1RMnhoZFdSbGNtRnNiRUZqZEdsdmJuTkpibU5zZFdSbFpQVUFBQURJYW5WdFlnQUFBRUJxZFcxa1kySnZjZ0FSQUJDQUFBQ3FBRGliY1JOak1uQmhMbWhoYzJndVpHRjBZUUFBQUFBWVl6SnphQXRmMVhDU1BDUDNNVm1jR1FaZk80c0FBQUNBWTJKdmNxVmpZV3huWm5Ob1lUSTFObU53WVdSTkFBQUFBQUFBQUFBQUFBQUFBR1JvWVhOb1dDQWJ5WldjSlo5SllvTlBxMEVzbXhXeVJXcmFIRll0RnNiellGVmpkWGE0SkdSdVlXMWxibXAxYldKbUlHMWhibWxtWlhOMGFtVjRZMngxYzJsdmJuT0JvbVZ6ZEdGeWRCaDlabXhsYm1kMGFCa2VCQUFBQWo1cWRXMWlBQUFBSjJwMWJXUmpNbU5zQUJFQUVJQUFBS29BT0p0eEEyTXljR0V1WTJ4aGFXMHVkaklBQUFBQ0QyTmliM0tsWTJGc1oyWnphR0V5TlRacGMybG5ibUYwZFhKbGVFMXpaV3htSTJwMWJXSm1QUzlqTW5CaEwzVnlianBqTW5CaE9qa3pOekZpWlRKaUxUazJNRGN0TkRKbVppMWlOR016TFRRM01tWXpNelUwT1dWak5DOWpNbkJoTG5OcFoyNWhkSFZ5WldwcGJuTjBZVzVqWlVsRWVDeDRiWEE2YVdsa09qUTFORGMwTW1FeUxUQmpPVEF0TkRBek15MDVOMkl4TFdKaVlUVmlNR0V5TkRobE4zSmpjbVZoZEdWa1gyRnpjMlZ5ZEdsdmJuT0RvbU4xY214NExYTmxiR1lqYW5WdFltWTlZekp3WVM1aGMzTmxjblJwYjI1ekwyTXljR0V1YVc1bmNtVmthV1Z1ZEM1Mk0yUm9ZWE5vV0NCaVpJSW41Rnp1amhkUFpMOEl0OU5rMW4vb0VqdGUrMG01OHI5N1dlTG5GcUpqZFhKc2VDcHpaV3htSTJwMWJXSm1QV015Y0dFdVlYTnpaWEowYVc5dWN5OWpNbkJoTG1GamRHbHZibk11ZGpKa2FHRnphRmdnVjVWRUVUNGpnMDBZZk81SjYzdWMySXVJQWw3SGJYOC80MEROcEVXSGNNR2lZM1Z5YkhncGMyVnNaaU5xZFcxaVpqMWpNbkJoTG1GemMyVnlkR2x2Ym5Ndll6SndZUzVvWVhOb0xtUmhkR0ZrYUdGemFGZ2dyRWVpQm8rY1BBT1BQbk5TdEtnTFpHajN2NC9ub2xqY2tCSmRZc2N4RXVOMFkyeGhhVzFmWjJWdVpYSmhkRzl5WDJsdVptK2paRzVoYldWdlFXNTBhSEp2Y0dsaklFWnBiR1Z6WjNabGNuTnBiMjVsTVM0d0xqQnJjM0JsWTFabGNuTnBiMjVsTWk0MExqQUFBQkE0YW5WdFlnQUFBQ2hxZFcxa1l6Smpjd0FSQUJDQUFBQ3FBRGliY1FOak1uQmhMbk5wWjI1aGRIVnlaUUFBQUJBSVkySnZjdEtFV1FJU29nRW1HQ0ZaQWdvd2dnSUdNSUlCamFBREFnRUNBaFJBNWFBSzdzSTUwTDY0Zy9vR1FnVTlaMVVUQURBS0JnZ3Foa2pPUFFRREF6QkpNUmN3RlFZRFZRUUtFdzVCYm5Sb2NtOXdhV01zSUZCQ1F6RXVNQ3dHQTFVRUF4TWxRVzUwYUhKdmNHbGpJRU52Ym5SbGJuUWdRM0psWkdWdWRHbGhiSE1nVW05dmRDQkRRVEFlRncweU5qQTRNRGN4T0RRek5UWmFGdzB5T0RBNE1EWXhPVFF6TlRaYU1FUXhGekFWQmdOVkJBb1REa0Z1ZEdoeWIzQnBZeXdnVUVKRE1Ta3dKd1lEVlFRREV5QkJiblJvY205d2FXTWdRMnhoZFdSbElFTnZiblJsYm5RZ1UybG5ibWx1WnpCWk1CTUdCeXFHU000OUFnRUdDQ3FHU000OUF3RUhBMElBQkpoNkNtdkxVQmdGRk5VMHZVS2xPVnRFNmRqZDE3TDVTdXdYMExlbUZpc0JNM2RrZC8zY3lqeEZBM1FvNVM0NmZYMC9paFkwVlo3bWZiOUtGNzAzdDVPaldEQldNQTRHQTFVZER3RUIvd1FFQXdJSGdEQVZCZ05WSFNVRURqQU1CZ29yQmdFRUFZUG9YZ0lCTUF3R0ExVWRFd0VCL3dRQ01BQXdId1lEVlIwakJCZ3dGb0FVemxIaUJJRk9aRnNqK09QRXo1bytuTUhYWE1Jd0NnWUlLb1pJemowRUF3TURad0F3WkFJd01YTWRGSjRCZXRMTFZZN09SdUU5bm9xYmJBWk9abi9hQXJYeVR3RkFaZktyUHp4RjJ2UG9KTmYxK1VDZGcxWEdBakJ3WDF6ZDlXR3FZa3FtTDVTRnF3MVF5U2pyMXpKZnBKTTkrMXJkRHdTUExNT1BPakt1aVhqb1UvcFVVZUc5UndtaFkzQmhaRmtObmdBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFBQUFQWllRQ01wSXlRVTFRMnk5NGlqNStpNzZmdXpJblpYZVVnZGN0c09OSm9YbUIvSGw2dmZ2UWFlRXFNMmJrU0NSU045U1RWYm5hQjJUR2N5eFFPMXU2a2EwWHc9PC9jMnBhOm1hbmlmZXN0PjwvbWV0YWRhdGE+PHJlY3Qgd2lkdGg9IjUxMiIgaGVpZ2h0PSI1MTIiIGZpbGw9IiM2RDRBRkYiLz48ZyBmaWxsPSIjZmZmIj48Y2lyY2xlIGN4PSIyNTYiIGN5PSIxOTAiIHI9IjYyIi8+PGNpcmNsZSBjeD0iMTQwIiBjeT0iMjMwIiByPSI0NiIgb3BhY2l0eT0iLjc1Ii8+PGNpcmNsZSBjeD0iMzcyIiBjeT0iMjMwIiByPSI0NiIgb3BhY2l0eT0iLjc1Ii8+PHBhdGggZD0iTTE1MCA0MDBjMC03MCA0Ni0xMTAgMTA2LTExMHMxMDYgNDAgMTA2IDExMHoiLz48L2c+PGNpcmNsZSBjeD0iMjU2IiBjeT0iMTkwIiByPSIyMiIgZmlsbD0iIzE0QjhBNiIvPjwvc3ZnPgo=" type="image/svg+xml">
@@ -1933,20 +1935,28 @@ addEventListener('message', e => {
 /* كود نيمز (Codenames عربية): معزولة داخل iframe مثل الشطرنج حتى لا يتأثر ستايل بقية الموقع. الدفعات 1-9 (آخرها دليل اللعب والاختبار) */
 (() => {
 const CN = () => __src("src-cn");
-const prev = window.openGame; let fr;
+const prev = window.openGame; let fr, ready = false;
 window.openGame = id => {
   if (id !== 'cn') return prev ? prev(id) : toast('قريباً');
   if (fr) return;
-  fr = document.createElement('iframe'); fr.srcdoc = CN(); fr.allowFullscreen = true;
+  ready = false; fr = document.createElement('iframe'); fr.srcdoc = CN(); fr.allowFullscreen = true;
   fr.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;background:#0a2132';
   document.body.appendChild(fr); document.documentElement.classList.add('gp');
 };
 addEventListener('message', e => {
   if (!fr || e.source !== fr.contentWindow) return;
   const d = e.data;
-  if (d === 'cs-exit') { fr.remove(); fr = null; document.documentElement.classList.remove('gp'); return; }
-  if (d && d.cs === 'ready') fr.contentWindow.postMessage({cs: 'names', names: S.names}, '*');
+  if (d === 'cs-exit') { clearInvite(); fr.remove(); fr = null; document.documentElement.classList.remove('gp'); return; }
+  if (d && d.cs === 'ready') { ready = true; fr.contentWindow.postMessage({cs: 'names', names: S.names}, '*'); sendRoom(); }
+  if (d && d.cs === 'roomclear') clearInvite();
 });
+/* رابط دعوة الغرفة (#room=الكود&db=...) يفتح كود نيمز مباشرة دون المرور بقائمة الموقع */
+const invited = () => /[#&]room=/.test(location.hash);
+const clearInvite = () => { if (invited()) history.replaceState(null, '', location.pathname + location.search); };
+const sendRoom = () => fr.contentWindow.postMessage({cs: 'room', hash: location.hash, base: location.href.split('#')[0], def: window.CN_ROOM_DB || ''}, '*');
+const openInvite = () => { if (!invited()) return; if (fr) { if (ready) sendRoom(); } else window.openGame('cn'); };
+addEventListener('hashchange', openInvite);
+addEventListener('load', openInvite);
 })();
 </script>
 <script>
@@ -3358,6 +3368,32 @@ button.card{transition:transform .18s var(--e),filter .25s,box-shadow .25s}
 .ring::before{content:'';position:absolute;inset:0;border-radius:50%;background:conic-gradient(#2fa84f calc(var(--p) * 1%),#8883 0);-webkit-mask:radial-gradient(farthest-side,#0000 calc(100% - 12px),#000 calc(100% - 11px));mask:radial-gradient(farthest-side,#0000 calc(100% - 12px),#000 calc(100% - 11px))}.ring b{font-size:24px;line-height:1.1}.ring small{font-size:11px;opacity:.8}
 .pdh{display:flex;align-items:center;gap:10px;justify-content:center}.pdh h3{margin:0}.pdh .av{font-size:34px}.stat2.k3{grid-template-columns:repeat(3,1fr)}
 @media (prefers-reduced-motion:reduce){.sx.in>*,.sx.in .pg i{animation:none!important}}
+/* ===== الغرفة: كل لاعب من هاتفه ===== */
+.rin{display:block;flex:none;width:100%;margin:8px 0;box-sizing:border-box;text-align:center}
+.rcode{text-align:center}.rcode small{display:block;font-weight:700;opacity:.8}
+.rcode b{display:block;font-size:44px;letter-spacing:10px;padding-inline-start:10px;color:#6fd0f7;line-height:1.4;user-select:all}
+.rcode a.btn{display:block;box-sizing:border-box;text-align:center;text-decoration:none;flex:1}
+.rcode a.rwa{background:linear-gradient(#35c46b,#168a45)}
+.rc{letter-spacing:2px;color:#6fd0f7;user-select:all}
+.rteam{margin-top:10px;border-radius:12px;padding:6px 8px 8px;background:#0000002e;border-inline-start:5px solid #7a8794}
+.rteam.r{border-color:var(--red)}.rteam.b{border-color:var(--blue)}.rteam h3{font-size:15px}
+.pl .nm{min-width:0;overflow:hidden;text-overflow:ellipsis}.rj{font-style:normal;font-size:11px;opacity:.65;white-space:nowrap}.rj.on{color:#a8f0c2;opacity:1}
+.pb.rx{background:#b3261e;border-color:#fff8}
+.rteam .pl .nm,.rmng .pl .nm{display:flex;flex-direction:column;flex:1;line-height:1.35;text-align:start}
+.rteam .pl .nm,.rmng .pl .nm{white-space:nowrap}.rteam .pb,.rmng .pb{width:36px;height:36px;font-size:15px}
+.nm>span{overflow:hidden;text-overflow:ellipsis}
+.radd{display:flex;gap:8px;align-items:center;margin-top:8px}.radd .inp{flex:1;min-width:0}.radd .btn{width:auto;font-size:16px;padding:10px 16px}
+.rlink{background:none;border:0;color:#6fd0f7;font:700 14px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
+.rpick{margin-top:8px}.rpick i{font-size:26px;font-style:normal}
+.rsteps{padding-inline-start:20px;line-height:2;font-size:14px}.rsteps b{font-size:13px;user-select:all;overflow-wrap:anywhere}
+.rrules{height:150px;font:12px/1.5 monospace;text-align:left;direction:ltr;white-space:pre}
+.rnote{background:#b3261e55;border-radius:12px;padding:8px 12px}
+.rgame .top b{line-height:1.3;min-width:0;flex:1}.rme{display:block;font-size:11px;font-weight:700;color:#4a5560;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
+.rwait{flex:1;text-align:center;font-weight:700;font-size:15px;line-height:1.6;padding:4px 6px}
+.mby{position:absolute;bottom:-5px;inset-inline-start:50%;transform:translateX(50%);z-index:3;max-width:96%;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;background:#0a2132;color:#fff;border:1px solid #fff;border-radius:9px;font-size:10px;font-weight:700;line-height:1.5;padding:0 6px;pointer-events:none}
+.rmg{white-space:nowrap}
+.rmng .pl{text-align:start}.rmng .rj{display:none}
+#rnet{position:fixed;top:calc(env(safe-area-inset-top,0px) + 62px);left:50%;transform:translateX(-50%);z-index:90;background:#b3261e;color:#fff;font:700 13px Cairo,sans-serif;border-radius:20px;padding:4px 14px;white-space:nowrap;box-shadow:0 3px 10px #0007;pointer-events:none}
 </style></head><body data-t="n">
 <div id="app"></div><div id="modal"></div><div id="toast"></div>
 <script>
@@ -3840,6 +3876,7 @@ const Tm = (() => {
     if (t.run) t.end = Date.now() + t.rem;
   }
   function sync() {
+    if (Room.active) return;
     const s = m, t = s && s.phase !== 'over' && s.timer; if (!t) return;
     const k = s.id + '|' + s.turn + '|' + s.phase + '|' + s.turns;
     if (t.key !== k) { const ms = (s.phase === 'clue' ? t.l : t.a) * 1000; Object.assign(t, { key: k, dur: ms, rem: ms, end: Date.now() + ms, run: ms > 0, pz: 0, ov: false }); lastSec = -1; save(); }
@@ -3858,7 +3895,7 @@ const Tm = (() => {
     e.className = 'tmr ' + x.cls; e.style.setProperty('--p', x.p);
     e.querySelector('.ic').textContent = x.ic; e.querySelector('.tl').textContent = x.lb; e.querySelector('.tt').textContent = x.tx;
   }
-  const zHtml = () => { const t = live(); return t && t.pz === 1 ? `<div class="tpz" role="dialog" aria-label="المؤقت متوقف"><div><b>⏸</b><p>المؤقت متوقف</p><em>${fmt(t.rem)}</em><button class="btn" data-a="tp">استئناف</button></div></div>` : ''; };
+  const zHtml = () => { const t = live(); return t && t.pz === 1 ? `<div class="tpz" role="dialog" aria-label="المؤقت متوقف"><div><b>⏸</b><p>المؤقت متوقف</p><em>${fmt(t.rem)}</em>${!Room.active || Room.isHost ? '<button class="btn" data-a="tp">استئناف</button>' : '<p>بانتظار صاحب الغرفة</p>'}</div></div>` : ''; };
   function pause() {
     const t = live(); if (!t || t.ov) return;
     if (t.run) { t.rem = Math.max(0, t.end - Date.now()); t.run = false; t.pz = 1; } else { t.run = true; t.pz = 0; t.end = Date.now() + t.rem; }
@@ -3870,6 +3907,7 @@ const Tm = (() => {
     toast(`انتهى وقت ${tn(t0)}${r.dropped ? ' · أُلغي التحديد غير المعتمد' : ''}`); banner(m.turn, .6); render();
   }
   function tick() {
+    if (Room.active) return Room.tick();
     const t = live(); if (!t) return;
     if (t.run && view !== 'game') { t.rem = Math.max(0, t.end - Date.now()); t.run = false; t.pz = 2; save(); return; } /* خروج للقائمة: إيقاف تلقائي ويُستأنف عند العودة */
     if (!t.run) return;
@@ -3883,7 +3921,7 @@ const Tm = (() => {
     const grp = (w, title) => `<div class="tcg"><h3>${title}</h3><div class="tcs">${STEPS.map(v => `<button data-a="tcfg" data-w="${w}" data-v="${v}" aria-pressed="${cfg[w] === v}">${v ? fmt(v * 1000) : 'بدون'}</button>`).join('')}</div></div>`;
     return `<section class="panel"><h2>⏱️ المؤقتات</h2>${grp('l', 'وقت القائد لإرسال التلميح')}${grp('a', 'وقت اللاعبين للتخمين')}<p class="st" style="font-size:13px;margin-top:8px">إذا انتهى وقت القائد ينتظر الجميع تلميحه ثم يبدأ وقت اللاعبين. وإذا انتهى وقت اللاعبين ينتقل الدور تلقائياً للفريق الآخر.</p></section>`;
   }
-  return { fresh, fix, sync, tick, html, zHtml, pause, set, setupHtml };
+  return { fresh, fix, sync, tick, html, zHtml, pause, set, setupHtml, paint, get cfg() { return { l: cfg.l, a: cfg.a }; } };
 })();
 Tm.fix(); setInterval(Tm.tick, 250);
 
@@ -3925,10 +3963,11 @@ function renderMenu() {
     : `<button class="bt w2 row kr pri mi" data-a="new"><span class="bi">▶</span><div><b>ابدأ مباراة جديدة</b><small>${ok ? `${n} لاعبين جاهزون` : `يلزم ${MIN - n} لاعبين إضافيين على الأقل`}</small></div></button>`;
   return `<main class="wrap menu"><div class="mtop mi"><button class="rb" data-a="exit" aria-label="الرجوع للموقع">→</button><span class="sp"></span><button class="rb" data-a="mute" aria-label="${Sfx.on ? 'كتم الأصوات' : 'تشغيل الأصوات'}">${Sfx.on ? '🔊' : '🔇'}</button><button class="rb" data-a="set" aria-label="الإعدادات">⚙</button></div>
  <div class="mcol"><div class="hero mi"><div class="mglow"></div>${Art.person('r', 1)}${EMBLEM}${Art.person('b', 0)}</div>
- <h1 class="mi">كود نيمز</h1><p class="sub mi">لعبة تلميحات وكلمات سرية<br>تُلعب حول الطاولة بهاتف واحد</p>
+ <h1 class="mi">كود نيمز</h1><p class="sub mi">لعبة تلميحات وكلمات سرية<br>حول الطاولة بهاتف واحد، أو من بيوتكم عبر الغرفة</p>
  <p class="mtip mi" aria-live="polite"><span>💡 ${MTIPS[mtip]}</span></p></div>
  <div class="mcol"><div class="bgrid">
   ${pri}
+  <button class="bt w2 row k4 mi" data-a="room"><span class="bi">🌐</span><div><b>الغرفة</b><small>${Room.last ? `آخر غرفة: ${Room.last}` : 'العبوا كلٌّ من هاتفه وبيته'}</small></div></button>
   <button class="bt w2 kp mi${ok ? '' : ' need'}" data-a="players"><div class="bh">${bi('players')}<div><b>اللاعبون</b><small>${n ? `${n} في الجلسة` : 'لا يوجد لاعبون بعد'}</small></div><span class="chip ${ok ? 'ok' : 'no'}">${ok ? '✓ جاهزون' : `يلزم ${MIN - n}`}</span></div>
    ${n ? `<div class="stk">${names.slice(0, 6).map(x => `<i>${Players.emojiOf(x)}</i>`).join('')}${n > 6 ? `<i class="mr">+${n - 6}</i>` : ''}</div>` : ''}
    <div class="rdy" aria-hidden="true"><i style="width:${Math.min(100, Math.round(n / MIN * 100))}%"></i></div></button>
@@ -3936,7 +3975,7 @@ function renderMenu() {
   <button class="bt k2 mi" data-a="stats">${bi('stats')}<div><b>الإحصائيات</b><small>نسب الفوز والترتيب</small></div></button>
   <button class="bt k3 mi" data-a="hist">${bi('hist')}<div><b>سجل المباريات</b><small>${hc} مباراة محفوظة</small></div></button>
   <button class="bt w2 row k4 mi" data-a="help">${bi('help')}<div><b>كيف ألعب؟</b><small>دليل مصور من 8 صفحات</small></div></button>
- </div><p class="foot mi">لا تحتاج اتصالاً بالإنترنت بعد تحميل الموقع</p></div></main>`;
+ </div><p class="foot mi">اللعب بهاتف واحد لا يحتاج إنترنت · الغرفة تحتاج اتصالاً</p></div></main>`;
 }
 
 function renderSetup() {
@@ -3948,7 +3987,7 @@ function renderSetup() {
     <button class="pb b" data-a="pt" data-k="${k}" data-t="b" aria-pressed="${l.t === 'b'}" aria-label="${esc(x)} مع الفريق الأزرق">🔵</button>
     <button class="pb r" data-a="pt" data-k="${k}" data-t="r" aria-pressed="${l.t === 'r'}" aria-label="${esc(x)} مع الفريق الأحمر">🔴</button>
     <button class="pb ld" data-a="pl" data-k="${k}" aria-pressed="${l.ld}" aria-label="تعيين ${esc(x)} قائداً"${l.t ? '' : ' disabled'}>★</button></div>`; }).join('');
-  return `<div class="top"><button class="rb" data-a="menu" aria-label="رجوع">✕</button><b>مباراة جديدة</b><span style="width:44px"></span></div>
+  return `<div class="top"><button class="rb" data-a="menu" aria-label="رجوع">✕</button><b>${Room.setup ? 'إعداد الغرفة' : 'مباراة جديدة'}</b><span style="width:44px"></span></div>
  <main class="wrap setup"><div class="scol"><section class="panel"><h2>اللاعبون والفرق</h2><p class="st">اختاروا فريق كل لاعب مشارك، ثم ★ لتعيين قائد الفريق. من لا فريق له لا يشارك.</p>
  ${rows || '<p class="st bad">لا يوجد لاعبون مسجّلون.</p>'}
  <div class="sm"><button class="btn bl" data-a="prand">توزيع عشوائي</button><button class="btn gr" data-a="pclear">مسح</button></div>
@@ -3958,8 +3997,8 @@ function renderSetup() {
  <button class="opt" data-a="startm"><i><b class="one ${setupStart}">1</b></i><span>${START[setupStart]}<small>الفريق البادئ يملك 9 عملاء، والآخر 8</small></span></button>
  ${wi.missing ? `<p class="st bad">ينقصك ${wi.missing} كلمة لبدء المباراة.</p>` : ''}
  <div class="sum" style="margin:0">🔴 ${tl('r')}<br>🔵 ${tl('b')}</div>
- ${Tm.setupHtml()}<div class="dock"><p class="st ${err ? 'bad' : 'ok'}">🔴 ${cnt('r')} · 🔵 ${cnt('b')} — ${err || 'التشكيلة جاهزة.'}</p>
- <button class="btn" data-a="begin" aria-disabled="${!!err || !!wi.missing}">معاينة الكلمات</button></div></div></main>`;
+ ${Tm.setupHtml()}<div class="dock"><p class="st ${err && !Room.setup ? 'bad' : 'ok'}">🔴 ${cnt('r')} · 🔵 ${cnt('b')} — ${Room.setup ? (err ? 'يمكنك إكمال الفرق داخل الغرفة بعد دخول أصحابك' : 'التشكيلة جاهزة.') : err || 'التشكيلة جاهزة.'}</p>
+ ${Room.setup ? `<button class="btn" data-a="rm-create" aria-disabled="${!!wi.missing}">إنشاء الغرفة</button>` : `<button class="btn" data-a="begin" aria-disabled="${!!err || !!wi.missing}">معاينة الكلمات</button>`}</div></div></main>`;
 }
 const START = { b: 'البداية للفريق الأزرق', r: 'البداية للفريق الأحمر', x: 'البداية لفريق عشوائي' };
 function openStart() {
@@ -4024,6 +4063,7 @@ function updateIntent(i) {
 }
 
 function renderGame() {
+  if (Room.active) return Room.game();
   if (keyView && m.phase !== 'over') return renderKey();
   const s = m, over = s.phase === 'over', t = s.turn, fresh = over ? new Set() : freshCards(s);
   let title;
@@ -4108,7 +4148,7 @@ function renderEnd() {
  ${s.players.length ? `<section class="panel"><h2>اللاعبون</h2><p class="st">🔴 ${tm('r')}<br>🔵 ${tm('b')}</p><p class="hint">★ = القائد</p></section>` : ''}</div>
  <div class="scol"><section class="panel"><h2>المفتاح الكامل</h2><div class="mini">${s.words.map((w, i) => `<div class="mc ${s.ids[i]}${s.revealed[i] ? ' v' : ''}"><i>${SYM[s.ids[i]].split(' ')[0]}</i>${esc(w)}</div>`).join('')}</div><p class="hint" style="margin-top:6px">▲ أحمر · ■ أزرق · ○ محايد · ✖ قاتل · ✓ كُشفت أثناء المباراة</p></section>
  <p class="foot">${saved ? '✓ حُفظت المباراة في سجل المباريات' : 'تعذّر حفظ المباراة'}</p></div></div></div>
- <div class="rfoot"><button class="btn" data-a="again">مباراة جديدة</button><button class="btn bl" data-a="menu">الرئيسية</button><button class="btn gr" data-a="board">عرض اللوحة</button><button class="btn gr" data-a="ehist">سجل المباريات</button></div></div>`;
+ ${Room.active ? Room.endFooter() : `<div class="rfoot"><button class="btn" data-a="again">مباراة جديدة</button><button class="btn bl" data-a="menu">الرئيسية</button><button class="btn gr" data-a="board">عرض اللوحة</button><button class="btn gr" data-a="ehist">سجل المباريات</button></div>`}</div>`;
 }
 
 let listsBack = 'menu', editId = null, drawn = null, lastView = null;
@@ -4517,13 +4557,13 @@ function render() {
   if (!m || m.phase !== 'clue') keyView = false; /* المفتاح للقادة فقط: يُغلق تلقائياً خارج مرحلة التلميح */
   Tm.sync(); setTheme();
   const y = window.scrollY, keep = view === lastView && (view === 'lists' || view === 'listedit' || view === 'players');
-  $('#app').innerHTML = view === 'menu' ? renderMenu() : view === 'setup' ? renderSetup() : view === 'lists' ? renderLists() : view === 'listedit' ? renderListEdit() : view === 'preview' ? renderPreview() : view === 'players' ? renderPlayers() : view === 'stats' ? renderStats() : view === 'hist' ? renderHist() : view === 'hdetail' ? renderHDetail() : renderGame();
+  $('#app').innerHTML = view === 'menu' ? renderMenu() : view === 'room' ? Room.html() : view === 'setup' ? renderSetup() : view === 'lists' ? renderLists() : view === 'listedit' ? renderListEdit() : view === 'preview' ? renderPreview() : view === 'players' ? renderPlayers() : view === 'stats' ? renderStats() : view === 'hist' ? renderHist() : view === 'hdetail' ? renderHDetail() : renderGame();
   if (keep) window.scrollTo(0, y); else if (view !== lastView) window.scrollTo(0, 0);
   lastView = view;
   fitWords(); Wake.sync(); Fx.after();
 }
 
-function save() { Store.save(m); }
+function save() { if (!Room.active) Store.save(m); }
 function startMatch() {
   const start = setupStart === 'x' ? (Words.rnd(2) ? 'r' : 'b') : setupStart;
   Lineup.save(lineup); try { m = Rules.newMatch(wordsForMatch(), start, lineupPlayers()); m.timer = Tm.fresh(); drawn = null; } catch (e) { toast(e.message); return; }
@@ -4915,6 +4955,7 @@ function updateMark(i) {
   const h = document.querySelector('.bar .hint'); if (h) h.textContent = m.marks.length ? 'اضغطوا 👀 لاعتماد الاختيار' : 'اضغطوا البطاقة لتحديدها بعلامة 👀';
 }
 function sendClue() {
+  if (Room.active) return Room.sendClue();
   const w = ($('#cw') ? $('#cw').value : draft.word); draft.word = w;
   const r = Rules.giveClue(m, w, draft.num);
   if (!r.ok) { clueErr = r.err; return render(); }
@@ -4926,7 +4967,692 @@ document.addEventListener('change', e => { if (e.target.id !== 'impf') return; c
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'cw') { e.preventDefault(); sendClue(); } if (e.key === 'Enter') { const mp = { ln: 'lnew', wa: 'wadd', rn: 'lren', we: 'wedok', pn: 'pladd', pe: 'pledok' }[e.target.id]; if (mp) { e.preventDefault(); const bt = document.querySelector('[data-a="' + mp + '"]'); if (bt) bt.click(); } } if (e.key === 'Escape') closeModal(); });
 addEventListener('message', e => { if (e.source !== parent || !e.data || e.data.cs !== 'names') return; siteNames = Array.isArray(e.data.names) ? [...new Set(e.data.names.map(x => String(x)))] : []; if (view === 'players') render(); });
 document.addEventListener('visibilitychange', () => { if (document.hidden && keyView) { keyView = false; render(); } else Wake.sync(); });
-window.CNG = { Rules, Words, Players, History, Stats, Guide, get state() { return m; } }; /* للاختبار فقط */
+window.CNG = { Rules, Words, Players, History, Stats, Guide, get Room() { return Room; }, get state() { return m; } }; /* للاختبار فقط */
+/* ========== الغرفة: كل لاعب من هاتفه ==========
+   قاعدة البيانات: Firebase Realtime Database عبر واجهة REST فقط (بلا أي مكتبة خارجية).
+   المسار cnrooms/<الكود> = { rev, t, data } حيث data نص JSON لحالة الغرفة كلها.
+   كل تعديل يكتب rev+1، وقواعد القاعدة ترفض أي رقم قديم، فيعيد الهاتف القراءة ويحاول من جديد.
+   قواعد اللعب نفسها (Rules) لم تتغير: كل هاتف يطبقها على آخر نسخة ثم يحفظ. */
+const Room = (() => {
+  const SKEY = 'cn_room_v1', DKEY = 'cn_db_v1', CKEY = 'cn_cid_v1';
+  const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$/, MAXP = 24;
+  const RULES = `{
+  "rules": {
+    "cnrooms": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.length === 5 && newData.exists() && (!data.exists() || newData.child('rev').val() === data.child('rev').val() + 1)",
+        ".validate": "newData.hasChildren(['rev', 't', 'data'])",
+        "rev": { ".validate": "newData.isNumber()" },
+        "t": { ".validate": "newData.isNumber()" },
+        "data": { ".validate": "newData.isString() && newData.val().length < 60000" },
+        "$other": { ".validate": false }
+      }
+    },
+    "cnclock": {
+      "$id": {
+        ".read": true,
+        ".write": true,
+        ".validate": "newData.isNumber()"
+      }
+    }
+  }
+}`;
+  const read = k => { try { return localStorage.getItem(k); } catch (e) { return null; } };
+  const write = (k, v) => { try { v === null ? localStorage.removeItem(k) : localStorage.setItem(k, v); } catch (e) {} };
+  const rid = n => Array.from({ length: n }, () => ABC[Words.rnd(ABC.length)]).join('');
+  let CID = read(CKEY); if (!CID || !/^[A-Za-z0-9]{8,32}$/.test(CID)) { CID = rid(16); write(CKEY, CID); }
+
+  let site = { base: '', def: '' };
+  let sub = 'home', active = false, setup = false, code = '', db = '', cur = null, myName = null, watching = false;
+  let es = null, lastBeat = 0, online = true, offset = 0, gen = 0, busy = false, expiring = '', pollT = null, joinText = '', newName = '', dbDraft = '', note = '', mng = null, picking = false;
+
+  /* ---------- رابط قاعدة البيانات ---------- */
+  function normDb(u) {
+    let s = String(u || '').trim(); if (!s) return null;
+    if (!/^https?:\/\//i.test(s)) s = 'https://' + s;
+    let p; try { p = new URL(s); } catch (e) { return null; }
+    const h = p.hostname.toLowerCase(), local = h === 'localhost' || h === '127.0.0.1';
+    if (local) return p.origin;
+    if (p.protocol !== 'https:' || !/^[a-z0-9-]+(\.[a-z0-9-]+)?\.(firebaseio\.com|firebasedatabase\.app)$/.test(h)) return null;
+    return 'https://' + h;
+  }
+  const ownDb = () => normDb(site.def) || normDb(read(DKEY));
+  const session = () => { try { const o = JSON.parse(read(SKEY)); return o && CODE_RE.test(o.code) && normDb(o.db) ? o : null; } catch (e) { return null; } };
+  const keep = () => write(SKEY, JSON.stringify({ code, db, name: myName, watch: watching }));
+
+  /* ---------- الاتصال ---------- */
+  async function http(method, url, body) {
+    const ctl = new AbortController(), to = setTimeout(() => ctl.abort(), 10000);
+    try {
+      const r = await fetch(url, { method, body: body === undefined ? undefined : JSON.stringify(body), signal: ctl.signal, cache: 'no-store' });
+      let j = null; try { j = await r.json(); } catch (e) {}
+      return { ok: r.ok, status: r.status, j };
+    } catch (e) { return { ok: false, status: 0, j: null }; } finally { clearTimeout(to); }
+  }
+  const roomUrl = (d = db, c = code) => `${d}/cnrooms/${c}.json`;
+  const now = () => Date.now() + offset;
+  async function syncClock(d = db) {
+    const u = `${d}/cnclock/${CID}.json`, t0 = Date.now(), r = await http('PUT', u, { '.sv': 'timestamp' });
+    let t1 = Date.now();
+    if (r.ok && typeof r.j !== 'number') { const g = await http('GET', u); if (g.ok) r.j = g.j; t1 = Date.now(); }
+    if (r.ok && typeof r.j === 'number') offset = Math.round(r.j - (t0 + t1) / 2);
+    return r;
+  }
+
+  /* ---------- تنقية كل ما يأتي من الشبكة ---------- */
+  const str = (v, n) => typeof v === 'string' ? v.slice(0, n) : '';
+  const int = (v, a, b) => Number.isInteger(v) && v >= a && v <= b ? v : a;
+  const num = v => Number.isFinite(v) ? v : 0;
+  const side = v => v === 'r' || v === 'b' ? v : null;
+  const cleanName = v => str(v, 40).replace(/[\u0000-\u001f‎‏]/g, ' ').replace(/\s+/g, ' ').trim().slice(0, 16).trim();
+  function cleanPlayers(a) {
+    const seen = new Set(), out = [];
+    (Array.isArray(a) ? a : []).forEach(p => {
+      const name = cleanName(p && p.name); if (!name || seen.has(name) || out.length >= MAXP) return; seen.add(name);
+      const team = side(p.team);
+      out.push({ id: str(p.id, 40) || null, name, emoji: str(p.emoji, 8), team, leader: !!(team && p.leader), cid: str(p.cid, 40) });
+    });
+    return out;
+  }
+  function cleanMatch(s) {
+    try {
+      if (!s) return null;
+      const T = side, ID4 = ['r', 'b', 'n', 'k'], idx = v => Number.isInteger(v) && v >= 0 && v <= 24;
+      const st = o => ({ own: int(o.own, 0, 25), neutral: int(o.neutral, 0, 25), opp: int(o.opp, 0, 25) });
+      const t = s.timer || {};
+      const log = (Array.isArray(s.log) ? s.log : []).slice(0, 300).map(e => {
+        if (e.k === 'clue' && T(e.t)) return { k: 'clue', t: e.t, word: str(e.word, 24), num: int(e.num, 1, 9), by: e.by ? str(e.by, 16) : null };
+        if (e.k === 'turn' && T(e.t)) return { k: 'turn', t: e.t };
+        if (e.k === 'reveal' && T(e.t) && idx(e.i) && ID4.includes(e.id)) return { k: 'reveal', t: e.t, i: e.i, word: str(e.word, 24), id: e.id, by: e.by ? str(e.by, 16) : null };
+        if (e.k === 'timeout' && T(e.t)) return { k: 'timeout', t: e.t, dropped: int(e.dropped, 0, 25) };
+        if (e.k === 'over' && T(e.winner)) return { k: 'over', winner: e.winner, reason: str(e.reason, 20) };
+        return null;
+      }).filter(Boolean);
+      const ap = n => n ? str(n, 16) : null;
+      const m2 = {
+        v: 1, id: str(s.id, 40).replace(/[^A-Za-z0-9-]/g, ''), startedAt: num(s.startedAt), endedAt: s.endedAt ? num(s.endedAt) : null,
+        words: s.words.map(w => str(w, 24)), ids: s.ids.map(x => ID4.includes(x) ? x : ''), revealed: s.revealed.map(Boolean),
+        start: T(s.start), turn: T(s.turn), phase: s.phase,
+        clue: s.clue ? { word: str(s.clue.word, 24), num: int(s.clue.num, 1, 9), left: int(s.clue.left, 0, 10), guesses: int(s.clue.guesses, 0, 25) } : null,
+        marks: (Array.isArray(s.marks) ? s.marks : []).filter(idx), players: cleanPlayers(s.players).filter(p => p.team).map(({ cid, ...p }) => p),
+        approver: { r: ap(s.approver && s.approver.r), b: ap(s.approver && s.approver.b) },
+        remaining: { r: int(s.remaining.r, 0, 9), b: int(s.remaining.b, 0, 9) }, turns: int(s.turns, 0, 99),
+        winner: T(s.winner), reason: ['agents', 'opponent-agents', 'assassin'].includes(s.reason) ? s.reason : null, log,
+        stats: { r: st(s.stats.r), b: st(s.stats.b) },
+        timer: { l: int(+t.l, 0, 600), a: int(+t.a, 0, 600), key: str(t.key, 80), dur: Math.max(0, num(t.dur)), rem: Math.max(0, num(t.rem)), end: num(t.end), run: !!t.run, pz: t.pz ? 1 : 0, ov: !!t.ov }
+      };
+      return m2.id && Rules.isValid(m2) ? m2 : null;
+    } catch (e) { return null; }
+  }
+  function cleanRoom(o) {
+    if (!o || o.v !== 1) return null;
+    const c = o.cfg || {}, marks = {};
+    Object.keys(o.marks || {}).forEach(k => { if (/^\d{1,2}$/.test(k)) marks[k] = str(o.marks[k], 16); });
+    return { v: 1, host: str(o.host, 40), cfg: { start: ['r', 'b', 'x'].includes(c.start) ? c.start : 'x', tl: int(c.tl, 0, 600), ta: int(c.ta, 0, 600) }, players: cleanPlayers(o.players), match: cleanMatch(o.match), marks };
+  }
+  function parseDoc(j) {
+    try { const room = cleanRoom(JSON.parse(j.data)); return room && Number.isInteger(j.rev) ? { rev: j.rev, room } : null; } catch (e) { return null; }
+  }
+
+  /* ---------- أنا ---------- */
+  const R = () => cur && cur.room;
+  const isHost = () => !!R() && R().host === CID;
+  const mySeat = () => R() ? R().players.find(p => p.cid === CID) || null : null;
+  const meIn = s => { const p = mySeat(); return p && s ? s.players.find(x => x.name === p.name) || null : null; };
+  const mkey = s => s ? s.id + '|' + s.turn + '|' + s.phase + '|' + s.turns : '';
+
+  /* ---------- المؤقت المشترك (بتوقيت الخادم) ---------- */
+  function retime(room) {
+    const s = room.match; if (!s) return; const t = s.timer, k = mkey(s);
+    if (s.phase === 'over') { t.run = false; t.pz = 0; return; }
+    if (t.key === k) return;
+    const ms = (s.phase === 'clue' ? t.l : t.a) * 1000;
+    Object.assign(t, { key: k, dur: ms, rem: ms, end: now() + ms, run: ms > 0, pz: 0, ov: false });
+    room.marks = {};
+  }
+  function localTime() { const t = m && m.timer; if (t && t.run) t.rem = Math.max(0, t.end - now()); }
+  function tick() {
+    const s = m, t = s && s.phase !== 'over' && s.timer; if (!t || !t.dur || !t.run) return;
+    const before = Math.ceil(t.rem / 1000); localTime(); const sec = Math.ceil(t.rem / 1000);
+    if (t.rem > 0) { if (sec <= 10 && sec !== before) { Sfx.play('tick'); if (sec <= 3) Sfx.buzz(25); } return Tm.paint(); }
+    Tm.paint();
+    const k = t.key; if (expiring === k) return; expiring = k;
+    const me = meIn(s), first = isHost() || (me && me.team === s.turn);
+    setTimeout(async () => {
+      if (!active || !m || m.timer.key !== k || !m.timer.run) return;
+      const r = await commit(room => {
+        const x = room.match; if (!x || x.timer.key !== k || !x.timer.run || now() < x.timer.end - 500) return { ok: false };
+        if (x.phase === 'clue') { x.timer.run = false; x.timer.ov = true; x.timer.rem = 0; return { ok: true }; }
+        const q = Rules.timeout(x); if (q.ok) retime(room); return q;
+      });
+      if (!r.ok) setTimeout(() => { if (expiring === k) expiring = ''; }, 2000);
+    }, first ? 150 : 1800 + Words.rnd(1500));
+  }
+
+  /* ---------- الكتابة ---------- */
+  let chain = Promise.resolve();
+  function commit(fn) {
+    const g = gen;
+    const job = async () => {
+      let doc = cur, fresh = false;
+      for (let k = 0; k < 8; k++) {
+        if (g !== gen || !doc) return { ok: false };
+        if (k) { const got = await fetchDoc(); if (g !== gen) return { ok: false }; if (!got.doc) return { ok: false, err: got.err }; doc = got.doc; fresh = true; apply(doc); }
+        const room = JSON.parse(JSON.stringify(doc.room)), r = fn(room);
+        if (r && r.ok === false) { if (fresh) return r; continue; }
+        const w = await http('PUT', roomUrl(), { rev: doc.rev + 1, t: { '.sv': 'timestamp' }, data: JSON.stringify(room) });
+        if (g !== gen) return { ok: false };
+        if (w.ok) { setOnline(true); apply({ rev: doc.rev + 1, room: cleanRoom(room) }); return r || { ok: true }; }
+        if (w.status === 0) { setOnline(false); return { ok: false, err: 'لا يوجد اتصال، حاول مرة أخرى' }; }
+        if (w.status !== 401 && w.status !== 403 && w.status !== 412) return { ok: false, err: 'تعذّر الحفظ (' + w.status + ')' };
+        await new Promise(z => setTimeout(z, 60 + Words.rnd(140)));
+      }
+      return { ok: false, err: 'تعذّر الحفظ، تأكد من قواعد قاعدة البيانات' };
+    };
+    const p = chain.then(job, job); chain = p.catch(() => {}); return p;
+  }
+  const act = async fn => { const r = await commit(fn); if (r && !r.ok && r.err) toast(r.err); return r; };
+  async function fetchDoc() {
+    const r = await http('GET', roomUrl());
+    if (!r.ok) { if (!r.status) setOnline(false); return { err: r.status ? 'رُفض الوصول إلى قاعدة البيانات، تأكد من القواعد' : 'لا يوجد اتصال' }; }
+    if (!r.j) return { err: 'الغرفة غير موجودة، تأكد من الكود', gone: true };
+    const doc = parseDoc(r.j); return doc ? { doc } : { err: 'بيانات الغرفة غير صالحة' };
+  }
+
+  /* ---------- البث المباشر مع بديل احتياطي ---------- */
+  function setOnline(v) {
+    online = v; let el = document.getElementById('rnet');
+    if (v || !active) { if (el) el.remove(); return; }
+    if (!el) { el = document.createElement('div'); el.id = 'rnet'; el.setAttribute('role', 'status'); el.textContent = '⚠ جارٍ إعادة الاتصال…'; document.body.appendChild(el); }
+  }
+  function listen() {
+    if (es) es.close(); es = null; if (!active) return;
+    const g = gen;
+    try { es = new EventSource(roomUrl()); } catch (e) { return; }
+    const mine = es; lastBeat = Date.now();
+    const beat = () => { if (mine !== es || g !== gen) return false; lastBeat = Date.now(); setOnline(true); return true; };
+    es.addEventListener('put', e => {
+      if (!beat()) return; let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+      if (d.path !== '/') return pull();
+      if (d.data === null) return;
+      const doc = parseDoc(d.data); if (doc) apply(doc);
+    });
+    es.addEventListener('patch', () => { if (beat()) pull(); });
+    es.addEventListener('keep-alive', beat);
+    es.addEventListener('cancel', () => { if (beat()) toast('أوقفت قاعدة البيانات الاتصال، تأكد من القواعد'); });
+    es.onopen = beat;
+    es.onerror = () => { if (mine === es) setOnline(false); };
+  }
+  async function pull() { const g = gen, got = await fetchDoc(); if (g === gen && got.doc) { setOnline(true); apply(got.doc); } return got; }
+  function watch() {
+    clearInterval(pollT);
+    pollT = setInterval(() => {
+      if (!active || document.hidden) return;
+      const dead = !es || es.readyState !== 1 || Date.now() - lastBeat > 45000;
+      if (!dead) return;
+      pull(); if (!es || es.readyState === 2 || Date.now() - lastBeat > 45000) listen();
+    }, 3500);
+  }
+  async function wake() { if (!active || document.hidden) return; await syncClock(); await pull(); listen(); }
+  document.addEventListener('visibilitychange', wake);
+  addEventListener('online', wake);
+  addEventListener('offline', () => { if (active) setOnline(false); });
+
+  /* ---------- وصول تحديث ---------- */
+  function resetUi() { draft = { word: '', num: null }; clueErr = ''; showEnd = false; splash = false; showLog = false; keyView = false; flipI = -1; pkS.forEach(v => clearTimeout(v.t)); pkS.clear(); }
+  function apply(doc) {
+    if (!active || !doc || !doc.room || (cur && doc.rev <= cur.rev)) return;
+    const first = !cur, prev = cur ? cur.room : null, room = doc.room;
+    const oldMine = prev && prev.players.find(p => p.cid === CID);
+    cur = doc;
+    const s = room.match, ps = prev && prev.match;
+    if (!s && room.host === CID) { Tm.set('l', room.cfg.tl); Tm.set('a', room.cfg.ta); }
+    m = s; localTime();
+    /* المقعد: هل أُخذ مني أو أُزيل؟ */
+    let seat = mySeat();
+    if (oldMine && !seat && myName === oldMine.name) { const p = room.players.find(x => x.name === oldMine.name); myName = null; keep(); toast(p ? 'دخل جهاز آخر باسمك' : 'أزالك صاحب الغرفة من القائمة'); }
+    if (prev && s) s.players.filter(p => p.leader).forEach(p => {
+      const a = prev.players.find(x => x.name === p.name), b = room.players.find(x => x.name === p.name);
+      if (a && b && a.cid && b.cid && a.cid !== b.cid && b.cid !== CID && a.cid !== CID) toast(`⚠ جهاز جديد دخل باسم القائد ${p.name}`);
+    });
+    if (s) {
+      const isNew = !ps || ps.id !== s.id;
+      if (isNew) {
+        resetUi(); closeModal(); expiring = '';
+        if (s.phase === 'over') { showEnd = true; History.record(s); }
+        else if (!first) { banner(s.turn); turnAlert(s); }
+      } else {
+        const news = s.log.slice(ps.log.length), over = news.some(e => e.k === 'over'), switched = news.some(e => e.k === 'turn');
+        if (mkey(s) !== mkey(ps)) { draft = { word: '', num: null }; clueErr = ''; if ($('#modal .nums') || $('#modal .rmng')) closeModal(); }
+        news.forEach(e => {
+          if (e.k === 'clue') { Sfx.play('clue'); Sfx.buzz(20); }
+          if (e.k === 'reveal') { flipI = e.i; flipAt = Date.now(); soundFor(e.id, e.t, over ? 'over' : switched ? 'switch' : 'continue'); if (e.id === 'k') setTimeout(killFx, 0); }
+          if (e.k === 'timeout') { Sfx.play('tend'); Sfx.buzz([200, 80, 200]); toast(`انتهى وقت ${tn(e.t)}`); }
+        });
+        if (over) { showEnd = true; splash = true; overAt = Date.now(); const h = History.record(s); if (!h.ok || h.saved === false) toast('تعذّر حفظ النتيجة في سجل المباريات على هذا المتصفح'); }
+        else if (switched) banner(s.turn, news.some(e => e.k === 'reveal') ? .95 : 0);
+        if (!over && (switched || news.some(e => e.k === 'clue'))) turnAlert(s);
+        if (!ps.timer.ov && s.timer.ov) { Sfx.play('tend'); Sfx.buzz([200, 80, 200]); toast(`انتهى وقت قائد ${tn(s.turn)} · بانتظار التلميح`); }
+      }
+    } else if (ps) { resetUi(); closeModal(); }
+    route();
+  }
+  function turnAlert(s) {
+    const me = meIn(s); if (!me || me.team !== s.turn || me.leader !== (s.phase === 'clue')) return;
+    setTimeout(() => { if (active) { Sfx.buzz([90, 60, 90]); toast(s.phase === 'clue' ? '🔔 دورك: أعطِ تلميحك' : '🔔 دوركم: خمّنوا الآن'); } }, 700);
+  }
+  /* أي شاشة أعرض؟ لا نقاطع صاحب الغرفة وهو يعدّل القوائم */
+  function route() {
+    if (view === 'game' || view === 'room') {
+      const seated = !!mySeat() || watching;
+      if (picking && seated && view === 'room') { refresh(); return; }
+      if (!seated) { view = 'room'; sub = 'pick'; }
+      else if (m) view = 'game';
+      else { view = 'room'; sub = 'lobby'; }
+    }
+    refresh();
+  }
+  function refresh() {
+    const a = document.activeElement, id = a && a.tagName === 'INPUT' ? a.id : '', p = id ? a.selectionStart : 0;
+    render();
+    if (id) { const n = document.getElementById(id); if (n) { n.focus(); try { n.setSelectionRange(p, p); } catch (e) {} } }
+  }
+
+  /* ---------- الدخول والخروج ---------- */
+  function holdLocalMatch() { /* مباراة الهاتف الواحد تُحفظ كما هي ويُوقف مؤقتها */
+    if (active || !m || !m.timer || !m.timer.run) return;
+    m.timer.rem = Math.max(0, m.timer.end - Date.now()); m.timer.run = false; m.timer.pz = 2; Store.save(m);
+  }
+  async function enter(c, d) {
+    c = String(c || '').toUpperCase(); d = normDb(d);
+    if (!CODE_RE.test(c) || !d) return false;
+    if (active && c === code && d === db) { if (view !== 'game' && view !== 'room') { view = 'room'; route(); } return true; }
+    if (active) leave(true);
+    holdLocalMatch(); closeModal();
+    const g = ++gen, old = session();
+    code = c; db = d; sub = 'loading'; note = ''; view = 'room'; setup = false; render();
+    await syncClock();
+    const got = await fetchDoc(); if (g !== gen) return false;
+    if (!got.doc) { online = true; sub = 'home'; note = got.err; if (got.gone && old && old.code === c) write(SKEY, null); render(); return false; }
+    active = true; cur = null; m = null; picking = false; resetUi();
+    const same = old && old.code === c;
+    myName = same ? old.name : null; watching = !!(same && old.watch);
+    if (!read(DKEY)) write(DKEY, d);
+    const room = got.doc.room;
+    apply(got.doc); keep(); listen(); watch();
+    const p = myName && room.players.find(x => x.name === myName);
+    if (p && !p.cid) claim(myName);
+    return true;
+  }
+  function leave(silent) {
+    gen++; active = false; cur = null; setOnline(true); clearInterval(pollT); if (es) es.close(); es = null;
+    m = Store.load(); if (m) Tm.fix(); resetUi(); showEnd = !!m && m.phase === 'over'; expiring = ''; closeModal();
+    $('#toast').innerHTML = '';
+    if (!silent) { parent.postMessage({ cs: 'roomclear' }, '*'); view = 'menu'; sub = 'home'; render(); }
+  }
+  async function create() {
+    if (busy) return; const d = ownDb(); if (!d) { view = 'room'; sub = 'db'; return render(); }
+    if (Words.poolInfo().missing) return toast(`ينقصك ${Words.poolInfo().missing} كلمة، اختر قوائم أخرى`);
+    if (setupStart !== 'x' && setupStart !== 'r' && setupStart !== 'b') setupStart = 'x';
+    busy = true; toast('جارٍ إنشاء الغرفة…');
+    const t = Tm.cfg, players = names.map(x => { const l = lineup[x] || {}, p = Players.byName(x) || {}; return { id: p.id || null, name: x, emoji: Players.emojiOf(x), team: l.t || null, leader: !!l.ld, cid: '' }; });
+    const room = cleanRoom({ v: 1, host: CID, cfg: { start: setupStart, tl: t.l, ta: t.a }, players, match: null, marks: {} });
+    let c = '', err = '';
+    for (let k = 0; k < 5 && !c; k++) {
+      const x = rid(5), g = await http('GET', roomUrl(d, x));
+      if (!g.ok) { err = g.status ? 'رُفض الوصول: تأكد من نشر القواعد' : 'لا يوجد اتصال'; break; }
+      if (g.j) continue;
+      const w = await http('PUT', roomUrl(d, x), { rev: 1, t: { '.sv': 'timestamp' }, data: JSON.stringify(room) });
+      if (w.ok) c = x; else { err = w.status ? 'رُفضت الكتابة: تأكد من نشر القواعد' : 'لا يوجد اتصال'; break; }
+    }
+    busy = false;
+    if (!c) return toast(err || 'تعذّر إنشاء الغرفة');
+    $('#toast').innerHTML = ''; setup = false; view = 'room'; await enter(c, d);
+  }
+  function claim(name) {
+    watching = false; picking = false; myName = name;
+    return act(room => {
+      const p = room.players.find(x => x.name === name); if (!p) return { ok: false, err: 'الاسم لم يعد موجوداً' };
+      room.players.forEach(x => { if (x.cid === CID) x.cid = ''; }); p.cid = CID; return { ok: true };
+    }).then(r => { if (r && r.ok) { keep(); view = 'room'; route(); } else { const q = mySeat(); myName = q ? q.name : null; } return r; });
+  }
+  function addPlayer(self) {
+    const name = cleanName(newName); if (!name) return toast('اكتب الاسم أولاً');
+    const emoji = Players.EMOJIS[Words.rnd(Players.EMOJIS.length)];
+    if (self) { watching = false; picking = false; myName = name; }
+    return act(room => {
+      if (room.players.some(p => Words.norm(p.name) === Words.norm(name))) return { ok: false, err: 'الاسم موجود في القائمة' };
+      if (room.players.length >= MAXP) return { ok: false, err: 'امتلأت الغرفة' };
+      if (self) room.players.forEach(x => { if (x.cid === CID) x.cid = ''; });
+      room.players.push({ id: null, name, emoji, team: null, leader: false, cid: self ? CID : '' }); return { ok: true };
+    }).then(r => { if (r && r.ok) { newName = ''; if (self) { keep(); view = 'room'; route(); } else refresh(); } });
+  }
+  const hostEdit = fn => act(room => { if (room.host !== CID) return { ok: false, err: 'لصاحب الغرفة فقط' }; return fn(room) || { ok: true }; });
+  function setTeam(list, name, t) { const p = list.find(x => x.name === name); if (!p) return; p.team = p.team === t ? null : t; p.leader = false; }
+  function setLeader(list, name) { const p = list.find(x => x.name === name); if (!p || !p.team) return; const on = !p.leader; list.forEach(x => { if (x.team === p.team) x.leader = false; }); p.leader = on; }
+  function shuffleTeams(list) {
+    const sh = Words.shuffle(list.map(p => p.name)), first = Words.rnd(2) ? 'r' : 'b', seen = {};
+    sh.forEach((n, k) => { const p = list.find(x => x.name === n); p.team = k % 2 ? Rules.other(first) : first; p.leader = !seen[p.team]; seen[p.team] = true; });
+  }
+  function startError() { const r = R(); return Rules.lineupError(r.players.filter(p => p.team)) || (Words.poolInfo().missing ? `ينقصك ${Words.poolInfo().missing} كلمة في قوائمك` : null); }
+  function start() {
+    if (busy) return; const err = startError(); if (err) return toast(err);
+    busy = true;
+    hostEdit(room => {
+      if (room.match) return { ok: false };
+      const players = room.players.filter(p => p.team), first = room.cfg.start === 'x' ? (Words.rnd(2) ? 'r' : 'b') : room.cfg.start, words = Words.draw();
+      if (!words) return { ok: false, err: 'عدد الكلمات أقل من 25' };
+      let s; try { s = Rules.newMatch(words, first, players); } catch (e) { return { ok: false, err: e.message }; }
+      s.timer = { l: room.cfg.tl, a: room.cfg.ta, key: '', dur: 0, rem: 0, end: 0, run: false, pz: 0, ov: false };
+      room.match = s; retime(room);
+    }).finally(() => { busy = false; });
+  }
+
+  /* ---------- أفعال اللعب ---------- */
+  function play(role, fn) {
+    const k = mkey(m);
+    return act(room => {
+      const s = room.match; if (!s || mkey(s) !== k) return { ok: false };
+      if (s.timer.pz) return { ok: false, err: 'المباراة متوقفة مؤقتاً' };
+      const seat = room.players.find(p => p.cid === CID), me = seat && s.players.find(p => p.name === seat.name);
+      if (!me || me.team !== s.turn || me.leader !== (role === 'leader')) return { ok: false, err: 'ليس دورك' };
+      const r = fn(s, room, me); if (r.ok) retime(room); return r;
+    });
+  }
+  function toggleMark(i) {
+    if (!canGuess()) return toast(why());
+    const want = !m.marks.includes(i);
+    if (want) { Sfx.play('mark'); Sfx.buzz(15); }
+    return play('agent', (s, room, me) => {
+      if (s.marks.includes(i) === want) return { ok: true };
+      const r = Rules.toggleMark(s, i); if (!r.ok) return r;
+      if (want) room.marks[i] = me.name; else delete room.marks[i]; return r;
+    });
+  }
+  function reveal(i) {
+    if (busy || !canGuess() || !m.marks.includes(i)) return;
+    busy = true;
+    return play('agent', (s, room, me) => { s.approver[s.turn] = me.name; const r = Rules.reveal(s, i); if (r.ok) delete room.marks[i]; return r; }).finally(() => { busy = false; });
+  }
+  function endTurn() { if (busy || !canGuess()) return; busy = true; return play('agent', s => Rules.endTurn(s)).finally(() => { busy = false; }); }
+  function sendClue() {
+    const w = $('#cw') ? $('#cw').value : draft.word, n = draft.num; draft.word = w;
+    const e = Rules.validateClue(m, w, n); if (e) { clueErr = e; return refresh(); }
+    if (busy) return; busy = true; clueErr = '';
+    return play('leader', s => Rules.giveClue(s, w, n)).finally(() => { busy = false; });
+  }
+  function pause() {
+    if (!isHost()) return toast('الإيقاف والاستئناف لصاحب الغرفة');
+    return hostEdit(room => {
+      const s = room.match; if (!s || s.phase === 'over') return { ok: false }; const t = s.timer;
+      if (t.pz) { t.pz = 0; t.run = t.dur > 0 && !t.ov; t.end = now() + t.rem; }
+      else { if (t.run) t.rem = Math.max(0, t.end - now()); t.run = false; t.pz = 1; }
+    });
+  }
+  const canGuess = () => { const me = meIn(m); return !!me && !me.leader && m.phase === 'guess' && me.team === m.turn && !m.timer.pz; };
+  function why() {
+    const me = meIn(m);
+    if (!me) return 'أنت تشاهد فقط';
+    if (m.timer.pz) return 'المباراة متوقفة مؤقتاً';
+    if (me.leader) return 'القائد لا يختار البطاقات';
+    return me.team !== m.turn ? 'ليس دور فريقك' : 'انتظروا تلميح القائد';
+  }
+
+  /* ---------- الدعوة ---------- */
+  const web = () => /^https?:/i.test(site.base);
+  const link = () => `${site.base}#room=${code}&db=${encodeURIComponent(db.replace(/^https:\/\//, ''))}`;
+  const inviteText = () => `تعال العب معنا كود نيمز 🕵️\nكود الغرفة: ${code}${web() ? '\n' + link() : ''}`;
+  function copyText(t) {
+    const old = () => { const a = document.createElement('textarea'); a.value = t; document.body.appendChild(a); a.select(); let ok = false; try { ok = document.execCommand('copy'); } catch (e) {} a.remove(); toast(ok ? 'تم النسخ' : 'تعذّر النسخ، انسخه يدوياً'); };
+    navigator.clipboard ? navigator.clipboard.writeText(t).then(() => toast('تم النسخ'), old) : old();
+  }
+  function share() {
+    if (navigator.share) return navigator.share({ title: 'كود نيمز', text: inviteText() }).catch(e => { if (e && e.name !== 'AbortError') copyText(inviteText()); });
+    copyText(inviteText());
+  }
+  function parseInvite(text) {
+    const s = String(text || '').trim(), mc = s.match(/[#&?]room=([A-Za-z0-9]{5})(?![A-Za-z0-9])/), md = s.match(/[#&?]db=([^&\s]+)/);
+    let d = null; if (md) { try { d = normDb(decodeURIComponent(md[1])); } catch (e) {} }
+    if (mc) return { code: mc[1].toUpperCase(), db: d };
+    const c = s.toUpperCase().replace(/\s+/g, ''); return CODE_RE.test(c) ? { code: c, db: null } : null;
+  }
+  function join(text) {
+    const p = parseInvite(text); if (!p) return toast('اكتب كود الغرفة (5 خانات) أو الصق رابط الدعوة');
+    const d = p.db || ownDb() || (session() || {}).db;
+    if (!d) return toast('أول مرة على هذا الجهاز: الصق رابط الدعوة كاملاً بدل الكود');
+    return enter(p.code, d);
+  }
+  async function saveDb() {
+    const d = normDb(dbDraft);
+    if (!d) return toast(/console\.firebase/.test(dbDraft) ? 'هذا رابط لوحة التحكم، انسخ رابط قاعدة البيانات من تبويب Data' : 'الرابط غير صحيح، يبدأ بـ https وينتهي بـ firebaseio.com أو firebasedatabase.app');
+    if (busy) return; busy = true; toast('جارٍ اختبار الاتصال…');
+    const a = await syncClock(d), b = a.ok ? await http('GET', roomUrl(d, 'AAAAA')) : a; busy = false;
+    if (!a.ok || !b.ok) return toast(a.status === 401 || a.status === 403 || b.status === 401 ? 'اتصلنا، لكن القواعد لم تُنشر بعد' : a.status === 404 ? 'لا توجد قاعدة بيانات بهذا الرابط' : 'تعذّر الاتصال، تأكد من الرابط والإنترنت');
+    write(DKEY, d); sub = 'home'; render(); toast('✓ تم الربط بنجاح');
+  }
+
+  /* ---------- الشاشات ---------- */
+  const head = (act2, title) => `<div class="top"><button class="rb" data-a="${act2}" aria-label="رجوع">✕</button><b>${title}</b><span style="width:44px"></span></div>`;
+  function homeHtml() {
+    const d = ownDb(), s = session();
+    return `${head('rm-back', 'الغرفة')}<main class="wrap">
+    ${note ? `<p class="st bad rnote" role="alert">${esc(note)}</p>` : ''}
+    <section class="panel"><h2>كل واحد من هاتفه</h2><p class="st">أنشئ غرفة، وزّع الأدوار، ثم أرسل الرابط لأصحابك.</p>
+    <button class="btn" data-a="rm-new">➕ إنشاء غرفة</button>${d ? '' : '<p class="hint">يلزم ربط Firebase مرة واحدة قبل إنشاء أول غرفة.</p>'}</section>
+    <section class="panel"><h2>إدخال كود الغرفة</h2><input class="inp rin" id="rmj" autocomplete="off" autocapitalize="characters" placeholder="الكود أو رابط الدعوة" value="${esc(joinText)}" aria-label="كود الغرفة">
+    <button class="btn bl" data-a="rm-join">دخول</button></section>
+    ${s ? `<button class="btn gr" data-a="rm-resume">↩ العودة إلى الغرفة ${s.code}</button>` : ''}
+    ${normDb(site.def) ? '' : `<button class="btn gr" data-a="rm-db">⚙ ${d ? 'إعدادات الربط بـ Firebase' : 'ربط Firebase'}</button>`}</main>`;
+  }
+  function dbHtml() {
+    return `${head('rm-home', 'ربط Firebase')}<main class="wrap">
+    <section class="panel"><h2>مرة واحدة فقط (لصاحب اللعبة)</h2><ol class="rsteps">
+    <li>افتح <b dir="ltr">console.firebase.google.com</b> بحساب Google، وأنشئ مشروعاً.</li>
+    <li>من القائمة: <b dir="ltr">Databases &amp; Storage ← Realtime Database</b> ثم <b dir="ltr">Create database</b>.</li>
+    <li>اختر الموقع <b dir="ltr">europe-west1</b>، ثم <b dir="ltr">Locked mode</b>.</li>
+    <li>افتح تبويب <b dir="ltr">Rules</b>، امسح الموجود، الصق القواعد أدناه، واضغط <b dir="ltr">Publish</b>.</li>
+    <li>من تبويب <b dir="ltr">Data</b> انسخ رابط القاعدة والصقه هنا.</li></ol></section>
+    <section class="panel"><h2>1) القواعد</h2><textarea class="ta rrules" readonly dir="ltr" aria-label="قواعد قاعدة البيانات">${esc(RULES)}</textarea><button class="btn bl" data-a="rm-rules">📋 نسخ القواعد</button></section>
+    <section class="panel"><h2>2) رابط قاعدة البيانات</h2><input class="inp rin" id="rmd" dir="ltr" autocomplete="off" inputmode="url" placeholder="https://….firebasedatabase.app" value="${esc(dbDraft || read(DKEY) || '')}" aria-label="رابط قاعدة البيانات">
+    <button class="btn" data-a="rm-dbsave">اختبار وحفظ</button></section></main>`;
+  }
+  function pickHtml() {
+    const r = R(), rows = r.players.map((p, k) => `<button class="opt rpick" data-a="rm-me" data-k="${k}"><i>${esc(p.emoji || '🕵️')}</i><span>${esc(p.name)}<small>${p.team ? `${tn(p.team)}${p.leader ? ' · ★ القائد' : ''}` : 'لم يُحدد فريقه بعد'}${p.cid && p.cid !== CID ? ' · دخل من جهاز' : ''}${r.host === CID && p.cid === CID ? ' · أنت' : ''}</small></span></button>`).join('');
+    return `${head(picking ? 'rm-pickback' : 'rm-exit', 'من أنت؟')}<main class="wrap"><section class="panel"><h2>اضغط على اسمك</h2><p class="st">غرفة <b class="rc">${code}</b></p>${rows || '<p class="st">لا أسماء بعد، أضف اسمك أدناه.</p>'}</section>
+    <section class="panel"><h2>اسمي ليس في القائمة</h2><input class="inp rin" id="rmn" maxlength="16" autocomplete="off" placeholder="اسمك" value="${esc(newName)}" aria-label="اسمك"><button class="btn bl" data-a="rm-addme">أضفني</button></section>
+    <button class="btn gr" data-a="rm-watch">👀 أشاهد فقط</button></main>`;
+  }
+  function row(p, k, host, scope) {
+    const joined = p.cid ? '<em class="rj on">✓ دخل</em>' : '<em class="rj">لم يدخل</em>';
+    return `<div class="pl"><span class="nm"><span>${p.leader ? '★ ' : ''}${esc(p.emoji)} ${esc(p.name)}${p.cid === CID ? ' <small>(أنت)</small>' : ''}</span>${joined}</span>${host ? `
+    <button class="pb b" data-a="${scope}t" data-k="${k}" data-t="b" aria-pressed="${p.team === 'b'}" aria-label="${esc(p.name)} مع الفريق الأزرق">🔵</button>
+    <button class="pb r" data-a="${scope}t" data-k="${k}" data-t="r" aria-pressed="${p.team === 'r'}" aria-label="${esc(p.name)} مع الفريق الأحمر">🔴</button>
+    <button class="pb ld" data-a="${scope}l" data-k="${k}" aria-pressed="${p.leader}" aria-label="تعيين ${esc(p.name)} قائداً"${p.team ? '' : ' disabled'}>★</button>
+    ${scope === 'rm-' && p.cid !== CID ? `<button class="pb rx" data-a="rm-del" data-k="${k}" aria-label="إزالة ${esc(p.name)}">✕</button>` : ''}` : ''}</div>`;
+  }
+  function lobbyHtml() {
+    const r = R(), host = isHost(), err = host ? startError() : Rules.lineupError(r.players.filter(p => p.team)), seat = mySeat(), wi = Words.poolInfo();
+    const group = (t, title) => { const a = r.players.map((p, k) => [p, k]).filter(([p]) => p.team === t); return a.length || t ? `<div class="rteam ${t || 'n'}"><h3>${title} (${a.length})</h3>${a.map(([p, k]) => row(p, k, host, 'rm-')).join('') || '<p class="st">فارغ</p>'}</div>` : ''; };
+    const fmt = v => v ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : 'بدون';
+    const e = encodeURIComponent(inviteText());
+    return `${head('rm-exit', 'غرفة الانتظار')}<main class="wrap">
+    <section class="panel rcode"><small>كود الغرفة</small><b dir="ltr">${code}</b>
+    <button class="btn" data-a="rm-share">📤 إرسال الدعوة</button>
+    <div class="sm"><a class="btn rwa" href="https://wa.me/?text=${e}" target="_blank" rel="noopener">واتساب</a>${web() ? `<a class="btn bl rtg" href="https://t.me/share/url?url=${encodeURIComponent(link())}&text=${encodeURIComponent('كود نيمز · كود الغرفة: ' + code)}" target="_blank" rel="noopener">تيليجرام</a>` : ''}<button class="btn gr" data-a="rm-copy">نسخ</button></div>
+    ${web() ? '' : '<p class="st bad">الملف مفتوح من جهازك، فلا يوجد رابط يُرسل. انشر الموقع على رابط https.</p>'}</section>
+    <section class="panel"><h2>اللاعبون والفرق</h2><p class="st">أنت: <b>${seat ? esc(seat.name) : 'مشاهد'}</b>${host ? ' · صاحب الغرفة' : ''} <button class="rlink" data-a="rm-pick">تغيير</button></p>
+    ${group('r', '🔴 الأحمر')}${group('b', '🔵 الأزرق')}${r.players.some(p => !p.team) ? group(null, '⏳ بلا فريق') : ''}
+    ${host ? `<div class="radd"><input class="inp rin" id="rmn" maxlength="16" autocomplete="off" placeholder="أضف لاعباً بالاسم" value="${esc(newName)}" aria-label="اسم لاعب جديد"><button class="btn bl" data-a="rm-add">إضافة</button></div><div class="sm"><button class="btn bl" data-a="rm-rand">توزيع عشوائي</button></div>` : ''}</section>
+    ${host ? `<button class="opt" data-a="rm-lists"><i>${Art.icons.words}</i><span>قوائم الكلمات<small>${wi.words.length} كلمة من ${wi.lists} قوائم</small></span></button>
+    <button class="opt" data-a="startm"><i><b class="one ${r.cfg.start}">1</b></i><span>${START[r.cfg.start]}<small>الفريق البادئ يملك 9 عملاء، والآخر 8</small></span></button>
+    ${Tm.setupHtml()}
+    <div class="dock"><p class="st ${err ? 'bad' : 'ok'}">${err || 'التشكيلة جاهزة'}</p><button class="btn" data-a="rm-start" aria-disabled="${!!err}">▶ ابدأ المباراة</button></div>`
+    : `<section class="panel"><h2>إعدادات المباراة</h2><p class="st">${START[r.cfg.start]}<br>وقت القائد: ${fmt(r.cfg.tl)} · وقت التخمين: ${fmt(r.cfg.ta)}</p></section>
+    <div class="dock"><p class="st ok" role="status">${err ? 'صاحب الغرفة يجهّز الفرق…' : 'بانتظار صاحب الغرفة ليبدأ المباراة…'}</p></div>`}</main>`;
+  }
+  function html() {
+    if (!active && sub !== 'db' && sub !== 'loading') sub = 'home';
+    if (sub === 'loading') return `${head('rm-cancel', 'الغرفة')}<main class="wrap"><section class="panel"><p class="st" role="status">جارٍ الدخول إلى الغرفة ${code}…</p></section></main>`;
+    if (sub === 'db') return dbHtml();
+    if (!active) return homeHtml();
+    return sub === 'pick' ? pickHtml() : lobbyHtml();
+  }
+
+  /* ---------- شاشة اللعب حسب الدور ---------- */
+  function game() {
+    const s = m; if (!s) return lobbyHtml();
+    const over = s.phase === 'over', t = s.turn, me = meIn(s), seat = mySeat(), lead = !!(me && me.leader) && !over;
+    const mine = !!me && me.team === t, clueMe = lead && mine && s.phase === 'clue' && !s.timer.pz, guessMe = canGuess() && !over;
+    const fresh = over ? new Set() : freshCards(s), sel = new Set(draft.intent || []);
+    let title;
+    if (over) title = `<em class="${s.winner}">${tn(s.winner)}</em> هو الفائز.`;
+    else if (clueMe) title = 'دورك: أعطِ تلميحك.';
+    else if (guessMe) title = 'دوركم: خمّنوا الكلمات.';
+    else title = `<em class="${t}">${tn(t)}</em> ${s.phase === 'clue' ? 'يجهّز تلميحه' : 'يخمّن'}`;
+    const who = me ? `${me.name} · ${me.leader ? '★ قائد' : 'مخمّن'} ${TN(me.team)}` : seat ? `${seat.name} · مشاهد` : 'مشاهد';
+    const cards = s.words.map((w, i) => {
+      const rev = s.revealed[i], id = s.ids[i], mk = !rev && !over && s.marks.includes(i), pick = clueMe && !rev && id === t, on = pick && sel.has(i);
+      const cls = rev ? `rev id-${id}${fresh.has(i) ? ' new' : ''}${pkS.has(i) ? ' pk' : ''}` : over ? `dim id-${id}` : lead ? `key id-${id}${pick ? ' kpick' : ''}${on ? ' ksel' : ''}` : '';
+      const label = !rev && (over || lead) ? tag(id) : '', fx = rev && fxOn(i, id);
+      /* القائد: بطاقة مفتاح (div) كما في شاشة المفتاح، لأن تنسيق الأزرار يغطي ألوان الفرق */
+      const el = lead && !rev ? 'div' : 'button';
+      return `<div class="cell${mk ? ' has-eye' : ''}${fx ? ' fx fx-' + id : ''}"><${el} class="card ${cls}${mk ? ' mk' : ''}${fx ? ' flip flip-' + id + ' ' + wsize(w) : ''}" data-w="${esc(w)}" ${pick ? `data-a="intent" data-k="${i}" role="button" tabindex="0" aria-pressed="${on}"` : `data-a="mark"`} data-i="${i}" aria-label="${esc(w)}${rev || over || lead ? ' - ' + SYM[id] : ''}">${label}${rev ? (id === 'b' ? blueArt(i) : catArt(id, i)) : ''}${word(w, el === 'button')}</${el}>${mk && R().marks[i] ? `<span class="mby">${esc(R().marks[i])}</span>` : ''}${mk && guessMe ? `<button class="eye" data-a="eye" data-i="${i}" aria-label="اعتماد اختيار ${esc(w)}">👀</button>` : ''}</div>`;
+    }).join('');
+    return `<div class="game rgame${over ? ' gover' : ''}"><div class="top"><button class="rb" data-a="menu" aria-label="الخروج">✕</button><b>${title}<small class="rme">${esc(who)}</small></b>${topBtns()}</div>
+    ${teamPlate(s, 'r')}${teamPlate(s, 'b')}<div class="board">${cards}</div>${bar(me, clueMe, guessMe)}</div>${Tm.zHtml()}${over && showEnd ? (splash ? renderSplash() : renderEnd()) : ''}`;
+  }
+  function bar(me, clueMe, guessMe) {
+    const s = m, lk = `<button class="lk" data-a="log">${showLog ? 'إخفاء السجل' : '<span class="ph">سجل </span>الأحداث'}</button>`;
+    const mg = isHost() ? '<button class="kb rmg" data-a="rm-manage">👥 إدارة</button>' : '<span></span>';
+    const ld = Rules.leaderOf(s, s.turn);
+    if (s.phase === 'over') return `<div class="bar overph"><div class="row">${endFooterButtons()}</div><div class="meta"><button class="lk" data-a="result">عرض النتيجة</button>${lk}</div>${renderLog()}</div>`;
+    if (s.phase === 'clue') {
+      const ready = draft.word.trim() && draft.num;
+      return `<div class="bar clueph">${Tm.html()}${clueMe ? `<div class="row">
+      <input class="inp" id="cw" maxlength="24" autocomplete="off" placeholder="تلميح من كلمة واحدة" value="${esc(draft.word)}" aria-label="التلميح">
+      <button class="cb num${draft.num ? ' set' : ''}" data-a="nums" aria-label="الرقم">${draft.num || '؟'}</button>
+      <button class="cb go" data-a="send" aria-disabled="${!ready}" aria-label="تسجيل التلميح"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></div><div class="err" id="err" role="alert">${esc(clueErr)}</div>`
+      : `<p class="rwait" role="status">بانتظار تلميح القائد <b>${esc(ld || '')}</b>${me && me.leader ? ' · المفتاح ظاهر لك وحدك وقائد الفريق الآخر' : ''}</p>`}<div class="meta">${mg}${lk}</div>${renderLog()}</div>`;
+    }
+    const c = s.clue, mine = me && me.team === s.turn;
+    const by = [...new Set(s.marks.map(i => R().marks[i]).filter(Boolean))].join('، ');
+    const hint = guessMe ? (s.marks.length ? 'اضغطوا 👀 لاعتماد الاختيار' : 'اضغطوا البطاقة لتحديدها') : mine && me.leader ? 'فريقك يخمّن، لا تلمّح 🤫' : by ? `👀 يفكّر: ${esc(by)}` : 'تابعوا اختيارهم';
+    return `<div class="bar guessph">${Tm.html()}<div class="row"><div class="clue"><span>${esc(c.word)}</span><em>${c.num}</em></div>${guessMe ? `<button class="end" data-a="endturn" aria-disabled="${c.guesses < 1}">إنهاء الدور</button>` : ''}</div>
+    <div class="meta"><span>المحاولات<span class="ph"> المتبقية</span>: ${c.left}</span><span class="hint">${hint}</span></div><div class="meta">${mg}${lk}</div>${renderLog()}</div>`;
+  }
+  function endFooterButtons() {
+    return `${isHost() ? '<button class="end" style="flex:1;background:linear-gradient(#4cc4f5,#0b86c9)" data-a="again">مباراة جديدة</button>' : '<span class="rwait">بانتظار صاحب الغرفة…</span>'}<button class="end" style="flex:1" data-a="menu">خروج</button>`;
+  }
+  const endFooter = () => `<div class="rfoot">${isHost() ? '<button class="btn" data-a="again">مباراة جديدة</button>' : ''}<button class="btn gr" data-a="board">عرض اللوحة</button><button class="btn bl" data-a="menu">خروج من الغرفة</button></div>`;
+
+  /* تعديل الأدوار أثناء المباراة */
+  function manageModal() {
+    openModal(`<div class="rmng"><h3>إدارة الغرفة <b class="rc">${code}</b></h3>${mng.map((p, k) => row(p, k, true, 'rm-m')).join('')}
+    <button class="btn" data-a="rm-msave">حفظ الأدوار</button><button class="btn bl" data-a="rm-share">📤 إرسال الدعوة</button><button class="btn dn" data-a="rm-abort">إلغاء المباراة والعودة للانتظار</button><button class="btn gr" data-a="back">إغلاق</button></div>`);
+  }
+  function saveRoles() {
+    const err = Rules.lineupError(mng.filter(p => p.team)); if (err) return toast(err);
+    const next = new Map(mng.map(p => [p.name, p]));
+    return hostEdit(room => {
+      const s = room.match; if (!s || s.phase === 'over') return { ok: false, err: 'انتهت المباراة' };
+      room.players.forEach(p => { const n = next.get(p.name); if (n) { p.team = n.team; p.leader = n.leader; } });
+      const players = room.players.filter(p => p.team), e = Rules.lineupError(players); if (e) return { ok: false, err: e };
+      s.players = players.map(p => ({ id: p.id, name: p.name, emoji: p.emoji, team: p.team, leader: p.leader }));
+      s.approver = { r: null, b: null }; s.marks = []; room.marks = {};
+    }).then(r => { if (r && r.ok) { closeModal(); toast('حُفظت الأدوار'); } });
+  }
+
+  /* ---------- الأزرار ---------- */
+  function click(a, b) {
+    if (a === 'room') { setup = false; note = ''; if (!active) { view = 'room'; sub = 'home'; } else { view = 'room'; route(); } render(); return true; }
+    if (a.startsWith('rm-')) { roomClick(a, b); return true; }
+    if (!active) {
+      if (setup && view === 'setup' && a === 'menu') { setup = false; view = 'room'; sub = 'home'; render(); return true; }
+      if (a === 'new' || a === 'again' || a === 'hre') setup = false;
+      return false;
+    }
+    if (a === 'mark') { const i = +b.dataset.i; if (m && m.revealed[i]) peek(i); else if (m && m.phase !== 'over') { const me = meIn(m); if (!(me && me.leader)) toggleMark(i); } return true; }
+    if (a === 'eye') { reveal(+b.dataset.i); return true; }
+    if (a === 'endturn') { if (m && m.clue && m.clue.guesses < 1) toast('اختاروا بطاقة واحدة على الأقل قبل إنهاء الدور'); else endTurn(); return true; }
+    if (a === 'tp') { pause(); return true; }
+    if (a === 'again') { if (isHost()) hostEdit(room => { if (!room.match || room.match.phase !== 'over') return { ok: false }; room.match = null; room.marks = {}; }); return true; }
+    if (a === 'menu') {
+      if (view !== 'game' && view !== 'room') return false;
+      openModal(`<h3>الخروج من الغرفة؟</h3><p>يمكنك العودة إليها من خانة «الغرفة» أو من رابط الدعوة.</p><button class="btn dn" data-a="rm-leave">خروج</button><button class="btn gr" data-a="back">البقاء</button>`); return true;
+    }
+    if (a === 'tcfg') { const w = b.dataset.w, v = +b.dataset.v; if (!R().match) { Tm.set(w, v); hostEdit(room => { room.cfg[w === 'l' ? 'tl' : 'ta'] = v; }); } return true; }
+    if (a === 'startm') { setupStart = R().cfg.start; return false; }
+    if (a === 'pick' && view === 'room') { const v = b.dataset.v; setupStart = v; closeModal(); hostEdit(room => { room.cfg.start = v; }); return true; }
+    if (a === 'resume' || a === 'new' || a === 'ehist') return true;
+    return false;
+  }
+  function roomClick(a, b) {
+    const k = b.dataset.k === undefined ? -1 : +b.dataset.k, name = () => R() && R().players[k] && R().players[k].name;
+    if (a === 'rm-back') { view = 'menu'; return render(); }
+    if (a === 'rm-home') { sub = 'home'; note = ''; return render(); }
+    if (a === 'rm-cancel') { gen++; sub = 'home'; return render(); }
+    if (a === 'rm-db') { sub = 'db'; dbDraft = ''; return render(); }
+    if (a === 'rm-rules') return copyText(RULES);
+    if (a === 'rm-dbsave') { dbDraft = $('#rmd').value; return saveDb(); }
+    if (a === 'rm-new') { if (!ownDb()) { sub = 'db'; return render(); } setup = true; syncNames(); syncLineup(); setupStart = 'x'; view = 'setup'; return render(); }
+    if (a === 'rm-create') return create();
+    if (a === 'rm-join') { joinText = $('#rmj').value; return join(joinText); }
+    if (a === 'rm-resume') { const s = session(); if (s) enter(s.code, s.db); return; }
+    if (a === 'rm-leave') return leave();
+    if (!active) return;
+    if (a === 'rm-exit') return click('menu', b);
+    if (a === 'rm-me') {
+      const p = R().players[k]; if (!p) return;
+      if (p.cid && p.cid !== CID) return openModal(`<h3>هل أنت ${esc(p.name)}؟</h3><p>هذا الاسم مستعمل على جهاز آخر. لا تتابع إلا إذا كان جهازك القديم.</p><button class="btn" data-a="rm-take" data-n="${esc(p.name)}">نعم، هذا اسمي</button><button class="btn gr" data-a="back">رجوع</button>`);
+      return claim(p.name);
+    }
+    if (a === 'rm-take') { closeModal(); return claim(b.dataset.n); }
+    if (a === 'rm-pick') { picking = true; sub = 'pick'; return render(); }
+    if (a === 'rm-pickback') { picking = false; return route(); }
+    if (a === 'rm-addme') { newName = $('#rmn').value; return addPlayer(true); }
+    if (a === 'rm-watch') { watching = true; picking = false; myName = null; return act(room => { room.players.forEach(x => { if (x.cid === CID) x.cid = ''; }); return { ok: true }; }).then(() => { keep(); view = 'room'; route(); }); }
+    if (a === 'rm-share') return share();
+    if (a === 'rm-copy') return copyText(inviteText());
+    if (!isHost()) return;
+    if (a === 'rm-add') { newName = $('#rmn').value; return addPlayer(false); }
+    if (a === 'rm-t') { const n = name(), t = b.dataset.t; return hostEdit(room => setTeam(room.players, n, t)); }
+    if (a === 'rm-l') { const n = name(); return hostEdit(room => setLeader(room.players, n)); }
+    if (a === 'rm-del') { const n = name(); return openModal(`<h3>إزالة اللاعب؟</h3><p>«${esc(n)}» سيُزال من هذه الغرفة.</p><button class="btn dn" data-a="rm-delok" data-n="${esc(n)}">إزالة</button><button class="btn gr" data-a="back">تراجع</button>`); }
+    if (a === 'rm-delok') { const n = b.dataset.n; closeModal(); return hostEdit(room => { room.players = room.players.filter(p => p.name !== n); }); }
+    if (a === 'rm-rand') return hostEdit(room => shuffleTeams(room.players));
+    if (a === 'rm-lists') { listsBack = 'room'; view = 'lists'; return render(); }
+    if (a === 'rm-start') {
+      const err = startError(); if (err) return toast(err);
+      const away = R().players.filter(p => p.team && !p.cid).map(p => p.name);
+      if (away.length) return openModal(`<h3>لم يدخل بعد</h3><p>${away.map(esc).join('، ')}</p><button class="btn" data-a="rm-startok">ابدأ على أي حال</button><button class="btn gr" data-a="back">أنتظرهم</button>`);
+      return start();
+    }
+    if (a === 'rm-startok') { closeModal(); return start(); }
+    if (a === 'rm-manage') { mng = R().players.map(p => ({ ...p })); return manageModal(); }
+    if (a === 'rm-mt') { setTeam(mng, mng[k].name, b.dataset.t); return manageModal(); }
+    if (a === 'rm-ml') { setLeader(mng, mng[k].name); return manageModal(); }
+    if (a === 'rm-msave') return saveRoles();
+    if (a === 'rm-abort') return openModal(`<h3>إلغاء المباراة؟</h3><p>لن تُسجَّل في الإحصائيات.</p><button class="btn dn" data-a="rm-abortok">إلغاء المباراة</button><button class="btn gr" data-a="back">تراجع</button>`);
+    if (a === 'rm-abortok') { closeModal(); return hostEdit(room => { room.match = null; room.marks = {}; }); }
+  }
+  document.addEventListener('click', e => { const b = e.target.closest('[data-a]'); if (b && click(b.dataset.a, b)) e.stopImmediatePropagation(); }, true);
+  document.addEventListener('input', e => { const id = e.target.id; if (id === 'rmj') joinText = e.target.value; if (id === 'rmn') newName = e.target.value; if (id === 'rmd') dbDraft = e.target.value; });
+  document.addEventListener('keydown', e => { if (e.key !== 'Enter') return; const a = { rmj: 'rm-join', rmd: 'rm-dbsave' }[e.target.id] || (e.target.id === 'rmn' ? (sub === 'pick' ? 'rm-addme' : 'rm-add') : null); if (a) { e.preventDefault(); roomClick(a, e.target); } });
+
+  /* رسالة من الموقع: عنوانه، ورابط الدعوة إن فُتح منه */
+  addEventListener('message', e => {
+    if (e.source !== parent || !e.data || e.data.cs !== 'room') return;
+    site = { base: String(e.data.base || ''), def: String(e.data.def || '') };
+    const h = String(e.data.hash || '');
+    if (/[#&]room=/.test(h)) { const p = parseInvite(h); const d = p && (p.db || ownDb()); if (d) enter(p.code, d); else { view = 'room'; sub = 'home'; note = 'رابط الدعوة ناقص، اطلبه من صاحب الغرفة مرة أخرى'; render(); } }
+    else if (view === 'menu' || (view === 'room' && !active)) render();
+  });
+
+  return { get active() { return active; }, get setup() { return setup; }, get isHost() { return isHost(); }, get last() { const s = session(); return active ? code : s ? s.code : ''; }, html, game, tick, sendClue, endFooter, RULES,
+    normDb, parseInvite, get debug() { return { code, db, rev: cur && cur.rev, room: R(), cid: CID, offset, sub, watching }; } };
+})();
+
 render(); parent.postMessage({ cs: 'ready' }, '*');
 <\/script></body></html>
 </script>
