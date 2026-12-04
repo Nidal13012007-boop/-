@@ -1939,7 +1939,7 @@ const prev = window.openGame; let fr, ready = false;
 window.openGame = id => {
   if (id !== 'cn') return prev ? prev(id) : toast('قريباً');
   if (fr) return;
-  ready = false; fr = document.createElement('iframe'); fr.srcdoc = CN(); fr.allowFullscreen = true;
+  ready = false; fr = document.createElement('iframe'); fr.srcdoc = CN(); fr.allow = 'microphone *; autoplay *'; fr.allowFullscreen = true;
   fr.style.cssText = 'position:fixed;inset:0;width:100%;height:100%;border:0;z-index:40;background:#0a2132';
   document.body.appendChild(fr); document.documentElement.classList.add('gp');
 };
@@ -3415,6 +3415,34 @@ body.rtest .dock{bottom:var(--rt);padding-bottom:8px}
  .rtc{flex-direction:row;gap:6px;max-width:170px;border-width:2px}
  .rtc.now::after{top:-8px;font-size:9px;line-height:1.35}
 }
+/* ===== المحادثة الصوتية ===== */
+.vz{display:contents}
+.vmic{display:inline-flex;align-items:center;justify-content:center;gap:5px;min-width:44px;white-space:nowrap;position:relative}
+.vmic .vi{font-size:17px;line-height:1}
+.vmic.live{background:linear-gradient(#35c46b,#168a45)}
+.vmic.mute{background:linear-gradient(#d9473b,#a8241a)}
+.vmic.lis{background:linear-gradient(#4cc4f5,#0b86c9)}
+.vmic.wait{opacity:.7}
+.vmic.call::after{content:"";position:absolute;inset:-5px;border-radius:26px;border:3px solid #35c46b;animation:vpulse 1.6s ease-out infinite;pointer-events:none}
+.vmic.sp,.vc.sp,.btn.vb.sp{box-shadow:0 0 0 4px #6fffa8cc,0 3px 0 #0005}
+@keyframes vpulse{0%{opacity:.9;transform:scale(.94)}100%{opacity:0;transform:scale(1.12)}}
+.vstrip{display:flex;gap:6px;overflow-x:auto;padding:4px 2px;margin-top:6px;scrollbar-width:none}
+.vstrip::-webkit-scrollbar{display:none}
+.vstrip:empty{display:none}
+.vc{flex:none;display:inline-flex;align-items:center;gap:5px;height:30px;max-width:130px;padding:0 10px;border:2px solid #ffffff66;border-radius:16px;background:#0a2132;color:#fff;font:700 12.5px Cairo,sans-serif;cursor:pointer;transition:box-shadow .12s,opacity .2s}
+.vc i{font-style:normal;font-size:13px}
+.vc span{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.vc.dim{opacity:.6}.vc.x{padding:0 11px;background:#4a5560}
+.btn.vb{display:flex;align-items:center;justify-content:center;gap:8px;background:linear-gradient(#4cc4f5,#0b86c9)}
+.btn.vb.live{background:linear-gradient(#35c46b,#168a45)}
+.btn.vb.mute{background:linear-gradient(#d9473b,#a8241a)}
+.btn.vb.lis{background:linear-gradient(#6c7a89,#4a5560)}
+.vnote{text-align:center;margin-top:6px;opacity:.85;font-size:13px}
+.vpanel .vstrip{justify-content:center;flex-wrap:wrap;overflow:visible}
+html.fs .vstrip{display:none}
+html.fs .vmic .vt{display:none}
+@media (orientation:landscape) and (max-height:340px){.vmic .vt{display:none}}
+@media (prefers-reduced-motion:reduce){.vmic.call::after{animation:none}}
 </style></head><body data-t="n">
 <div id="app"></div><div id="modal"></div><div id="toast"></div>
 <script>
@@ -5182,6 +5210,15 @@ const Room = (() => {
         "$other": { ".validate": false }
       }
     },
+    "cnvoice": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.length === 5",
+        "p": { "$id": { ".validate": "newData.hasChildren(['n', 't'])" } },
+        "sig": { "$to": { "$k": { ".validate": "newData.hasChildren(['f', 'k', 'd'])" } } },
+        "$other": { ".validate": false }
+      }
+    },
     "cnclock": {
       "$id": {
         ".read": true,
@@ -5492,7 +5529,7 @@ const Room = (() => {
     myName = same ? old.name : null; watching = !!(same && old.watch);
     if (!read(DKEY)) write(DKEY, d);
     const room = got.doc.room;
-    apply(got.doc); keep(); listen(); watch();
+    apply(got.doc); keep(); listen(); watch(); VC.look();
     /* شريط العنوان يحمل رابط الدعوة، فنسخه من المتصفح يعمل أيضاً */
     if (web() && !testing()) parent.postMessage({ cs: 'roomset', hash: link().slice(site.base.length) }, '*');
     const p = myName && room.players.find(x => x.name === myName);
@@ -5500,7 +5537,7 @@ const Room = (() => {
     return true;
   }
   function leave(silent) {
-    const test = testing();
+    const test = testing(); VC.stop(); VC.unwatch();
     gen++; active = false; cur = null; leaving = false; picking = false; newName = ''; setOnline(true); clearInterval(pollT); if (es) es.close(); es = null; testBar();
     m = Store.load(); if (m) Tm.fix(); resetUi(); showEnd = !!m && m.phase === 'over'; expiring = ''; closeModal();
     $('#toast').innerHTML = '';
@@ -5654,6 +5691,260 @@ const Room = (() => {
   }
 
   /* ---------- الدعوة ---------- */
+  /* ---------- المحادثة الصوتية: WebRTC مباشر بين اللاعبين، والتشوير عبر Firebase (المسار cnvoice) ---------- */
+  const VC = (() => {
+    const ICE = { iceServers: [{ urls: ['stun:stun.l.google.com:19302', 'stun:stun1.l.google.com:19302', 'stun:stun.cloudflare.com:3478'] }] };
+    const STALE = 75000, BEAT = 25000, MAXTRY = 4, SID = rid(6), AC = window.AudioContext || window.webkitAudioContext;
+    let on = false, joining = false, denied = false, mic = null, live = false, roster = {}, peers = {}, tries = {}, muted = {}, seen = new Set();
+    let esP = null, esS = null, beatT = null, tickT = null, ac = null, wg = 0, tk = 0;
+    const mm = { an: null, buf: null, until: 0 };
+    const url = p => `${db}/cnvoice/${code}${p}.json`;
+    const okId = c => typeof c === 'string' && /^[A-Za-z0-9]{8,32}$/.test(c);
+    const fresh = p => !!p && typeof p.t === 'number' && now() - p.t < STALE;
+    const usable = () => active && !testing() && !!db && !!code;
+    const label = () => { const s = mySeat(); return (s && s.name) || myName || 'مشاهد'; };
+    const who = c => { const s = seatOf(R(), c), p = roster[c]; return { n: (s && s.name) || (p && p.n) || 'لاعب', e: (s && s.emoji) || '' }; };
+    const pres = () => http('PUT', url(`/p/${CID}`), { n: label(), t: { '.sv': 'timestamp' }, s: SID, m: live ? 0 : 1, l: mic ? 1 : 0 });
+    const send = (to, k, d) => http('POST', url(`/sig/${to}`), { f: CID, k, d: JSON.stringify(d) });
+    const others = () => Object.keys(roster).filter(c => c !== CID && okId(c) && (fresh(roster[c]) || peers[c]));
+
+    /* ----- الواجهة: تُحدَّث في مكانها دون إعادة رسم الشاشة (حتى لا يضيع ما يكتبه اللاعب) ----- */
+    const state = () => joining ? 'wait' : !on ? 'off' : !mic ? 'lis' : live ? 'live' : 'mute';
+    const LBL = { off: ['🎙️', 'انضم للصوت'], wait: ['⏳', 'جارٍ الاتصال'], lis: ['🎧', 'استماع فقط'], live: ['🎙️', 'مفتوح'], mute: ['🔇', 'مكتوم'] };
+    const ARIA = { off: 'الانضمام إلى المحادثة الصوتية', wait: 'جارٍ الاتصال', lis: 'تشغيل الميكروفون', live: 'كتم الميكروفون', mute: 'فتح الميكروفون' };
+    function pillIn() {
+      if (!usable()) return '';
+      const s = state(), n = others().length, l = LBL[s];
+      return `<button class="kb vmic ${s}${s === 'off' && n ? ' call' : ''}" data-a="rm-vmic" data-vc="${CID}" aria-label="${ARIA[s]}"><span class="vi">${l[0]}</span><span class="vt">${l[1]}${s === 'off' && n ? ` · ${n}` : ''}</span></button>`;
+    }
+    function bigIn() {
+      if (!usable()) return '';
+      const s = state(), n = others().length, l = LBL[s];
+      const h = { off: n ? `${n} من أصدقائك في الصوت الآن` : 'اضغط للانضمام وتحدّثوا أثناء اللعب. سيطلب المتصفح إذن الميكروفون.',
+        wait: 'جارٍ الاتصال…', live: 'ميكروفونك مفتوح. اضغط الزر لكتمه.', mute: 'ميكروفونك مكتوم. اضغط الزر لفتحه.',
+        lis: denied ? 'لم يُسمح بالميكروفون، تسمع الآخرين فقط. اسمح به من إعدادات المتصفح ثم اضغط الزر.' : 'تستمع فقط. اضغط الزر لتشغيل الميكروفون.' }[s];
+      return `<button class="btn vb ${s}" data-a="rm-vmic" data-vc="${CID}" aria-label="${ARIA[s]}"><span>${l[0]}</span><span>${l[1]}</span></button><p class="st vnote">${h}</p>`;
+    }
+    function stripIn() {
+      if (!usable() || !on) return '';
+      const me = `<button class="vc me${live ? '' : ' dim'}" data-a="rm-vmic" data-vc="${CID}" aria-label="${ARIA[state()]}"><i>${!mic ? '🎧' : live ? '🎙️' : '🔇'}</i><span>أنا</span></button>`;
+      const rest = others().map(c => {
+        const o = peers[c], p = roster[c] || {}, w = who(c), ok = !!o && o.st === 'ok', bad = !o && tries[c] >= MAXTRY, mu = !!(o && o.muted);
+        const ic = mu ? '🔇' : bad ? '⚠️' : !ok ? '⏳' : p.l === 0 ? '🎧' : p.m ? '🔇' : '🎙️';
+        return `<button class="vc${ok && !mu ? '' : ' dim'}" data-a="rm-vpeer" data-c="${c}" data-vc="${c}" aria-label="${esc(w.n)}: ${mu ? 'تشغيل صوته' : 'كتم صوته'}"><i>${ic}</i><span>${esc((w.e ? w.e + ' ' : '') + w.n)}</span></button>`;
+      }).join('');
+      return me + rest + `<button class="vc x" data-a="rm-vleave" aria-label="الخروج من الصوت">✕</button>`;
+    }
+    const q = s => document.querySelectorAll(`[data-vz="${s}"]`);
+    function paint() {
+      q('pill').forEach(e => { e.innerHTML = pillIn(); });
+      q('big').forEach(e => { e.innerHTML = bigIn(); });
+      q('strip').forEach(e => { e.innerHTML = stripIn(); });
+    }
+    function rulesModal() {
+      openModal(`<h3>تحديث قواعد Firebase</h3><p>المحادثة الصوتية تحتاج إضافة قاعدة واحدة في Firebase، تفعلها مرة واحدة فقط: انسخ القواعد، ثم افتح Realtime Database ← Rules، والصقها مكان القديمة، ثم اضغط Publish.</p><button class="btn" data-a="rm-rules">نسخ القواعد</button><button class="btn gr" data-a="back">إغلاق</button>`);
+    }
+
+    /* ----- مؤشر من يتحدث ----- */
+    function meter(o, stream) {
+      try { if (!AC) return; ac = ac || new AC(); const an = ac.createAnalyser(); an.fftSize = 512; ac.createMediaStreamSource(stream).connect(an); o.an = an; o.buf = new Uint8Array(an.fftSize); } catch (e) {}
+    }
+    function level(o) {
+      if (!o.an) return 0; o.an.getByteTimeDomainData(o.buf); let s = 0;
+      for (let i = 0; i < o.buf.length; i++) { const v = (o.buf[i] - 128) / 128; s += v * v; }
+      return Math.sqrt(s / o.buf.length);
+    }
+    function tick() {
+      const t = Date.now(), sp = {};
+      if (live && mm.an && level(mm) > 0.04) mm.until = t + 350;
+      sp[CID] = live && t < mm.until;
+      Object.keys(peers).forEach(c => { const o = peers[c]; if (o.an && !o.muted && level(o) > 0.035) o.until = t + 350; sp[c] = !o.muted && t < o.until; });
+      document.querySelectorAll('[data-vc]').forEach(el => el.classList.toggle('sp', !!sp[el.dataset.vc]));
+      if (++tk % 12 === 0) sync();
+    }
+
+    /* ----- الاتصالات ----- */
+    const gathered = pc => new Promise(res => {
+      if (pc.iceGatheringState === 'complete') return res();
+      const f = () => { if (pc.iceGatheringState === 'complete') { pc.removeEventListener('icegatheringstatechange', f); res(); } };
+      pc.addEventListener('icegatheringstatechange', f); setTimeout(res, 2500);
+    });
+    function addLocal(o, init) {
+      if (mic) mic.getTracks().forEach(tr => { try { o.pc.addTrack(tr, mic); } catch (e) {} });
+      else if (init) o.pc.addTransceiver('audio', { direction: 'recvonly' });
+    }
+    function attach(o, stream) {
+      if (!o.audio) { const a = document.createElement('audio'); a.autoplay = true; a.setAttribute('playsinline', ''); a.style.display = 'none'; document.body.appendChild(a); o.audio = a; }
+      o.audio.srcObject = stream; o.audio.muted = !!o.muted;
+      const p = o.audio.play(); if (p && p.catch) p.catch(() => toast('اضغط في أي مكان لتفعيل الصوت'));
+      if (!o.an) meter(o, stream);
+    }
+    function mk(c) {
+      const pc = new RTCPeerConnection(ICE), o = { cid: c, pc, st: 'connecting', muted: !!muted[c], audio: null, an: null, buf: null, until: 0, sid: roster[c] && roster[c].s };
+      peers[c] = o;
+      pc.ontrack = e => attach(o, e.streams && e.streams[0] ? e.streams[0] : new MediaStream([e.track]));
+      pc.onconnectionstatechange = () => {
+        if (peers[c] !== o) return;
+        const s = pc.connectionState;
+        if (s === 'connected') { o.st = 'ok'; tries[c] = 0; clearTimeout(o.to); clearTimeout(o.dc); }
+        else if (s === 'disconnected') { o.st = 'weak'; clearTimeout(o.dc); o.dc = setTimeout(() => { if (peers[c] === o && pc.connectionState !== 'connected') fail(c); }, 8000); }
+        else if (s === 'failed') return fail(c);
+        paint();
+      };
+      o.to = setTimeout(() => { if (peers[c] === o && o.st !== 'ok') fail(c); }, 20000);
+      paint();
+      return o;
+    }
+    function drop(c) {
+      const o = peers[c]; if (!o) return; delete peers[c];
+      clearTimeout(o.to); clearTimeout(o.dc);
+      try { o.pc.onconnectionstatechange = null; o.pc.ontrack = null; o.pc.close(); } catch (e) {}
+      if (o.audio) { try { o.audio.pause(); } catch (e) {} o.audio.srcObject = null; o.audio.remove(); }
+      paint();
+    }
+    function fail(c) {
+      if (!on || !peers[c]) return; drop(c);
+      tries[c] = (tries[c] || 0) + 1;
+      if (tries[c] >= MAXTRY || !fresh(roster[c])) return paint();
+      if (CID > c) setTimeout(() => { if (on && !peers[c] && fresh(roster[c])) connect(c); }, 1500);
+      else send(c, 'x', {});
+    }
+    async function connect(c) {
+      if (!on || peers[c]) return; const o = mk(c);
+      try {
+        addLocal(o, true);
+        await o.pc.setLocalDescription(await o.pc.createOffer()); await gathered(o.pc);
+        if (peers[c] !== o) return;
+        const r = await send(c, 'o', { sdp: o.pc.localDescription.sdp }); if (!r.ok) fail(c);
+      } catch (e) { fail(c); }
+    }
+    async function handle(from, k, d) {
+      if (!on) return;
+      if (k === 'x') {
+        drop(from);
+        if (CID > from) setTimeout(() => { if (on && !peers[from] && fresh(roster[from]) && !(tries[from] >= MAXTRY)) connect(from); }, 800);
+      } else if (k === 'o' && typeof d.sdp === 'string') {
+        drop(from); const o = mk(from);
+        try {
+          await o.pc.setRemoteDescription({ type: 'offer', sdp: d.sdp });
+          addLocal(o, false);
+          await o.pc.setLocalDescription(await o.pc.createAnswer()); await gathered(o.pc);
+          if (peers[from] !== o) return;
+          const r = await send(from, 'a', { sdp: o.pc.localDescription.sdp }); if (!r.ok) fail(from);
+        } catch (e) { fail(from); }
+      } else if (k === 'a' && typeof d.sdp === 'string') {
+        const o = peers[from]; if (!o || o.pc.signalingState !== 'have-local-offer') return;
+        try { await o.pc.setRemoteDescription({ type: 'answer', sdp: d.sdp }); } catch (e) { fail(from); }
+      }
+    }
+    function sync() {
+      if (on) {
+        Object.keys(roster).forEach(c => {
+          if (c === CID || !okId(c)) return; const p = roster[c], o = peers[c];
+          if (o && p && o.sid && p.s && o.sid !== p.s) { tries[c] = 0; drop(c); }
+          else if (o && p && !o.sid) o.sid = p.s;
+          if (!peers[c] && fresh(p) && CID > c && !(tries[c] >= MAXTRY)) connect(c);
+        });
+        Object.keys(peers).forEach(c => { if (!roster[c]) drop(c); });
+      }
+      paint();
+    }
+
+    /* ----- الاستماع إلى Firebase ----- */
+    function look() {
+      if (esP || !usable()) return; roster = {};
+      let es; try { es = new EventSource(url('/p')); } catch (e) { return; }
+      esP = es;
+      const put = (path, data) => {
+        if (path === '/') roster = data && typeof data === 'object' ? { ...data } : {};
+        else { const k = path.split('/'); if (k.length !== 2) return; if (data === null) delete roster[k[1]]; else roster[k[1]] = data; }
+      };
+      es.addEventListener('put', e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } put(d.path, d.data); sync(); });
+      es.addEventListener('patch', e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.path === '/' && d.data) Object.keys(d.data).forEach(k => put('/' + k, d.data[k])); sync(); });
+      es.onerror = () => { if (es.readyState === 2 && esP === es) esP = null; };
+    }
+    function unwatch() { if (esP) esP.close(); esP = null; roster = {}; paint(); }
+    function listenSig(g) {
+      if (esS) esS.close();
+      let es; try { es = new EventSource(url(`/sig/${CID}`)); } catch (e) { return; }
+      esS = es;
+      const got = (id, s) => {
+        if (seen.has(id)) return; seen.add(id); http('DELETE', url(`/sig/${CID}/${id}`));
+        if (!s || !okId(s.f) || typeof s.d !== 'string' || s.d.length > 30000) return;
+        let d; try { d = JSON.parse(s.d); } catch (e) { return; }
+        handle(s.f, s.k, d || {});
+      };
+      const ev = e => {
+        if (g !== wg) return; let d; try { d = JSON.parse(e.data); } catch (x) { return; }
+        if (!d || d.data === null || typeof d.data !== 'object') return;
+        if (d.path === '/') Object.keys(d.data).forEach(id => got(id, d.data[id]));
+        else if (/^\/[^/]+$/.test(d.path)) got(d.path.slice(1), d.data);
+      };
+      es.addEventListener('put', ev); es.addEventListener('patch', ev);
+    }
+
+    /* ----- الانضمام والخروج والتحكم ----- */
+    async function join() {
+      if (on || joining || !usable()) return;
+      if (!window.RTCPeerConnection) return toast('هذا المتصفح لا يدعم المحادثة الصوتية');
+      joining = true; denied = false; const g = ++wg; paint();
+      try { if (AC) { ac = ac || new AC(); if (ac.state === 'suspended') ac.resume(); } } catch (e) {}
+      let st = null;
+      if (navigator.mediaDevices && navigator.mediaDevices.getUserMedia) {
+        try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true, autoGainControl: true }, video: false }); } catch (e) { denied = true; }
+      } else denied = true;
+      const abort = () => { if (st) st.getTracks().forEach(x => x.stop()); };
+      if (g !== wg) return abort();
+      const clr = await http('DELETE', url(`/sig/${CID}`));
+      if (g !== wg) return abort();
+      if (!clr.ok) { abort(); joining = false; paint(); return clr.status === 401 || clr.status === 403 ? rulesModal() : toast('تعذّر الاتصال بالمحادثة الصوتية، تأكد من الإنترنت'); }
+      mic = st; live = !!st;
+      const r = await pres();
+      if (g !== wg) { mic = null; live = false; return abort(); }
+      if (!r.ok) { abort(); mic = null; live = false; joining = false; paint(); return r.status === 401 || r.status === 403 ? rulesModal() : toast('تعذّر الاتصال بالمحادثة الصوتية، تأكد من الإنترنت'); }
+      on = true; joining = false; seen = new Set(); tries = {};
+      if (st) meter(mm, st);
+      look(); listenSig(g);
+      clearInterval(beatT); beatT = setInterval(pres, BEAT);
+      clearInterval(tickT); tickT = setInterval(tick, 140);
+      toast(st ? 'انضممت للصوت 🎙️ ميكروفونك مفتوح' : 'لم يُسمح بالميكروفون، تسمع الآخرين فقط 🎧');
+      sync();
+    }
+    function stop(keep) {
+      const was = on || joining; wg++; on = false; joining = false;
+      clearInterval(beatT); clearInterval(tickT); if (esS) esS.close(); esS = null;
+      Object.keys(peers).forEach(drop);
+      if (mic) mic.getTracks().forEach(x => x.stop());
+      mic = null; live = false; seen = new Set(); tries = {}; mm.an = null; mm.until = 0;
+      if (ac) { try { ac.close(); } catch (e) {} ac = null; }
+      if (was && !keep && db && code) { const o = { method: 'DELETE', keepalive: true }; try { fetch(url(`/p/${CID}`), o).catch(() => {}); fetch(url(`/sig/${CID}`), o).catch(() => {}); } catch (e) {} }
+      paint();
+    }
+    function toggle() {
+      if (!usable() || joining) return;
+      if (!on) return join();
+      if (!mic) { stop(true); return join(); }
+      live = !live; mic.getAudioTracks().forEach(x => { x.enabled = live; });
+      pres(); paint();
+    }
+    function mutePeer(c) {
+      if (!okId(c)) return; muted[c] = !muted[c];
+      const o = peers[c]; if (o) { o.muted = muted[c]; if (o.audio) o.audio.muted = o.muted; }
+      paint(); toast(muted[c] ? 'كتمت صوته عندك' : 'أعدت صوته');
+    }
+    function kick() {
+      if (!on) return;
+      Object.keys(peers).forEach(c => { const a = peers[c].audio; if (a && a.paused && a.srcObject) { const p = a.play(); if (p && p.catch) p.catch(() => {}); } });
+      if (ac && ac.state === 'suspended') ac.resume();
+    }
+    window.addEventListener('pagehide', () => stop());
+    return {
+      look, unwatch, stop, toggle, mutePeer, kick,
+      pill: () => `<span class="vz" data-vz="pill">${pillIn()}</span>`,
+      strip: () => `<div class="vstrip" data-vz="strip">${stripIn()}</div>`,
+      panel: () => usable() ? `<section class="panel vpanel"><h2>🎙️ المحادثة الصوتية</h2><div data-vz="big">${bigIn()}</div><div class="vstrip" data-vz="strip">${stripIn()}</div></section>` : ''
+    };
+  })();
   const web = () => /^https?:/i.test(site.base);
   const link = () => `${site.base}#room=${code}&db=${encodeURIComponent(db.replace(/^https:\/\//, ''))}`;
   const inviteText = () => `تعال العب معنا كود نيمز 🕵️\nكود الغرفة: ${code}${web() ? '\n' + link() : ''}`;
@@ -5743,6 +6034,7 @@ const Room = (() => {
     const nobody = !test && host && !r.players.some(p => p.cid !== CID);
     return `${head('rm-exit', test ? 'تجربة الغرفة' : 'غرفة الانتظار')}<main class="wrap">
     ${test ? trial : invite}
+    ${VC.panel()}
     <section class="panel"><h2>اللاعبون والفرق</h2><p class="st">أنت: <b>${seat ? esc(seat.name) : 'مشاهد'}</b>${host ? ' · صاحب الغرفة' : ''}${test ? '' : ' <button class="rlink" data-a="rm-pick">تغيير الاسم</button>'}</p>
     ${duo ? `${group('r', '🔴 اللاعبان')}${r.players.some(p => p.team !== 'r') ? `<div class="rteam n"><h3>👀 مشاهدون (${r.players.filter(p => p.team !== 'r').length})</h3>${r.players.map((p, k) => [p, k]).filter(([p]) => p.team !== 'r').map(([p, k]) => row(p, k, host, 'rm-')).join('')}</div>` : ''}` : trio ? `${group('n', '★ القائد المحايد')}${group('r', '🔴 مخمّن الأحمر')}${group('b', '🔵 مخمّن الأزرق')}${r.players.some(p => !p.team) ? group(null, '👀 مشاهدون') : ''}` : `${group('r', '🔴 الأحمر')}${group('b', '🔵 الأزرق')}${r.players.some(p => !p.team) ? group(null, '⏳ بلا فريق') : ''}`}
     ${nobody ? '<p class="st rnobody" role="status">بانتظار أصحابك… أرسل لهم الدعوة، وكل من يدخل ويكتب اسمه يظهر هنا.</p>' : ''}
@@ -5789,21 +6081,22 @@ const Room = (() => {
   function bar(me, clueMe, guessMe) {
     const s = m, lk = `<button class="lk" data-a="log">${showLog ? 'إخفاء السجل' : '<span class="ph">سجل </span>الأحداث'}</button>`;
     const mg = isHost() ? '<button class="kb rmg" data-a="rm-manage">👥 إدارة</button>' : !mySeat() && !testing() ? '<button class="kb rmg" data-a="rm-pick">✍ اسمي</button>' : '<span></span>';
+    const vp = VC.pill(), vs = VC.strip();
     const ld = Rules.leaderOf(s, s.turn);
-    if (s.phase === 'over') return `<div class="bar overph"><div class="row">${endFooterButtons()}</div><div class="meta"><button class="lk" data-a="result">عرض النتيجة</button>${lk}</div>${renderLog()}</div>`;
+    if (s.phase === 'over') return `<div class="bar overph"><div class="row">${endFooterButtons()}</div>${vs}<div class="meta"><button class="lk" data-a="result">عرض النتيجة</button>${vp}${lk}</div>${renderLog()}</div>`;
     if (s.phase === 'clue') {
       const ready = draft.word.trim() && draft.num;
       return `<div class="bar clueph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}${clueMe ? `<div class="row">
       <input class="inp" id="cw" maxlength="24" autocomplete="off" placeholder="تلميح من كلمة واحدة" value="${esc(draft.word)}" aria-label="التلميح">
       <button class="cb num${draft.num ? ' set' : ''}" data-a="nums" aria-label="الرقم">${draft.num || '؟'}</button>
       <button class="cb go" data-a="send" aria-disabled="${!ready}" aria-label="تسجيل التلميح"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></div><div class="err" id="err" role="alert">${esc(clueErr)}</div>`
-      : `<p class="rwait" role="status">بانتظار تلميح القائد <b>${esc(ld || '')}</b>${me && me.leader ? (s.mode === 'trio' ? ' · المفتاح ظاهر لك وحدك' : ' · المفتاح ظاهر لك وحدك وقائد الفريق الآخر') : ''}</p>`}<div class="meta">${mg}${lk}</div>${renderLog()}</div>`;
+      : `<p class="rwait" role="status">بانتظار تلميح القائد <b>${esc(ld || '')}</b>${me && me.leader ? (s.mode === 'trio' ? ' · المفتاح ظاهر لك وحدك' : ' · المفتاح ظاهر لك وحدك وقائد الفريق الآخر') : ''}</p>`}${vs}<div class="meta">${mg}${vp}${lk}</div>${renderLog()}</div>`;
     }
     const c = s.clue, mine = me && (me.team === s.turn || (s.mode === 'trio' && me.leader));
     const by = [...new Set(s.marks.map(i => R().marks[i]).filter(Boolean))].join('، ');
     const hint = guessMe ? (s.marks.length ? 'اضغطوا 👀 لاعتماد الاختيار' : 'اضغطوا البطاقة لتحديدها') : mine && me.leader ? 'فريقك يخمّن، لا تلمّح 🤫' : by ? `👀 يفكّر: ${esc(by)}` : 'تابعوا اختيارهم';
     return `<div class="bar guessph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}<div class="row"><div class="clue"><span>${esc(c.word)}</span><em>${c.num}</em></div>${guessMe ? `<button class="end" data-a="endturn" aria-disabled="${c.guesses < 1}">إنهاء الدور</button>` : ''}</div>
-    <div class="meta"><span>المحاولات<span class="ph"> المتبقية</span>: ${c.left}</span><span class="hint">${hint}</span></div><div class="meta">${mg}${lk}</div>${renderLog()}</div>`;
+    <div class="meta"><span>المحاولات<span class="ph"> المتبقية</span>: ${c.left}</span><span class="hint">${hint}</span></div>${vs}<div class="meta">${mg}${vp}${lk}</div>${renderLog()}</div>`;
   }
   function endFooterButtons() {
     return `${isHost() ? '<button class="end" style="flex:1;background:linear-gradient(#4cc4f5,#0b86c9)" data-a="again">مباراة جديدة</button>' : '<span class="rwait">بانتظار صاحب الغرفة…</span>'}<button class="end" style="flex:1" data-a="menu">${testing() ? 'إنهاء التجربة' : 'خروج'}</button>`;
@@ -5856,6 +6149,7 @@ const Room = (() => {
 
   /* ---------- الأزرار ---------- */
   function click(a, b) {
+    VC.kick();
     if (a === 'room') { note = ''; if (!active) { view = 'room'; sub = 'home'; } else { view = 'room'; route(); } render(); return true; }
     if (a.startsWith('rm-')) { roomClick(a, b); return true; }
     if (!active) return false;
@@ -5891,6 +6185,9 @@ const Room = (() => {
     if (a === 'rm-resume') { const s = session(); if (s) enter(s.code, s.db); return; }
     if (a === 'rm-leave') return exit();
     if (!active) return;
+    if (a === 'rm-vmic') return VC.toggle();
+    if (a === 'rm-vpeer') return VC.mutePeer(b.dataset.c);
+    if (a === 'rm-vleave') { VC.stop(); return toast('خرجت من المحادثة الصوتية'); }
     if (a === 'rm-exit') return click('menu', b);
     if (a === 'rm-as') { if (testing()) switchTo(k); return; }
     if (a === 'rm-enter') { const i = $('#rmn'); if (i) newName = i.value; return enterName(); }
@@ -5942,7 +6239,7 @@ const Room = (() => {
     else if (view === 'menu' || (view === 'room' && !active)) render();
   });
 
-  return { get active() { return active; }, get isHost() { return isHost(); }, get last() { const s = session(); return active && !testing() ? code : s ? s.code : ''; }, html, game, tick, sendClue, endFooter, RULES,
+  return { get active() { return active; }, get isHost() { return isHost(); }, get last() { const s = session(); return active && !testing() ? code : s ? s.code : ''; }, html, game, tick, sendClue, endFooter, RULES, vpill: () => VC.pill(), vstrip: () => VC.strip(),
     normDb, parseInvite, get debug() { return { code, db, rev: cur && cur.rev, room: R(), cid: CID, offset, sub, watching, as }; } };
 })();
 
