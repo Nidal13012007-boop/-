@@ -3443,6 +3443,21 @@ html.fs .vstrip{display:none}
 html.fs .vmic .vt{display:none}
 @media (orientation:landscape) and (max-height:340px){.vmic .vt{display:none}}
 @media (prefers-reduced-motion:reduce){.vmic.call::after{animation:none}}
+.vchat{position:relative;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
+.vbd{position:absolute;top:-7px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#e2492f;color:#fff;font:900 11px/18px Cairo,sans-serif;text-align:center;padding:0 4px;box-shadow:0 0 0 2px #fff}
+@media (max-width:419px){.vmic .vt{display:none}.vmic{padding:0 10px}}
+.chatp{position:fixed;inset-inline:0;bottom:0;z-index:15;height:min(68vh,540px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:#0c2638;border:3px solid #ffffff40;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px #000a;color:#fff}
+.chatp[hidden]{display:none}
+.chh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:900}
+.chx{border:0;background:#ffffff22;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
+.chl{flex:1;overflow-y:auto;padding:4px 12px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
+.cm{max-width:82%;align-self:flex-start;background:#26435a;border-radius:14px 14px 14px 4px;padding:5px 11px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;text-align:start}
+.cm.me{align-self:flex-end;background:#0b86c9;border-radius:14px 14px 4px 14px}
+.cm small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.cmt{text-align:center;opacity:.7;font-size:14px;margin:auto}
+.chf{display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
+.chf input{flex:1;min-width:0;height:44px;border-radius:22px;border:2px solid #ffffff55;background:#07151f;color:#fff;padding:0 16px;font:700 16px Cairo,sans-serif}
+.chs{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid #fff;background:linear-gradient(#4cc4f5,#0b86c9);color:#fff;font-size:18px;cursor:pointer}
 </style></head><body data-t="n">
 <div id="app"></div><div id="modal"></div><div id="toast"></div>
 <script>
@@ -5737,7 +5752,8 @@ const Room = (() => {
     }
     const q = s => document.querySelectorAll(`[data-vz="${s}"]`);
     function paint() {
-      q('pill').forEach(e => { e.innerHTML = pillIn(); });
+      q('pill').forEach(e => { e.innerHTML = pillIn() + chatBtn(); });
+      q('cbig').forEach(e => { e.innerHTML = cbigIn(); });
       q('big').forEach(e => { e.innerHTML = bigIn(); });
       q('strip').forEach(e => { e.innerHTML = stripIn(); });
     }
@@ -5863,7 +5879,7 @@ const Room = (() => {
       es.addEventListener('patch', e => { let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (d.path === '/' && d.data) Object.keys(d.data).forEach(k => put('/' + k, d.data[k])); sync(); });
       es.onerror = () => { if (es.readyState === 2 && esP === es) esP = null; };
     }
-    function unwatch() { if (esP) esP.close(); esP = null; roster = {}; paint(); }
+    function unwatch() { if (esP) esP.close(); esP = null; roster = {}; chatStop(); paint(); }
     function listenSig(g) {
       if (esS) esS.close();
       let es; try { es = new EventSource(url(`/sig/${CID}`)); } catch (e) { return; }
@@ -5881,6 +5897,53 @@ const Room = (() => {
         else if (/^\/[^/]+$/.test(d.path)) got(d.path.slice(1), d.data);
       };
       es.addEventListener('put', ev); es.addEventListener('patch', ev);
+    }
+
+    /* ----- محادثة كتابية: الرسائل في cnvoice/<code>/sig/chat (تعمل بنفس القواعد، دون أي تغيير فيها) ----- */
+    let esC = null, msgs = {}, cOpen = false, unread = 0, firstC = true;
+    const MAXM = 100, MAXLEN = 200, panelEl = () => document.getElementById('chatp');
+    const parseMsg = s => {
+      if (!s || s.k !== 'm' || !okId(s.f) || typeof s.d !== 'string') return null;
+      try { const d = JSON.parse(s.d); return typeof d.x === 'string' && d.x ? { f: s.f, n: String(d.n || 'لاعب').slice(0, 30), x: d.x.slice(0, MAXLEN) } : null; } catch (e) { return null; }
+    };
+    const chatBtn = () => usable() ? `<button class="kb vchat" data-a="rm-copen" aria-label="محادثة الغرفة"><span class="vi">💬</span>${unread ? `<b class="vbd">${unread > 9 ? '9+' : unread}</b>` : ''}</button>` : '';
+    const cbigIn = () => usable() ? `<button class="btn vb" data-a="rm-copen">💬 محادثة الغرفة${unread ? ` (${unread})` : ''}</button>` : '';
+    function drawChat() {
+      const p = panelEl(); if (!p || p.hidden) return; const l = p.querySelector('.chl'), near = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
+      l.innerHTML = Object.keys(msgs).sort().slice(-MAXM).map(id => { const m = msgs[id], me = m.f === CID; return `<div class="cm${me ? ' me' : ''}"><small>${me ? 'أنا' : esc(m.n)}</small><span>${esc(m.x)}</span></div>`; }).join('') || '<p class="cmt">لا توجد رسائل بعد. اكتب أول رسالة 👋</p>';
+      if (near) l.scrollTop = l.scrollHeight;
+    }
+    function chatLook() {
+      if (esC || !usable()) return; msgs = {}; firstC = true; unread = 0;
+      let es; try { es = new EventSource(url('/sig/chat')); } catch (e) { return; } esC = es;
+      const add = (id, s) => { const m = parseMsg(s); if (!m || msgs[id]) return; msgs[id] = m; if (!firstC && !cOpen && m.f !== CID) { unread++; toast(`💬 ${m.n}: ${m.x.slice(0, 40)}`); } };
+      const ev = e => {
+        let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (!d) return;
+        if (d.path === '/') { if (d.data && typeof d.data === 'object') Object.keys(d.data).forEach(id => add(id, d.data[id])); firstC = false; }
+        else if (/^\/[^/]+$/.test(d.path) && d.data && typeof d.data === 'object') add(d.path.slice(1), d.data);
+        drawChat(); paint();
+      };
+      es.addEventListener('put', ev); es.addEventListener('patch', ev);
+      es.onerror = () => { if (es.readyState === 2 && esC === es) esC = null; };
+    }
+    function chatStop() { if (esC) esC.close(); esC = null; msgs = {}; cOpen = false; unread = 0; firstC = true; const p = panelEl(); if (p) p.remove(); }
+    function chatOpen() {
+      if (!usable()) return; chatLook(); let p = panelEl();
+      if (!p) {
+        p = document.createElement('div'); p.id = 'chatp'; p.className = 'chatp';
+        p.innerHTML = `<div class="chh"><b>💬 محادثة الغرفة</b><button class="chx" data-a="rm-cclose" aria-label="إغلاق">✕</button></div><div class="chl" role="log" aria-live="polite"></div><div class="chf"><input id="chi" maxlength="${MAXLEN}" placeholder="اكتب رسالة…" autocomplete="off" enterkeyhint="send" aria-label="الرسالة"><button class="chs" data-a="rm-csend" aria-label="إرسال">➤</button></div>`;
+        document.body.appendChild(p);
+        p.querySelector('#chi').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chatSend(); } });
+      }
+      p.hidden = false; cOpen = true; unread = 0; drawChat(); p.querySelector('.chl').scrollTop = 1e9; paint();
+    }
+    function chatClose() { const p = panelEl(); if (p) p.hidden = true; cOpen = false; paint(); }
+    async function chatSend() {
+      const i = document.getElementById('chi'); if (!i || !usable()) return;
+      const x = i.value.trim().slice(0, MAXLEN); if (!x) return; i.value = '';
+      const r = await http('POST', url('/sig/chat'), { f: CID, k: 'm', d: JSON.stringify({ n: label(), x }) });
+      if (!r.ok) { if (!i.value) i.value = x; return r.status === 401 || r.status === 403 ? rulesModal() : toast('تعذّر إرسال الرسالة'); }
+      i.focus();
     }
 
     /* ----- الانضمام والخروج والتحكم ----- */
@@ -5939,10 +6002,10 @@ const Room = (() => {
     }
     window.addEventListener('pagehide', () => stop());
     return {
-      look, unwatch, stop, toggle, mutePeer, kick,
-      pill: () => `<span class="vz" data-vz="pill">${pillIn()}</span>`,
+      look: () => { look(); chatLook(); }, unwatch, stop, toggle, mutePeer, kick, chatOpen, chatClose, chatSend,
+      pill: () => `<span class="vz" data-vz="pill">${pillIn()}${chatBtn()}</span>`,
       strip: () => `<div class="vstrip" data-vz="strip">${stripIn()}</div>`,
-      panel: () => usable() ? `<section class="panel vpanel"><h2>🎙️ المحادثة الصوتية</h2><div data-vz="big">${bigIn()}</div><div class="vstrip" data-vz="strip">${stripIn()}</div></section>` : ''
+      panel: () => usable() ? `<section class="panel vpanel"><h2>🎙️ المحادثة الصوتية</h2><div data-vz="big">${bigIn()}</div><div class="vstrip" data-vz="strip">${stripIn()}</div></section><section class="panel"><div data-vz="cbig">${cbigIn()}</div></section>` : ''
     };
   })();
   const web = () => /^https?:/i.test(site.base);
@@ -6187,6 +6250,9 @@ const Room = (() => {
     if (!active) return;
     if (a === 'rm-vmic') return VC.toggle();
     if (a === 'rm-vpeer') return VC.mutePeer(b.dataset.c);
+    if (a === 'rm-copen') return VC.chatOpen();
+    if (a === 'rm-cclose') return VC.chatClose();
+    if (a === 'rm-csend') return VC.chatSend();
     if (a === 'rm-vleave') { VC.stop(); return toast('خرجت من المحادثة الصوتية'); }
     if (a === 'rm-exit') return click('menu', b);
     if (a === 'rm-as') { if (testing()) switchTo(k); return; }
