@@ -6013,6 +6013,10 @@ input[type=text],select,input[type=number]{background:var(--night);border:1px so
 .narr{position:sticky;bottom:10px;margin-top:16px;padding:10px 14px;border:1px solid var(--gold-d);border-radius:var(--r);background:rgba(10,15,23,.95);display:flex;gap:8px;align-items:center}
 .narr p{flex:1;margin:0;font-size:.95rem}
 .pass{text-align:center;padding-top:8vh}
+.rotbtn{position:fixed;left:12px;bottom:84px;z-index:60;min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,30,.8);color:#fff;font:inherit;font-size:1.1rem;cursor:pointer;backdrop-filter:blur(6px)}
+#g[data-rot]:not([data-rot="0"]){position:fixed;top:50%;left:50%;z-index:50;overflow:auto;box-sizing:border-box;padding:0 12px;transform:translate(-50%,-50%) rotate(var(--rot))}
+#g[data-rot="90"],#g[data-rot="270"]{width:100vh;width:100dvh;height:100vw;height:100dvw}
+#g[data-rot="180"]{width:100vw;height:100vh;height:100dvh}
 .pass h2{font-size:2rem}.pass .name{font-size:2.2rem;color:var(--text);margin:18px 0}
 .nosel{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;touch-action:none}
 .hold{height:150px;border:2px dashed var(--gold-d);border-radius:20px;display:flex;align-items:center;justify-content:center;color:var(--gold);background:var(--night)}
@@ -6783,9 +6787,12 @@ class NightFlow{
 const END=['mafiaVictory','citizensVictory','jokerVictory','gameOver'];
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 // واجهة سير المباراة: ليل -> إعلان الفجر -> نهار -> تصويت (عدّ تلقائي، تعادل، إعادة) -> ...
-const gameView=c=>({title:'المباراة',back:'/create',html:'<div id="sc" class="sc" hidden></div><div id="g"></div>'+audioBar(c),
+const gameView=c=>({title:'المباراة',back:'/create',html:'<div id="sc" class="sc" hidden></div><div id="g"></div><button id="rotbtn" class="rotbtn" aria-label="تدوير الشاشة" title="تدوير الشاشة">⟳</button>'+audioBar(c),
  mount(r){
   const E=c.engine,root=r.querySelector('#g'),scEl=r.querySelector('#sc');let scOn=false;
+  // تدوير الشاشة: يدوّر محتوى المباراة 90° في كل ضغطة ليقرأه من يجلس في أي جهة من الطاولة
+  {const rb=r.querySelector('#rotbtn');let ang=0;
+   rb.onclick=()=>{ang=(ang+90)%360;root.dataset.rot=ang;root.style.setProperty('--rot',ang+'deg');rb.textContent=ang?'⟳ '+ang+'°':'⟳';window.scrollTo(0,0)}}
   // مشهد القرية المصغّر: يبقى عنصر SVG نفسه فتعمل الانتقالات بين الليل والنهار. null = إخفاؤه (خطوات الاختيار).
   const SC=m=>{if(!m){scEl.hidden=true;return}document.body.dataset.ph=m;if(!scOn){scEl.innerHTML=scene(m==='night'?'day':'night');scOn=true}scEl.hidden=false;void scEl.offsetWidth;requestAnimationFrame(()=>{const v=scEl.firstChild;if(v)v.dataset.m=m})};
   if(!E.state){const g=Storage.game();if(g)E.load(g)}
