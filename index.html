@@ -6013,7 +6013,12 @@ input[type=text],select,input[type=number]{background:var(--night);border:1px so
 .narr{position:sticky;bottom:10px;margin-top:16px;padding:10px 14px;border:1px solid var(--gold-d);border-radius:var(--r);background:rgba(10,15,23,.95);display:flex;gap:8px;align-items:center}
 .narr p{flex:1;margin:0;font-size:.95rem}
 .pass{text-align:center;padding-top:8vh}
-.rotbtn{position:fixed;left:12px;bottom:84px;z-index:60;min-width:44px;height:44px;padding:0 12px;border-radius:22px;border:1px solid rgba(255,255,255,.25);background:rgba(20,20,30,.8);color:#fff;font:inherit;font-size:1.1rem;cursor:pointer;backdrop-filter:blur(6px)}
+.rotbtn{position:fixed;left:12px;bottom:84px;z-index:60;display:flex;align-items:center;gap:8px;height:52px;padding:0 18px 0 16px;border-radius:26px;border:2px solid #e8c25a;background:#1b1830;color:#ffe29a;font:inherit;font-size:1rem;font-weight:700;cursor:pointer;box-shadow:0 4px 16px rgba(0,0,0,.55),0 0 0 3px rgba(232,194,90,.18);-webkit-tap-highlight-color:transparent}
+.rotbtn:active{transform:scale(.95)}
+.rotbtn .ri{font-size:1.6rem;line-height:1}
+.rotbtn .ra{min-width:2.6em;padding:2px 8px;border-radius:12px;background:#e8c25a;color:#1b1830;font-size:.85rem;text-align:center}
+.rotbtn .ra:empty{display:none}
+.rotbtn.on{background:#e8c25a;color:#1b1830}.rotbtn.on .ra{background:#1b1830;color:#ffe29a}
 #g[data-rot]:not([data-rot="0"]){position:fixed;top:50%;left:50%;z-index:50;overflow:auto;box-sizing:border-box;padding:0 12px;transform:translate(-50%,-50%) rotate(var(--rot))}
 #g[data-rot="90"],#g[data-rot="270"]{width:100vh;width:100dvh;height:100vw;height:100dvw}
 #g[data-rot="180"]{width:100vw;height:100vh;height:100dvh}
@@ -6787,12 +6792,14 @@ class NightFlow{
 const END=['mafiaVictory','citizensVictory','jokerVictory','gameOver'];
 const fmt=s=>`${Math.floor(s/60)}:${String(s%60).padStart(2,'0')}`;
 // واجهة سير المباراة: ليل -> إعلان الفجر -> نهار -> تصويت (عدّ تلقائي، تعادل، إعادة) -> ...
-const gameView=c=>({title:'المباراة',back:'/create',html:'<div id="sc" class="sc" hidden></div><div id="g"></div><button id="rotbtn" class="rotbtn" aria-label="تدوير الشاشة" title="تدوير الشاشة">⟳</button>'+audioBar(c),
+const gameView=c=>({title:'المباراة',back:'/create',html:'<div id="sc" class="sc" hidden></div><div id="g"></div><button id="rotbtn" class="rotbtn" aria-label="تدوير الشاشة" title="تدوير الشاشة"><span class="ri">⟳</span><span class="rl">تدوير الشاشة</span><b class="ra"></b></button>'+audioBar(c),
  mount(r){
   const E=c.engine,root=r.querySelector('#g'),scEl=r.querySelector('#sc');let scOn=false;
   // تدوير الشاشة: يدوّر محتوى المباراة 90° في كل ضغطة ليقرأه من يجلس في أي جهة من الطاولة
-  {const rb=r.querySelector('#rotbtn');let ang=0;
-   rb.onclick=()=>{ang=(ang+90)%360;root.dataset.rot=ang;root.style.setProperty('--rot',ang+'deg');rb.textContent=ang?'⟳ '+ang+'°':'⟳';window.scrollTo(0,0)}}
+  const rb=r.querySelector('#rotbtn');let ang=0;
+  const setRot=a=>{ang=a;if(ang){root.dataset.rot=ang;root.style.setProperty('--rot',ang+'deg')}else{delete root.dataset.rot;root.style.removeProperty('--rot')}
+   rb.classList.toggle('on',!!ang);rb.querySelector('.ra').textContent=ang?ang+'°':'';window.scrollTo(0,0)};
+  rb.onclick=()=>setRot((ang+90)%360);
   // مشهد القرية المصغّر: يبقى عنصر SVG نفسه فتعمل الانتقالات بين الليل والنهار. null = إخفاؤه (خطوات الاختيار).
   const SC=m=>{if(!m){scEl.hidden=true;return}document.body.dataset.ph=m;if(!scOn){scEl.innerHTML=scene(m==='night'?'day':'night');scOn=true}scEl.hidden=false;void scEl.offsetWidth;requestAnimationFrame(()=>{const v=scEl.firstChild;if(v)v.dataset.m=m})};
   if(!E.state){const g=Storage.game();if(g)E.load(g)}
@@ -6815,7 +6822,7 @@ const gameView=c=>({title:'المباراة',back:'/create',html:'<div id="sc" c
    show(`<div class="pass"><div class="say">أغمض عينيك...</div><div class="timer" id="ct">${left}</div></div>`);
    const my=tok;timer=setInterval(()=>{left--;const e=root.querySelector('#ct');if(e)e.textContent=left;if(left<=0&&my===tok){clearInterval(timer);timer=null;fn()}},1000)};
   const night=()=>{if(S().phase==='idle'){E.startNight();save()}document.body.dataset.ph='night';flow=new NightFlow(S());step()};
-  const step=()=>{if(flow.done)return resolve();const st=flow.step;SC(st.t==='cue'&&st.cue==='nightStart'?'night':null);
+  const step=()=>{setRot(0);if(flow.done)return resolve();const st=flow.step;SC(st.t==='cue'&&st.cue==='nightStart'?'night':null);
    if(st.t==='cue'){show(`<div class="pass"><p class="note">الراوي</p><div class="say">${AUDIO_MAP[st.cue][1]}</div><button class="btn primary" id="nx">التالي</button></div>`);
     const my=tok,adv=()=>st.cue==='mafiaSleep'?gap(()=>{flow.next();step()}):(flow.next(),step());c.audio.play(st.cue).then(()=>{if(my===tok&&!c.audio.muted&&c.audio.status[st.cue]==='ok')adv()});
     root.querySelector('#nx').onclick=()=>{c.audio.stop();adv()}}
