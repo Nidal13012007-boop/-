@@ -6177,9 +6177,8 @@ const SETTINGS_DEF=[
 {key:'revote',label:'إعادة التصويت عند التعادل',type:'toggle',def:true},
 {key:'allowChangeVote',label:'السماح بتغيير التصويت قبل إغلاقه',type:'toggle',def:true},
 {key:'discussSec',label:'مدة النقاش (ثانية)',type:'number',min:30,max:900,step:30,def:180},
-{key:'voteSec',label:'مدة التصويت (ثانية)',type:'number',min:15,max:300,step:15,def:60},
-{key:'nightSec',label:'وقت اغتيال المافيا (ثانية)',type:'number',min:10,max:120,step:5,def:30,hint:'عند انتهاء الوقت يُعدّ الاختيار تخطياً بلا فعل.'},
-{key:'roleSec',label:'وقت باقي الأدوار الليلية (ثانية)',type:'number',min:5,max:60,step:1,def:10,hint:'يُطبَّق على كل بطاقة غير المافيا. الخطوة الوهمية تقصر عشوائياً حتى ثانيتين.'},
+{key:'coverMin',label:'أقل مدة للتغطية على الميت (ثانية)',type:'number',min:3,max:60,step:1,def:8,hint:'تظهر لمن مات أو أُقصي ولم تُكشف بطاقته، ليبدو دوره كالأحياء. الأدوار الحية والتصويت بلا وقت.'},
+{key:'coverMax',label:'أكثر مدة للتغطية على الميت (ثانية)',type:'number',min:3,max:90,step:1,def:15,hint:'تُختار مدة عشوائية بين الأقل والأكثر، وتتغير في كل ليلة.'},
 {key:'closeSec',label:'مهلة إغماض العينين بين الأدوار الليلية (ثانية)',type:'number',min:0,max:15,step:1,def:2,hint:'تنتظر اللعبة هذه المدة بعد «التالي» قبل أن يبدأ صوت الدور التالي. صفر يلغي المهلة.'},
 {key:'vib',label:'الاهتزاز (كشف البطاقة، الإعلانات، آخر 5 ثوانٍ)',type:'toggle',def:true},
 {key:'wake',label:'إبقاء الشاشة مضاءة أثناء المباراة',type:'toggle',def:true},
@@ -6744,8 +6743,9 @@ function buildNight(S){
  const has=r=>S.players.some(p=>p.roleId===r),liv=r=>S.players.filter(p=>p.alive&&p.roleId===r);
  const tot=r=>S.players.filter(p=>p.roleId===r).length;
  const rv=(S.settings?.revealOnDeath||'now')==='now';
- const ns=+S.settings?.nightSec>0?+S.settings.nightSec:30,rs=+S.settings?.roleSec>0?+S.settings.roleSec:10;
- const rnd=()=>Math.max(3,rs-Math.floor(Math.random()*3));
+ const cmin=Math.max(3,+S.settings?.coverMin||8),cmax=Math.max(cmin,+S.settings?.coverMax||15);
+ const rnd=()=>cmin+Math.floor(Math.random()*(cmax-cmin+1)); // مدة التغطية على الميت فقط
+ const ns=0,rs=0; // الأدوار الحية بلا وقت
  const all=S.players.filter(p=>p.alive).map(p=>p.name),but=n=>all.filter(x=>x!==n);
  // قائمتا الضحية والتسكيت بلا أسماء المافيا (والخطوة الوهمية لها القائمة نفسها فلا يُكشف شيء)
  const nonMafia=S.players.filter(p=>p.alive&&!isMafia(p)).map(p=>p.name);
@@ -6850,8 +6850,8 @@ const gameView=c=>({title:'المباراة',back:'/create',html:'<div id="sc" c
   let vtimer=null;const stopVT=()=>{clearInterval(vtimer);vtimer=null};
   const vote=(round=1,cands=null)=>{
    const s=S(),voters=s.players.filter(p=>p.alive).map(p=>p.name),pub=s.settings.publicVote!==false,chg=s.settings.allowChangeVote!==false;
-   const cl=cands||voters,ballots=new Map(),w=n=>E.weight(n);let left=s.settings.voteSec||60,closed=false;const VT=left;
-   const hd=()=>`${tw('vtm',Math.max(left,0),VT)}<p class="note">${round>1?'إعادة التصويت بين: '+cl.map(nm).join('، '):'التصويت'}</p>`;
+   const cl=cands||voters,ballots=new Map(),w=n=>E.weight(n);let closed=false;
+   const hd=()=>`<p class="note">${round>1?'إعادة التصويت بين: '+cl.map(nm).join('، '):'التصويت'}</p>`;
    const turn=(i,edit)=>{const v=voters[i];
     show(`<div class="pass">${hd()}<p class="note">مرّروا الهاتف إلى</p><div class="name av" ${avA(v)}>${nm(v)}</div>${w(v)>1?`<p class="note">صوتك يعدّ ${w(v)} أصوات. <b class="x3">×${w(v)}</b></p>`:''}<button class="btn primary" id="rd">أنا ${nm(v)}، جاهز</button></div>`);
     root.querySelector('#rd').onclick=()=>opts(cl.filter(n=>n!==v),`${nm(v)}، اختر من تصوّت ضده`,'أمتنع عن التصويت',t=>{ballots.set(v,t);if(edit||i+1>=voters.length)review();else turn(i+1)},hd())};
@@ -6873,7 +6873,7 @@ const gameView=c=>({title:'المباراة',back:'/create',html:'<div id="sc" c
      if(nx.action==='revote')return vote(2,nx.candidates);
      let rep=null;try{if(nx.action==='eliminate')rep=E.eliminateByVote(nx.target);else E.skipElimination()}catch(e){c.toast(e.message);return}
      save();rep?announce(rep,'نتيجة التصويت'):route()}};
-   stopVT();vtimer=setInterval(()=>{left--;ring('vtm',left,VT);const e=root.querySelector('#vtm');if(e)e.textContent=fmt(Math.max(left,0));if(left<=0){c.toast('انتهى وقت التصويت');close()}},1000);
+   stopVT();
    turn(0)};
   // ---- النهاية
   // ---- النهاية: النتيجة، أدوار الجميع، مجريات المباراة، وحفظها في السجل مرة واحدة فقط (recordedId).
