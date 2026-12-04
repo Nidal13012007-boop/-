@@ -3569,6 +3569,42 @@ const Rules = (() => {
     }
     return null;
   }
+  /* ===== النمط الثنائي: قائد + عضو (فريق الأحمر) ضد خصم آلي (الأزرق) ===== */
+  const LEVELS = {
+    easy:   { name: 'سهل',  pre: 0, plus: true,  pen: 1, desc: 'تخمين إضافي (+1) · خطأ المحايدة يكلّف بطاقة واحدة · لا بطاقات مفتوحة مسبقاً' },
+    normal: { name: 'عادي', pre: 1, plus: true,  pen: 1, desc: 'تخمين إضافي (+1) · خطأ المحايدة يكلّف بطاقة · يبدأ الخصم ببطاقة مفتوحة' },
+    hard:   { name: 'صعب',  pre: 2, plus: false, pen: 2, desc: 'بلا تخمين إضافي · خطأ المحايدة يكلّف بطاقتين · يبدأ الخصم ببطاقتين مفتوحتين' }
+  };
+  const isDuo = s => !!s && s.mode === 'duo';
+  /* تقييم الثنائي: يعتمد على أخطاء اللاعبين (محايدة + بطاقات الخصم) وعلى ما بقي للخصم من بطاقات عند الفوز (= جولات متبقية) */
+  const duoStars = (winner, errors, rem) => winner !== 'r' ? 0 : (errors === 0 && rem >= 2) ? 3 : (errors <= 1 || rem >= 3) ? 2 : 1;
+  const starsOf = s => isDuo(s) ? duoStars(s.winner, s.stats.r.neutral + s.stats.r.opp, s.remaining.b) : 0;
+  const lvOf = s => LEVELS[s.level] || LEVELS.normal;
+  function duoLineupError(players) {
+    if (players.length !== 2) return 'اختاروا لاعبين اثنين بالضبط للنمط الثنائي';
+    if (players.some(p => p.team !== 'r')) return 'لاعبا النمط الثنائي في فريق واحد';
+    if (new Set(players.map(p => p.name)).size !== 2) return 'أسماء اللاعبين مكررة';
+    if (players.filter(p => p.leader).length !== 1) return 'حدّدوا قائداً واحداً (★) والآخر عضو';
+    return null;
+  }
+  /* الخصم الآلي يكشف n بطاقات من بطاقاته فقط (أبداً لا القاتل ولا بطاقات اللاعبين ولا المحايدة). يعيد true إن انتهت المباراة */
+  function botReveal(s, n, why) {
+    for (let k = 0; k < n && s.phase !== 'over'; k++) {
+      const pool = []; s.ids.forEach((x, i) => { if (x === 'b' && !s.revealed[i]) pool.push(i); });
+      if (!pool.length) break;
+      const i = pool[Words.rnd(pool.length)];
+      s.revealed[i] = true; s.remaining.b--; s.stats.b.own++;
+      s.log.push({ k: 'bot', i, word: s.words[i], why });
+      if (s.remaining.b <= 0) { finish(s, 'b', 'bot-agents'); break; }
+    }
+    return s.phase === 'over';
+  }
+  /* نهاية دور اللاعبين: يكشف الخصم الآلي بطاقة الجولة ثم يعود الدور للقائد */
+  function duoEndTurn(s) {
+    s.clue = null; s.marks = [];
+    if (botReveal(s, 1, 'round')) return;
+    s.turn = 'r'; s.phase = 'clue'; s.log.push({ k: 'turn', t: 'r' });
+  }
   const leaderOf = (s, t) => (s.players.find(p => p.team === t && p.leader) || {}).name || null;
   const agentsOf = (s, t) => s.players.filter(p => p.team === t && !p.leader).map(p => p.name);
   function setApprover(s, name) {
@@ -3578,15 +3614,23 @@ const Rules = (() => {
     s.approver[s.turn] = name; return ok();
   }
 
-  function newMatch(words, start, players = []) {
+  function newMatch(words, start, players = [], opts = {}) {
+    const duo = opts.mode === 'duo';
+    if (duo) {
+      if (!LEVELS[opts.level]) throw new Error('مستوى الصعوبة غير صالح');
+      const de = duoLineupError(players); if (de) throw new Error(de);
+      start = 'r';
+    }
     const w = (words || []).map(x => String(x).trim());
     if (w.length !== 25 || new Set(w.map(norm)).size !== 25 || w.some(x => !x)) throw new Error('يلزم 25 كلمة مختلفة بالضبط');
     if (start !== 'r' && start !== 'b') throw new Error('فريق البداية غير صالح');
-    const pe = lineupError(players); if (players.length && pe) throw new Error(pe);
+    const pe = lineupError(players); if (!duo && players.length && pe) throw new Error(pe);
     const ids = Words.shuffle([...Array(9).fill(start), ...Array(8).fill(other(start)), ...Array(7).fill('n'), 'k']);
-    return { v: 1, id: uid(), startedAt: Date.now(), endedAt: null, words: w, ids, revealed: Array(25).fill(false),
+    const match = { v: 1, id: uid(), startedAt: Date.now(), endedAt: null, words: w, ids, revealed: Array(25).fill(false),
       start, turn: start, phase: 'clue', clue: null, marks: [], players: players.map(p => ({ id: p.id || null, name: p.name, emoji: p.emoji || '', team: p.team, leader: !!p.leader })), approver: { r: null, b: null }, remaining: { [start]: 9, [other(start)]: 8 }, turns: 0,
       winner: null, reason: null, log: [], stats: { r: { own: 0, neutral: 0, opp: 0 }, b: { own: 0, neutral: 0, opp: 0 } } };
+    if (duo) { match.mode = 'duo'; match.level = opts.level; botReveal(match, LEVELS[opts.level].pre, 'pre'); }
+    return match;
   }
 
   /* فحص سلامة حالة محفوظة قبل استعادتها (وإعادة حساب المتبقي من الهويات) */
@@ -3600,7 +3644,11 @@ const Rules = (() => {
       const rem = { r: 0, b: 0 }; s.ids.forEach((x, i) => { if (!s.revealed[i] && (x === 'r' || x === 'b')) rem[x]++; });
       if (rem.r !== s.remaining.r || rem.b !== s.remaining.b) return false;
       if (!Array.isArray(s.players)) s.players = [];
-      if (s.players.length && lineupError(s.players)) return false;
+      if (s.mode !== undefined && s.mode !== 'normal' && s.mode !== 'duo') return false;
+      if (s.mode === 'duo') {
+        if (!LEVELS[s.level] || s.start !== 'r' || duoLineupError(s.players)) return false;
+        if (s.phase !== 'over' && s.turn !== 'r') return false;
+      } else if (s.players.length && lineupError(s.players)) return false;
       if (!s.approver || typeof s.approver !== 'object') s.approver = { r: null, b: null };
       for (const t of ['r', 'b']) if (s.approver[t] && !agentsOf(s, t).includes(s.approver[t])) s.approver[t] = null;
       if (!Array.isArray(s.marks)) s.marks = [];
@@ -3628,12 +3676,13 @@ const Rules = (() => {
     if (s.phase !== 'clue') return no('ليس وقت التلميح');
     const e = validateClue(s, word, num); if (e) return no(e);
     word = String(word).trim();
-    s.clue = { word, num, left: num + 1, guesses: 0 }; s.phase = 'guess'; s.turns++;
+    s.clue = { word, num, left: num + (isDuo(s) && !lvOf(s).plus ? 0 : 1), guesses: 0 }; s.phase = 'guess'; s.turns++;
     s.log.push({ k: 'clue', t: s.turn, word, num, by: leaderOf(s, s.turn) });
     return ok();
   }
 
   function switchTurn(s) {
+    if (isDuo(s)) return duoEndTurn(s);
     s.turn = other(s.turn); s.phase = 'clue'; s.clue = null; s.marks = [];
     s.log.push({ k: 'turn', t: s.turn });
   }
@@ -3667,12 +3716,17 @@ const Rules = (() => {
     s.log.push({ k: 'reveal', t, i, word: s.words[i], id, by });
     let outcome;
     if (id === 'k') { finish(s, other(t), 'assassin'); outcome = 'over'; }
-    else if (id === 'n') { s.stats[t].neutral++; switchTurn(s); outcome = 'switch'; }
+    else if (id === 'n') {
+      s.stats[t].neutral++;
+      if (isDuo(s)) { s.log.push({ k: 'pen', n: lvOf(s).pen }); botReveal(s, lvOf(s).pen, 'neutral'); }
+      if (s.phase !== 'over') switchTurn(s);
+      outcome = s.phase === 'over' ? 'over' : 'switch';
+    }
     else {
       s.remaining[id]--;
       if (id === t) { s.stats[t].own++; s.clue.left--; } else s.stats[t].opp++;
       if (s.remaining[id] === 0) { finish(s, id, id === t ? 'agents' : 'opponent-agents'); outcome = 'over'; }
-      else if (id !== t || s.clue.left <= 0) { switchTurn(s); outcome = 'switch'; }
+      else if (id !== t || s.clue.left <= 0) { switchTurn(s); outcome = s.phase === 'over' ? 'over' : 'switch'; }
       else outcome = 'continue';
     }
     return ok({ id, outcome });
@@ -3688,13 +3742,18 @@ const Rules = (() => {
     if (s.phase !== 'guess') return no('ليس وقت التخمين');
     const dropped = s.marks.length; s.log.push({ k: 'timeout', t: s.turn, dropped }); switchTurn(s); return ok({ dropped });
   }
-  const reasonText = s => ({
+  const reasonText = s => isDuo(s) ? ({
+    'agents': 'كشفتم جميع عملائكم قبل الخصم الآلي',
+    'bot-agents': 'كشف الخصم الآلي جميع عملائه قبلكم',
+    'opponent-agents': 'كُشف آخر عميل للخصم الآلي (باختياركم)',
+    'assassin': 'اخترتم البطاقة السوداء (القاتل)'
+  }[s.reason] || '') : ({
     'agents': `كشف الفريق ${TEAM[s.winner]} جميع عملائه`,
     'opponent-agents': `كُشف آخر عميل للفريق ${TEAM[s.winner]} (باختيار المنافس)`,
     'assassin': `اختار الفريق ${TEAM[other(s.winner)]} البطاقة السوداء (القاتل)`
   }[s.reason] || '');
 
-  return { other, TEAM, ID, norm, newMatch, isValid, lineupError, leaderOf, agentsOf, setApprover, validateClue, giveClue, toggleMark, reveal, endTurn, timeout, reasonText };
+  return { other, TEAM, ID, LEVELS, isDuo, duoStars, starsOf, duoLineupError, norm, newMatch, isValid, lineupError, leaderOf, agentsOf, setApprover, validateClue, giveClue, toggleMark, reveal, endTurn, timeout, reasonText };
 })();
 
 /* ========== التخزين المحلي للمباراة الجارية ========== */
@@ -3709,13 +3768,14 @@ const Store = {
    مصدر الحقيقة الوحيد للنتائج. الإحصائيات تُحسب دائماً من هذا السجل، فلا تتعارض عند الحذف أو الاستيراد.
    التسجيل idempotent: المعرّف نفسه لا يُسجَّل مرتين مهما تكرر التحديث. */
 const History = (() => {
-  const KEY = 'cn_history_v1', MAXH = 500, REASONS = ['agents', 'opponent-agents', 'assassin'], T = ['r', 'b'], ID4 = ['r', 'b', 'n', 'k'];
+  const KEY = 'cn_history_v1', MAXH = 500, REASONS = ['agents', 'opponent-agents', 'assassin', 'bot-agents'], T = ['r', 'b'], ID4 = ['r', 'b', 'n', 'k'];
   const pk = p => p.id || 'n:' + p.name;
   let list = [], saved = true;
 
   function sanitize(r) {
     try {
       if (!r || typeof r.id !== 'string' || !r.id || !T.includes(r.winner) || !REASONS.includes(r.reason)) return null;
+      const duo = r.mode === 'duo'; if (duo && !Rules.LEVELS[r.level]) return null; if (r.reason === 'bot-agents' && !duo) return null;
       if (!Number.isFinite(r.endedAt) || !Number.isFinite(r.startedAt)) return null;
       if (!Array.isArray(r.words) || r.words.length !== 25 || !Array.isArray(r.ids) || r.ids.length !== 25 || !Array.isArray(r.revealed) || r.revealed.length !== 25) return null;
       if (!r.ids.every(x => ID4.includes(x))) return null;
@@ -3725,6 +3785,7 @@ const History = (() => {
         const q = { id: typeof p.id === 'string' && p.id ? p.id : null, name: p.name.slice(0, 16), emoji: String(p.emoji || '').slice(0, 8), team: p.team, leader: !!p.leader };
         const k = pk(q); if (seen.has(k)) return null; seen.add(k); players.push(q);
       }
+      if (duo && players.some(p => p.team !== 'r')) return null;
       const picks = [], used = new Set();
       for (const x of (Array.isArray(r.picks) ? r.picks : [])) {
         if (!x || !T.includes(x.t) || !Number.isInteger(x.i) || x.i < 0 || x.i > 24 || used.has(x.i) || x.id !== r.ids[x.i]) return null;
@@ -3739,7 +3800,8 @@ const History = (() => {
       r.ids.forEach((x, i) => { if (!revealed[i] && (x === 'r' || x === 'b')) remaining[x]++; });
       return { v: 1, id: r.id, startedAt: r.startedAt, endedAt: r.endedAt, start: r.start === 'b' ? 'b' : 'r', winner: r.winner, reason: r.reason,
         turns: Math.max(0, Math.floor(Number(r.turns)) || 0), remaining, words: r.words.map(x => String(x).slice(0, 24)), ids: r.ids.slice(), revealed, players, picks, teamStats,
-        assassin: kp ? { team: kp.t, by: kpl ? pk(kpl) : null, name: kpl ? kpl.name : null } : null };
+        assassin: kp ? { team: kp.t, by: kpl ? pk(kpl) : null, name: kpl ? kpl.name : null } : null,
+        ...(duo ? { mode: 'duo', level: r.level, stars: Rules.duoStars(r.winner, teamStats.r.neutral + teamStats.r.opp, remaining.b) } : {}) };
     } catch (e) { return null; }
   }
   const sortList = () => list.sort((a, b) => a.endedAt - b.endedAt || a.id.localeCompare(b.id));
@@ -3752,7 +3814,7 @@ const History = (() => {
 
   function fromMatch(s) {
     const key = n => { const p = s.players.find(x => x.name === n); return p ? pk(p) : null; };
-    return sanitize({ id: s.id, startedAt: s.startedAt, endedAt: s.endedAt, start: s.start, winner: s.winner, reason: s.reason, turns: s.turns, words: s.words, ids: s.ids, revealed: s.revealed,
+    return sanitize({ mode: s.mode, level: s.level, id: s.id, startedAt: s.startedAt, endedAt: s.endedAt, start: s.start, winner: s.winner, reason: s.reason, turns: s.turns, words: s.words, ids: s.ids, revealed: s.revealed,
       players: s.players, picks: s.log.filter(e => e.k === 'reveal').map(e => ({ t: e.t, i: e.i, id: e.id, by: e.by ? key(e.by) : null })) });
   }
   function record(s) {
@@ -3775,7 +3837,7 @@ const History = (() => {
     sortList(); if (added) persist();
     return { ok: true, added, dup, bad, saved, players: Array.isArray(o.players) ? o.players : [] };
   }
-  return { key: pk, all: () => list, count: () => list.length, get: id => list.find(x => x.id === id) || null, record, remove, restore, reset, exportJSON, importData, get saved() { return saved; } };
+  return { key: pk, all: () => list, byMode: md => list.filter(r => (r.mode || 'normal') === md), count: () => list.length, get: id => list.find(x => x.id === id) || null, record, remove, restore, reset, exportJSON, importData, get saved() { return saved; } };
 })();
 
 /* ========== حساب الإحصائيات (دوال خالصة من السجل) ========== */
@@ -3874,8 +3936,12 @@ const Lineup = {
 };
 let lineup = {}; /* الاسم ← { t: 'r' | 'b' | null, ld: bool } */
 function syncLineup() { const old = Object.keys(lineup).length ? lineup : Lineup.load(), n = {}; names.forEach(x => { const o = old[x]; n[x] = o && (o.t === 'r' || o.t === 'b') ? { t: o.t, ld: !!o.ld } : { t: null, ld: false }; }); lineup = n; }
-const lineupPlayers = () => names.filter(x => lineup[x] && lineup[x].t).map(x => ({ id: (Players.byName(x) || {}).id || null, name: x, emoji: Players.emojiOf(x), team: lineup[x].t, leader: lineup[x].ld }));
-let names = Players.names(), siteNames = [], playersBack = 'menu', plDraft = '', newEmoji = Players.EMOJIS[0], editEmoji = null, editPid = null, pendingP = null, view = 'menu', m = Store.load(), setupStart = 'x', draft = { word: '', num: null }, showEnd = false, showLog = false, clueErr = '', keyView = false;
+const lineupPlayers = () => names.filter(x => lineup[x] && (setupMode === 'duo' ? lineup[x].t === 'r' : lineup[x].t)).map(x => ({ id: (Players.byName(x) || {}).id || null, name: x, emoji: Players.emojiOf(x), team: lineup[x].t, leader: lineup[x].ld }));
+let names = Players.names(), siteNames = [], playersBack = 'menu', plDraft = '', newEmoji = Players.EMOJIS[0], editEmoji = null, editPid = null, pendingP = null, view = 'menu', m = Store.load(), setupStart = 'x', setupMode = 'normal', setupLevel = 'normal', draft = { word: '', num: null }, showEnd = false, showLog = false, clueErr = '', keyView = false;
+try { const o = JSON.parse(localStorage.getItem('cn_setup_v1')); if (o) { if (o.mode === 'duo') setupMode = 'duo'; if (Rules.LEVELS[o.level]) setupLevel = o.level; } } catch (e) {}
+const saveSetup = () => { try { localStorage.setItem('cn_setup_v1', JSON.stringify({ mode: setupMode, level: setupLevel })); } catch (e) {} };
+const minP = () => setupMode === 'duo' ? 2 : MIN;
+const setupErr = () => names.length < minP() ? `يلزم ${minP()} لاعبين على الأقل` : setupMode === 'duo' ? Rules.duoLineupError(lineupPlayers()) : Rules.lineupError(lineupPlayers());
 if (m) view = 'game', showEnd = m.phase === 'over';
 if (m && m.phase === 'over') History.record(m); /* تسجيل آمن: لا يتكرر عند التحديث */
 
@@ -3925,7 +3991,8 @@ const Tm = (() => {
   function expire() {
     const t0 = m.turn, r = Rules.timeout(m); if (!r.ok) return;
     draft = { word: '', num: null }; clueErr = ''; closeModal(); save(); Sfx.play('tend'); Sfx.buzz([200, 80, 200]);
-    toast(`انتهى وقت ${tn(t0)}${r.dropped ? ' · أُلغي التحديد غير المعتمد' : ''}`); banner(m.turn, .6); render();
+    toast(`انتهى وقت ${tn(t0)}${r.dropped ? ' · أُلغي التحديد غير المعتمد' : ''}`);
+    if (m.phase === 'over') { showEnd = true; splash = true; overAt = Date.now(); History.record(m); } else banner(m.turn, .6); render();
   }
   function tick() {
     if (Room.active) return Room.tick();
@@ -3970,7 +4037,7 @@ function setTheme() { document.body.dataset.t = view === 'game' && m && !keyView
 function toast(t) { const el = $('#toast'); el.innerHTML = `<div>${esc(t)}</div>`; clearTimeout(toast.h); toast.h = setTimeout(() => el.innerHTML = '', 2200); }
 function openModal(html) { $('#modal').innerHTML = `<div class="ov"><div class="dlg" role="dialog" aria-modal="true">${html}</div></div>`; }
 function closeModal() { $('#modal').innerHTML = ''; }
-const tn = t => `الفريق ${Rules.TEAM[t]}`;
+const tn = t => t === 'b' && m && m.mode === 'duo' ? 'الخصم الآلي' : `الفريق ${Rules.TEAM[t]}`;
 
 const MTIPS = ['التلميح كلمة واحدة بلا أرقام، ولا يجوز أن يكون إحدى كلمات اللوحة.', 'الفريق البادئ يملك 9 عملاء والآخر 8، وبطاقة سوداء واحدة هي القاتل.', 'اضغط البطاقة لتحديدها بـ 👀 ثم اعتمدها، ولا يُكشف شيء قبل الاعتماد.', 'يمكن للفريق تخمين عدد التلميح + 1 بطاقة كحد أقصى في دوره.', 'مؤقت القائد ومؤقت اللاعبين يُضبطان من شاشة «مباراة جديدة».'];
 let mtip = -1, mws = null;
@@ -3981,7 +4048,7 @@ function renderMenu() {
   const bi = ic => `<span class="bi">${Art.icons[ic]}</span>`;
   const pri = live
     ? `<button class="bt w2 row kb pri mi" data-a="resume"><span class="bi">▶</span><div><b>متابعة المباراة الجارية</b><small>${tn(m.turn)} · ${m.phase === 'clue' ? 'بانتظار التلميح' : 'يخمّنون الآن'}</small></div><span class="sc r">${m.remaining.r}</span><span class="sc b">${m.remaining.b}</span></button><button class="bt w2 row kr mi" data-a="new"><span class="bi">＋</span><div><b>بدء مباراة جديدة</b><small>تحلّ محل المباراة الجارية</small></div></button>`
-    : `<button class="bt w2 row kr pri mi" data-a="new"><span class="bi">▶</span><div><b>ابدأ مباراة جديدة</b><small>${ok ? `${n} لاعبين جاهزون` : `يلزم ${MIN - n} لاعبين إضافيين على الأقل`}</small></div></button>`;
+    : `<button class="bt w2 row kr pri mi" data-a="new"><span class="bi">▶</span><div><b>ابدأ مباراة جديدة</b><small>${ok ? `${n} لاعبين جاهزون` : n >= 2 ? 'الثنائي جاهز · العادي يلزمه 4 لاعبين' : `يلزم ${2 - n} لاعبين إضافيين على الأقل`}</small></div></button>`;
   return `<main class="wrap menu"><div class="mtop mi"><button class="rb" data-a="exit" aria-label="الرجوع للموقع">→</button><span class="sp"></span><button class="rb" data-a="mute" aria-label="${Sfx.on ? 'كتم الأصوات' : 'تشغيل الأصوات'}">${Sfx.on ? '🔊' : '🔇'}</button><button class="rb" data-a="set" aria-label="الإعدادات">⚙</button></div>
  <div class="mcol"><div class="hero mi"><div class="mglow"></div>${Art.person('r', 1)}${EMBLEM}${Art.person('b', 0)}</div>
  <h1 class="mi">كود نيمز</h1><p class="sub mi">لعبة تلميحات وكلمات سرية<br>حول الطاولة بهاتف واحد، أو من بيوتكم عبر الغرفة</p>
@@ -4000,25 +4067,30 @@ function renderMenu() {
 }
 
 function renderSetup() {
-  const pl = lineupPlayers(), err = names.length < MIN ? `يلزم ${MIN} لاعبين على الأقل. أضفهم من «إدارة اللاعبين».` : Rules.lineupError(pl);
+  const duo = setupMode === 'duo', pl = lineupPlayers(), err = names.length < minP() ? `يلزم ${minP()} لاعبين على الأقل. أضفهم من «إدارة اللاعبين».` : setupErr();
   const wi = Words.poolInfo(), cnt = t => pl.filter(p => p.team === t).length;
+  const mbtn = (v, t) => `<button data-a="smode" data-v="${v}" aria-pressed="${setupMode === v}">${t}</button>`;
+  const lbtn = v => `<button data-a="slevel" data-v="${v}" aria-pressed="${setupLevel === v}">${Rules.LEVELS[v].name}</button>`;
+  const modeHtml = `<section class="panel"><h2>نمط اللعب</h2><div class="tcg"><div class="tcs">${mbtn('normal', 'فريقان')}${mbtn('duo', 'ثنائي ضد الخصم الآلي')}</div></div>
+   <p class="st" style="font-size:13px;margin-top:8px">${duo ? 'قائد وعضو واحد ضد خصم آلي: يكشف بطاقة كل جولة وبطاقات إضافية عند الخطأ. اكشفوا 9 بطاقات قبل أن يكشف 8.' : 'فريقان بقائد لكل فريق كما في اللعبة الأصلية.'}</p>
+   ${duo ? `<div class="tcg"><h3>الصعوبة</h3><div class="tcs">${lbtn('easy')}${lbtn('normal')}${lbtn('hard')}</div></div><p class="st" style="font-size:13px;margin-top:8px">${esc(Rules.LEVELS[setupLevel].desc)}</p>` : ''}</section>`;
   const tl = t => pl.filter(p => p.team === t).map(p => esc(p.name) + (p.leader ? ' ★' : '')).join('، ') || '—';
   const rows = names.map((x, k) => { const l = lineup[x];
     return `<div class="pl"><span class="nm">${Players.emojiOf(x)} ${esc(x)}</span>
-    <button class="pb b" data-a="pt" data-k="${k}" data-t="b" aria-pressed="${l.t === 'b'}" aria-label="${esc(x)} مع الفريق الأزرق">🔵</button>
+    ${duo ? '' : `<button class="pb b" data-a="pt" data-k="${k}" data-t="b" aria-pressed="${l.t === 'b'}" aria-label="${esc(x)} مع الفريق الأزرق">🔵</button>`}
     <button class="pb r" data-a="pt" data-k="${k}" data-t="r" aria-pressed="${l.t === 'r'}" aria-label="${esc(x)} مع الفريق الأحمر">🔴</button>
     <button class="pb ld" data-a="pl" data-k="${k}" aria-pressed="${l.ld}" aria-label="تعيين ${esc(x)} قائداً"${l.t ? '' : ' disabled'}>★</button></div>`; }).join('');
   return `<div class="top"><button class="rb" data-a="menu" aria-label="رجوع">✕</button><b>مباراة جديدة</b><span style="width:44px"></span></div>
- <main class="wrap setup"><div class="scol"><section class="panel"><h2>اللاعبون والفرق</h2><p class="st">اختاروا فريق كل لاعب مشارك، ثم ★ لتعيين قائد الفريق. من لا فريق له لا يشارك.</p>
+ <main class="wrap setup"><div class="scol">${modeHtml}<section class="panel"><h2>${duo ? 'اللاعبان' : 'اللاعبون والفرق'}</h2><p class="st">${duo ? 'اختاروا لاعبين اثنين بـ 🔴، ثم ★ لتعيين القائد؛ الآخر هو العضو الذي يخمّن.' : 'اختاروا فريق كل لاعب مشارك، ثم ★ لتعيين قائد الفريق. من لا فريق له لا يشارك.'}</p>
  ${rows || '<p class="st bad">لا يوجد لاعبون مسجّلون.</p>'}
  <div class="sm"><button class="btn bl" data-a="prand">توزيع عشوائي</button><button class="btn gr" data-a="pclear">مسح</button></div>
   <div class="sm"><button class="btn gr" data-a="players">إدارة اللاعبين</button></div></section></div>
  <div class="scol side2">
  <button class="opt" data-a="lists"><i>${Art.icons.words}</i><span>قوائم الكلمات<small>${wi.words.length} كلمة من ${wi.lists} قوائم · تُسحب منها 25 (لوحة 5×5)</small></span></button>
- <button class="opt" data-a="startm"><i><b class="one ${setupStart}">1</b></i><span>${START[setupStart]}<small>الفريق البادئ يملك 9 عملاء، والآخر 8</small></span></button>
+ ${duo ? '' : `<button class="opt" data-a="startm"><i><b class="one ${setupStart}">1</b></i><span>${START[setupStart]}<small>الفريق البادئ يملك 9 عملاء، والآخر 8</small></span></button>`}
  ${wi.missing ? `<p class="st bad">ينقصك ${wi.missing} كلمة لبدء المباراة.</p>` : ''}
- <div class="sum" style="margin:0">🔴 ${tl('r')}<br>🔵 ${tl('b')}</div>
- ${Tm.setupHtml()}<div class="dock"><p class="st ${err ? 'bad' : 'ok'}">🔴 ${cnt('r')} · 🔵 ${cnt('b')} — ${err || 'التشكيلة جاهزة.'}</p>
+ <div class="sum" style="margin:0">🔴 ${tl('r')}<br>${duo ? '🤖 الخصم الآلي' : '🔵 ' + tl('b')}</div>
+ ${Tm.setupHtml()}<div class="dock"><p class="st ${err ? 'bad' : 'ok'}">🔴 ${cnt('r')}${duo ? '' : ' · 🔵 ' + cnt('b')} — ${err || 'التشكيلة جاهزة.'}</p>
  <button class="btn" data-a="begin" aria-disabled="${!!err || !!wi.missing}">معاينة الكلمات</button></div></div></main>`;
 }
 const START = { b: 'البداية للفريق الأزرق', r: 'البداية للفريق الأحمر', x: 'البداية لفريق عشوائي' };
@@ -4033,7 +4105,13 @@ const word = (w, dual) => { const z = wsize(w); return `<span class="cw ${z}"><b
 const tag = (id, pre = '') => { const [sym, name] = SYM[id].split(' '); return `<span class="tg">${pre}${sym}<span class="nmx"> ${name}</span></span>`; };
 const topBtns = () => `<div class="tbtn"><button class="rb" data-a="help" aria-label="كيف ألعب؟">؟</button><button class="rb" data-a="mute" aria-label="${Sfx.on ? 'كتم الأصوات' : 'تشغيل الأصوات'}" aria-pressed="${!Sfx.on}">${Sfx.on ? '🔊' : '🔇'}</button><button class="rb" data-a="set" aria-label="الإعدادات">⚙</button></div>`;
 /* لوحة الفريق: القائد وعدد العملاء المتبقين (وبقية الأعضاء عند عرض الهاتف بالعرض) */
+const starsHtml = s => { const n = Rules.starsOf(s); return `<p class="st" style="margin-top:6px;font-size:22px;letter-spacing:3px" aria-label="التقييم ${n} من 3">${'★'.repeat(n)}${'☆'.repeat(3 - n)} <small style="letter-spacing:0;font-size:13px">التقييم</small></p>`; };
+/* عدّاد بطاقات الخصم الآلي المتبقية (مربعات ممتلئة = ما بقي له) */
+function duoStrip(s) { const rem = Math.max(0, s.remaining.b);
+  return `<div class="who" style="text-align:center${rem <= 2 ? ';color:#ff6a3d' : ''}" role="status">🤖 <span dir="ltr">${'■'.repeat(rem)}${'□'.repeat(Math.max(0, 8 - rem))}</span> بقي للخصم ${rem}</div>`; }
 function teamPlate(s, t) {
+  if (Rules.isDuo(s) && t === 'b') { const on = s.phase !== 'over' && s.turn === t;
+    return `<div class="tp b${on ? ' on' : ''}" role="group" aria-label="الخصم الآلي: بقي ${s.remaining.b}"><span class="av" aria-hidden="true">🤖</span><b class="num">${s.remaining.b}</b><span class="pn"><em>الخصم الآلي</em><span>${Rules.LEVELS[s.level].name}</span></span><span class="mates"></span></div>`; }
   const mem = s.players.filter(p => p.team === t), ld = mem.find(p => p.leader), on = s.phase !== 'over' && s.turn === t;
   return `<div class="tp ${t}${on ? ' on' : ''}" role="group" aria-label="${tn(t)}: بقي ${s.remaining[t]}"><span class="av" aria-hidden="true">${ld && ld.emoji ? esc(ld.emoji) : '🕵️'}</span>
   <b class="num">${s.remaining[t]}</b><span class="pn"><em>${TN(t)}</em>${ld ? `<span>★ ${esc(ld.name)}</span>` : ''}</span>
@@ -4042,7 +4120,7 @@ function teamPlate(s, t) {
 /* البطاقات التي كُشفت للتو (منذ آخر تلميح) تُحاط بإطار أخضر */
 function freshCards(s) {
   const set = new Set();
-  for (let i = s.log.length - 1; i >= 0; i--) { const e = s.log[i]; if (e.k === 'clue') break; if (e.k === 'reveal') set.add(e.i); }
+  for (let i = s.log.length - 1; i >= 0; i--) { const e = s.log[i]; if (e.k === 'clue') break; if (e.k === 'reveal' || e.k === 'bot') set.add(e.i); }
   return set;
 }
 
@@ -4109,10 +4187,11 @@ function renderLog() {
   m.log.forEach(e => {
     if (e.k === 'clue') { cur = { t: e.t, word: e.word, num: e.num, picks: [] }; rounds.push(cur); }
     else if (e.k === 'reveal') { if (!cur) { cur = { t: e.t, picks: [] }; rounds.push(cur); } cur.picks.push(e); }
+    else if (e.k === 'bot') { if (!cur) { cur = { t: 'r', picks: [] }; rounds.push(cur); } (cur.bots = cur.bots || []).push(e); }
     else if (e.k === 'over') over = e;
   });
   const chip = p => `<span class="lgw ${p.id}"><i>${SYM[p.id].split(' ')[0]}</i>${esc(p.word)}</span>`;
-  const rows = rounds.slice().reverse().map((r, n) => `<section class="lgr ${r.t}"><p class="lgh"><span class="lgt">${tn(r.t)}</span>${r.word ? `<span class="lgc">💡 ${esc(r.word)}</span><span class="lgn">${r.num}</span>` : ''}</p>${r.picks.length ? `<p class="lgp">${r.picks.map(chip).join('')}</p>` : `<p class="lgx">${n === 0 && m.phase === 'guess' ? 'بانتظار التخمين…' : 'بلا اختيارات'}</p>`}</section>`).join('');
+  const rows = rounds.slice().reverse().map((r, n) => `<section class="lgr ${r.t}"><p class="lgh"><span class="lgt">${tn(r.t)}</span>${r.word ? `<span class="lgc">💡 ${esc(r.word)}</span><span class="lgn">${r.num}</span>` : ''}</p>${r.picks.length ? `<p class="lgp">${r.picks.map(chip).join('')}</p>` : (r.bots && r.bots.length) ? '' : `<p class="lgx">${n === 0 && m.phase === 'guess' ? 'بانتظار التخمين…' : 'بلا اختيارات'}</p>`}${r.bots && r.bots.length ? `<p class="lgp">${r.bots.map(b => `<span class="lgw b"><i>🤖</i>${esc(b.word)}</span>`).join('')}</p>` : ''}</section>`).join('');
   const end = over ? `<section class="lgr lgo ${over.winner}"><p class="lgh">🏁 انتهت المباراة · <span class="lgt">${tn(over.winner)}</span> فاز</p><p class="lgx">${esc(Rules.reasonText(m))}</p></section>` : '';
   const html = `<div class="log${logAnim ? ' in' : ''}" aria-live="polite">${end}${rows || (end ? '' : '<p class="lgx">لا أحداث بعد</p>')}</div>`;
   logAnim = false; return html;
@@ -4123,7 +4202,7 @@ function renderBar() {
   const ld = Rules.leaderOf(s, s.turn);
   if (s.phase === 'clue') {
     const ready = draft.word.trim() && draft.num;
-    return `<div class="bar clueph">${Tm.html()}${ld ? `<div class="who">قائد ${tn(s.turn)}: <b>${esc(ld)}</b></div>` : ''}<div class="row">
+    return `<div class="bar clueph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}${ld ? `<div class="who">قائد ${tn(s.turn)}: <b>${esc(ld)}</b></div>` : ''}<div class="row">
    <input class="inp" id="cw" maxlength="24" autocomplete="off" placeholder="تلميح من كلمة واحدة" value="${esc(draft.word)}" aria-label="التلميح">
    <button class="cb num${draft.num ? ' set' : ''}" data-a="nums" aria-label="الرقم">${draft.num || '؟'}</button>
    <button class="cb go" data-a="send" aria-disabled="${!ready}" aria-label="تسجيل التلميح"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></div>
@@ -4132,7 +4211,7 @@ function renderBar() {
   if (s.phase === 'guess') {
     const c = s.clue, can = c.guesses >= 1, ag = Rules.agentsOf(s, s.turn), ap = s.approver[s.turn];
     const chips = s.players.length ? `<div class="meta ap"><span>المعتمِد:</span><div class="chs" id="chs">${ag.map(n => `<button data-a="appr" data-n="${esc(n)}" aria-pressed="${n === ap}">${esc(n)}</button>`).join('')}</div>${lk}</div>` : `<div class="meta"><span></span>${lk}</div>`;
-    return `<div class="bar guessph">${Tm.html()}<div class="row"><div class="clue"><span>${esc(c.word)}</span><em>${c.num}</em></div>
+    return `<div class="bar guessph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}<div class="row"><div class="clue"><span>${esc(c.word)}</span><em>${c.num}</em></div>
    <button class="end" data-a="endturn" aria-disabled="${!can}">إنهاء الدور</button></div>
    <div class="meta"><span>المحاولات<span class="ph"> المتبقية</span>: ${c.left}</span><span class="hint">${s.marks.length ? 'اضغطوا 👀 لاعتماد الاختيار' : 'اضغطوا البطاقة لتحديدها بعلامة 👀'}</span></div>${chips}${renderLog()}</div>`;
   }
@@ -4148,7 +4227,7 @@ function renderSplash() {
   const trophy = `<div class="trophy ${w}">${IC.trophy}</div>`;
   const cast = k ? `${Art.person('k')}${trophy}${Art.person(w, 0)}` : `${Art.person(w, 1)}${trophy}${Art.person(w, 0)}`;
   return `<div class="splash ${w}${Date.now() - overAt < (k ? 2700 : 1600) ? ' enter' + (k ? ' kl' : '') : ''}" role="dialog" aria-modal="true">${k ? '' : confetti()}<div class="spbox"><div class="cast">${cast}</div>
- <h3 class="ban">${tn(w)} هو الفائز</h3><p>${esc(Rules.reasonText(s))}</p>
+ <h3 class="ban">${tn(w)} هو الفائز</h3><p>${esc(Rules.reasonText(s))}</p>${Rules.isDuo(s) && w === 'r' ? starsHtml(s) : ''}
  ${k ? `<p class="spk">☠ اختار البطاقة السوداء: ${killWho(k)}</p>` : ''}
  <div class="mem">${mem.map(p => `<span><i>${esc(p.emoji || '🕵️')}</i>${p.leader ? '★ ' : ''}${esc(p.name)}</span>`).join('')}</div>
  <button class="btn" data-a="cont">متابعة</button></div></div>`;
@@ -4165,10 +4244,10 @@ function renderEnd() {
  ${k ? `<div class="kill"><span class="ico">${Art.person('k')}</span><div><b>من اختار البطاقة السوداء؟</b><br>${killWho(k)}</div></div>` : `<div class="nokill"><div><b>من اختار البطاقة السوداء؟</b><br>لم يتم اختيار البطاقة السوداء</div></div>`}
  <section class="panel"><h2>ملخص المباراة</h2><table class="tbl"><thead><tr><th></th><th class="r">الأحمر</th><th class="b">الأزرق</th></tr></thead><tbody>
  ${tr('عملاء مكشوفون', t => `${found(t)} / ${tot[t]}`)}${tr('عملاء متبقون', t => s.remaining[t])}${tr('تخمينات صحيحة', t => s.stats[t].own)}${tr('اختيارات محايدة', t => s.stats[t].neutral)}${tr('بطاقات للمنافس', t => s.stats[t].opp)}</tbody></table>
- <p class="st" style="margin-top:6px">عدد الأدوار: ${s.turns}${d >= 0 && d <= 360 ? ` · المدة التقريبية: ${Math.max(1, d)} دقيقة` : ''}</p></section>
- ${s.players.length ? `<section class="panel"><h2>اللاعبون</h2><p class="st">🔴 ${tm('r')}<br>🔵 ${tm('b')}</p><p class="hint">★ = القائد</p></section>` : ''}</div>
+ ${Rules.isDuo(s) ? starsHtml(s) : ''}<p class="st" style="margin-top:6px">عدد الأدوار: ${s.turns}${d >= 0 && d <= 360 ? ` · المدة التقريبية: ${Math.max(1, d)} دقيقة` : ''}</p></section>
+ ${s.players.length ? `<section class="panel"><h2>اللاعبون</h2><p class="st">🔴 ${tm('r')}<br>${Rules.isDuo(s) ? '🤖 الخصم الآلي (' + Rules.LEVELS[s.level].name + ')' : '🔵 ' + tm('b')}</p><p class="hint">★ = القائد</p></section>` : ''}</div>
  <div class="scol"><section class="panel"><h2>المفتاح الكامل</h2><div class="mini">${s.words.map((w, i) => `<div class="mc ${s.ids[i]}${s.revealed[i] ? ' v' : ''}"><i>${SYM[s.ids[i]].split(' ')[0]}</i>${esc(w)}</div>`).join('')}</div><p class="hint" style="margin-top:6px">▲ أحمر · ■ أزرق · ○ محايد · ✖ قاتل · ✓ كُشفت أثناء المباراة</p></section>
- ${Room.active ? '' : `<p class="foot">${saved ? '✓ حُفظت المباراة في سجل المباريات' : 'تعذّر حفظ المباراة'}</p>`}</div></div></div>
+ ${Room.active ? '' : `<p class="foot">${Rules.isDuo(s) ? 'مباريات الثنائي لا تُسجَّل في السجل حالياً' : saved ? '✓ حُفظت المباراة في سجل المباريات' : 'تعذّر حفظ المباراة'}</p>`}</div></div></div>
  ${Room.active ? Room.endFooter() : `<div class="rfoot"><button class="btn" data-a="again">مباراة جديدة</button><button class="btn bl" data-a="menu">الرئيسية</button><button class="btn gr" data-a="board">عرض اللوحة</button><button class="btn gr" data-a="ehist">سجل المباريات</button></div>`}</div>`;
 }
 
@@ -4233,7 +4312,7 @@ function doEditPlayer(force) {
 }
 
 /* ========== النتائج والإحصائيات: الواجهة (الدفعة 7) ========== */
-let stTab = 'players', lbSort = 'rate', lbMin = 1, histF = { q: '', win: 'all', kill: false, sort: 'new' }, histId = null;
+let stMode = 'normal', stTab = 'players', lbSort = 'rate', lbMin = 1, histF = { q: '', win: 'all', kill: false, sort: 'new', mode: 'all' }, histId = null;
 const fmtD = t => { try { return new Date(t).toLocaleDateString('ar-u-nu-latn', { day: 'numeric', month: 'short', year: 'numeric' }); } catch (e) { return new Date(t).toISOString().slice(0, 10); } };
 const fmtT = t => { try { return new Date(t).toLocaleTimeString('ar-u-nu-latn', { hour: '2-digit', minute: '2-digit' }); } catch (e) { return ''; } };
 const r1 = x => String(Math.round(x * 10) / 10);
@@ -4243,7 +4322,7 @@ const pgb = (p, c = '') => `<div class="pg"><i class="${c}" style="width:${Math.
 const TN = t => t === 'r' ? 'الأحمر' : 'الأزرق';
 let stPer = 'all', plSort = 'matches';
 const PERS = { all: 'كل الفترات', w: 'آخر 7 أيام', m: 'آخر 30 يوماً' }, PMS = { all: 0, w: 6048e5, m: 2592e6 };
-const stHist = () => History.all().filter(r => !PMS[stPer] || r.endedAt >= Date.now() - PMS[stPer]);
+const stHist = () => History.byMode(stMode).filter(r => !PMS[stPer] || r.endedAt >= Date.now() - PMS[stPer]);
 const acc = o => { const t = o.correct + o.neutral + o.opp + o.assassin; return t >= 3 ? o.correct / t * 100 : null; };
 const fmtMin = n => n >= 60 ? `${Math.floor(n / 60)}س ${n % 60}د` : `${n}د`;
 const dur = r => { const mn = Math.round((r.endedAt - r.startedAt) / 60000); return mn > 360 ? null : Math.max(1, mn); };
@@ -4281,13 +4360,13 @@ function tabOver(st, hist) {
 function playerDetail(k) {
   const o = allStats().find(x => x.key === k); if (!o) return;
   const r = rate(o), c = acc(o), kv = (x, y) => `<div class="kv"><span>${x}</span><b>${y}</b></div>`;
-  const last = o.last ? `${fmtD(o.last.at)} · ${o.last.win ? 'فاز' : 'خسر'} مع ${TN(o.last.team)}` : 'لا توجد مباريات بعد';
-  const form = History.all().filter(x => x.players.some(p => History.key(p) === k)).sort((x, y) => y.endedAt - x.endedAt).slice(0, 8).map(x => { const p = x.players.find(q => History.key(q) === k); return `<i class="d ${p.team === x.winner ? 'w' : 'l'}" title="${fmtD(x.endedAt)}"></i>`; }).join('');
+  const last = o.last ? `${fmtD(o.last.at)} · ${o.last.win ? 'فاز' : 'خسر'}${stMode === 'duo' ? '' : ' مع ' + TN(o.last.team)}` : 'لا توجد مباريات بعد';
+  const form = History.byMode(stMode).filter(x => x.players.some(p => History.key(p) === k)).sort((x, y) => y.endedAt - x.endedAt).slice(0, 8).map(x => { const p = x.players.find(q => History.key(q) === k); return `<i class="d ${p.team === x.winner ? 'w' : 'l'}" title="${fmtD(x.endedAt)}"></i>`; }).join('');
   openModal(`<div class="pdh"><span class="av">${esc(o.emoji || '👤')}</span><h3>${esc(o.name)}${o.deleted ? ' (محذوف)' : ''}</h3></div>
    <div class="ring" style="--p:${r || 0}"><b>${o.matches ? r1(r) + '%' : '—'}</b><small>نسبة الفوز</small></div>
    <div class="stat2 k3"><div><b>${o.matches}</b><small>مباراة</small></div><div><b>${o.wins}</b><small>فوز</small></div><div><b>${o.losses}</b><small>خسارة</small></div></div>
    <div class="kvs">${form ? kv('آخر المباريات (الأحدث أولاً)', `<span class="frm">${form}</span>`) : ''}${kv('دقة التخمين', c == null ? '—' : r1(c) + '%')}${pgb(c || 0, 'y')}
-   ${kv('مع الفريق الأحمر', `${o.red} (فوز ${o.redWins})`)}${kv('مع الفريق الأزرق', `${o.blue} (فوز ${o.blueWins})`)}${kv('قائد الفريق', o.leader + ' مرة')}
+   ${stMode === 'duo' ? '' : kv('مع الفريق الأحمر', `${o.red} (فوز ${o.redWins})`) + kv('مع الفريق الأزرق', `${o.blue} (فوز ${o.blueWins})`)}${kv('قائد الفريق', o.leader + ' مرة')}
    ${kv('بطاقات صحيحة / محايدة / للمنافس', `${o.correct} / ${o.neutral} / ${o.opp}`)}${kv('اختار البطاقة السوداء', o.assassin + ' مرة')}${kv('أطول سلسلة فوز / خسارة', `${o.bestWin} / ${o.bestLoss}`)}${kv('آخر مباراة', last)}</div>
    <p class="foot" style="margin-top:8px">دقة التخمين = البطاقات الصحيحة ÷ كل ما اعتمده اللاعب (تظهر بعد 3 بطاقات). الخسارة تُسجَّل على الفريق كله.</p><button class="btn bl" data-a="back">إغلاق</button>`);
 }
@@ -4321,12 +4400,23 @@ function tabBackup() {
    <div class="sm"><button class="btn bl" data-a="exp">تصدير JSON</button><button class="btn bl" data-a="imp">استيراد نسخة</button></div>
    <div class="sm"><button class="btn dn2" data-a="rst">إعادة ضبط الإحصائيات</button></div></section>`;
 }
+function tabDuo(hist) {
+  if (!hist.length) return `<section class="panel"><p class="st">لا توجد مباريات ثنائي ${stPer === 'all' ? 'مسجّلة بعد' : 'في هذه الفترة'}. أكملوا مباراة ثنائي لتظهر الإحصائيات.</p></section>`;
+  const n = hist.length, w = hist.filter(r => r.winner === 'r'), errs = r => r.teamStats.r.neutral + r.teamStats.r.opp, avg = f => r1(hist.reduce((a, r) => a + f(r), 0) / n);
+  const lv = Object.entries(Rules.LEVELS).map(([k, v]) => { const x = hist.filter(r => r.level === k), y = x.filter(r => r.winner === 'r'); return `<div class="kv"><span>${v.name}</span><b>${x.length ? `${y.length} / ${x.length} (${r1(y.length / x.length * 100)}%)` : '—'}</b></div>`; }).join('');
+  const stars = w.length ? r1(w.reduce((a, r) => a + (r.stars || 0), 0) / w.length) : '—';
+  return `<section class="panel"><h2>ملخص الثنائي</h2><div class="kpis"><div><b>${n}</b><small>مباراة</small></div><div><b>${w.length}</b><small>فوز</small></div><div><b>${r1(w.length / n * 100)}%</b><small>نسبة الفوز</small></div><div><b>${stars}</b><small>متوسط النجوم</small></div></div></section>
+  <section class="panel"><h2>حسب الصعوبة (فوز / مباريات)</h2>${lv}</section>
+  <section class="panel"><h2>التفاصيل</h2><div class="kv"><span>متوسط الأخطاء في المباراة</span><b>${avg(errs)}</b></div><div class="kv"><span>متوسط الأدوار</span><b>${avg(r => r.turns)}</b></div><div class="kv"><span>مباريات انتهت بالقاتل</span><b>${hist.filter(r => r.reason === 'assassin').length}</b></div></section>`;
+}
 function renderStats() {
-  const hist = stHist(), st = allStats();
-  const tabs = [['over', 'نظرة عامة'], ['players', 'اللاعبون'], ['board', 'الترتيب'], ['team', 'الفريقان'], ['backup', 'النسخ']];
+  const duo = stMode === 'duo', hist = stHist(), st = allStats();
+  const tabs = duo ? [['over', 'نظرة عامة'], ['players', 'اللاعبون'], ['backup', 'النسخ']] : [['over', 'نظرة عامة'], ['players', 'اللاعبون'], ['board', 'الترتيب'], ['team', 'الفريقان'], ['backup', 'النسخ']];
+  if (!tabs.some(t => t[0] === stTab)) stTab = 'over';
   const per = stTab === 'backup' ? '' : `<div class="sper">${Object.entries(PERS).map(([k, v]) => `<button data-a="stper" data-v="${k}" aria-pressed="${stPer === k}">${v}</button>`).join('')}</div>`;
-  return `${topBar('sback', 'الإحصائيات')}<main class="wrap sx"><div class="tabs">${tabs.map(t => `<button data-a="sttab" data-v="${t[0]}" aria-pressed="${stTab === t[0]}">${t[1]}</button>`).join('')}</div>${per}
-  ${stTab === 'over' ? tabOver(st, hist) : stTab === 'players' ? tabPlayers(st) : stTab === 'board' ? tabBoard(st) : stTab === 'team' ? tabTeam(st, hist) : tabBackup()}</main>`;
+  const modeBar = `<div class="sper">${[['normal', 'فريقان'], ['duo', 'ثنائي']].map(([k, v]) => `<button data-a="stmode" data-v="${k}" aria-pressed="${stMode === k}">${v}</button>`).join('')}</div>`;
+  return `${topBar('sback', 'الإحصائيات')}<main class="wrap sx">${modeBar}<div class="tabs">${tabs.map(t => `<button data-a="sttab" data-v="${t[0]}" aria-pressed="${stTab === t[0]}">${t[1]}</button>`).join('')}</div>${per}
+  ${stTab === 'over' ? (duo ? tabDuo(hist) : tabOver(st, hist)) : stTab === 'players' ? tabPlayers(st) : stTab === 'board' ? tabBoard(st) : stTab === 'team' ? tabTeam(st, hist) : tabBackup()}</main>`;
 }
 
 function openExport() {
@@ -4587,15 +4677,27 @@ function render() {
 function save() { if (!Room.active) Store.save(m); }
 function startMatch() {
   const start = setupStart === 'x' ? (Words.rnd(2) ? 'r' : 'b') : setupStart;
-  Lineup.save(lineup); try { m = Rules.newMatch(wordsForMatch(), start, lineupPlayers()); m.timer = Tm.fresh(); drawn = null; } catch (e) { toast(e.message); return; }
+  Lineup.save(lineup); try { m = Rules.newMatch(wordsForMatch(), start, lineupPlayers(), setupMode === 'duo' ? { mode: 'duo', level: setupLevel } : {}); m.timer = Tm.fresh(); drawn = null; } catch (e) { toast(e.message); return; }
   draft = { word: '', num: null }; clueErr = ''; showEnd = false; splash = false; showLog = false; keyView = false; pkS.forEach(v => clearTimeout(v.t)); pkS.clear(); view = 'game'; save(); render(); banner(m.turn);
 }
 function leaveMatchIfOver() { if (!Room.active && m && m.phase === 'over') { const h = History.record(m); if (!h.ok || h.saved === false) toast('تعذّر حفظ النتيجة في سجل المباريات'); Store.clear(); m = null; } }
 
+/* بعد انتهاء دور اللاعبين بغير كشف (إنهاء الدور أو انتهاء الوقت): في الثنائي قد يفوز الخصم الآلي ببطاقة الجولة */
+function duoNote() {
+  if (!m || !Rules.isDuo(m)) return;
+  const w = []; for (let i = m.log.length - 1; i >= 0; i--) { const e = m.log[i]; if (e.k === 'clue') break; if (e.k === 'bot') w.unshift(e.word); }
+  if (w.length) toast('🤖 الخصم الآلي كشف: ' + w.join('، '));
+}
+function afterTurnEnd(banDelay) {
+  draft = { word: '', num: null }; clueErr = ''; save();
+  if (m.phase === 'over') { showEnd = true; splash = true; overAt = Date.now(); const h = History.record(m); if (!h.ok || h.saved === false) toast('تعذّر حفظ النتيجة في سجل المباريات'); }
+  else { banner(m.turn, banDelay || 0); duoNote(); }
+  render();
+}
 function afterReveal(r) { if (r.id === 'k') setTimeout(killFx, 0);
   save();
   if (r.outcome === 'over') { showEnd = true; splash = true; overAt = Date.now(); const h = History.record(m); if (!h.ok || h.saved === false) toast('تعذّر حفظ النتيجة في سجل المباريات على هذا المتصفح'); }
-  if (r.outcome === 'switch') { draft = { word: '', num: null }; clueErr = ''; banner(m.turn, .95); }
+  if (r.outcome === 'switch') { draft = { word: '', num: null }; clueErr = ''; banner(m.turn, .95); duoNote(); }
   render();
 }
 
@@ -4644,7 +4746,7 @@ document.addEventListener('click', e => {
   if (a === 'lmerge') { const r = Words.merge(); if (!r.ok) return toast(r.err); lTab = 'mine'; render(); return toast(`تم الدمج في «${r.list.name}» (${r.list.words.length} كلمة)${r.cut ? ` · قُصَّت ${r.cut} فوق الحد` : ''}`); }
   if (a === 'lpv') {
     const i = Words.poolInfo(); if (i.missing) return toast(`ينقصك ${i.missing} كلمة، حدّد قوائم أخرى أو أضف كلمات`);
-    syncLineup(); const er = names.length < MIN ? `يلزم ${MIN} لاعبين على الأقل` : Rules.lineupError(lineupPlayers());
+    syncLineup(); const er = setupErr();
     if (er) { view = 'setup'; render(); return toast(er + '، جهّز الفريقين ثم اضغط معاينة'); }
     drawn = Words.draw(); view = 'preview'; return render();
   }
@@ -4701,15 +4803,20 @@ const tnp = (r, t) => r.players.filter(p => p.team === t).sort((a, b) => b.leade
 function histFiltered() {
   const f = histF, q = Rules.norm(f.q).toLowerCase(), now = Date.now(), from = f.per === 'today' ? new Date().setHours(0, 0, 0, 0) : f.per === '7' ? now - 6048e5 : f.per === '30' ? now - 2592e6 : 0;
   const S = { new: (a, b) => b.endedAt - a.endedAt, old: (a, b) => a.endedAt - b.endedAt, long: (a, b) => b.turns - a.turns || b.endedAt - a.endedAt, fast: (a, b) => a.turns - b.turns || b.endedAt - a.endedAt };
-  return History.all().filter(r => (f.win === 'all' || r.winner === f.win) && (!f.kill || r.reason === 'assassin') && r.endedAt >= from && (!q || r.players.some(p => Rules.norm(p.name).toLowerCase().includes(q)))).sort(S[f.sort] || S.new);
+  return History.all().filter(r => (f.win === 'all' || r.winner === f.win) && (!f.kill || r.reason === 'assassin') && r.endedAt >= from && (!f.mode || f.mode === 'all' || (r.mode || 'normal') === f.mode) && (!q || r.players.some(p => Rules.norm(p.name).toLowerCase().includes(q)))).sort(S[f.sort] || S.new);
 }
-const hActive = () => histF.win !== 'all' || histF.kill || (histF.per || 'all') !== 'all' || !!histF.q;
+const hWho = r => r.mode === 'duo' ? (r.winner === 'r' ? 'اللاعبان' : 'الخصم الآلي') : 'الفريق ' + TN(r.winner);
+const hActive = () => (histF.mode || 'all') !== 'all' || histF.win !== 'all' || histF.kill || (histF.per || 'all') !== 'all' || !!histF.q;
 function histSum(rows) {
-  const S = Stats.summary(rows);
-  return `<div class="lrw"><b>${S.n} مباراة${hActive() ? ' (بعد التصفية)' : ''}</b><span style="display:flex;gap:6px">${hActive() ? '<button class="ib" data-a="hclr">مسح التصفية</button>' : ''}${S.n ? '<button class="ib" data-a="hcsv">تصدير CSV</button>' : ''}</span></div>${S.n ? `<div class="pg sp" style="height:12px;margin-top:6px"><i class="r" style="width:${S.rPct}%"></i><i class="b" style="width:${S.bPct}%"></i></div><small>🔴 ${S.rw} فوز · 🔵 ${S.bw} فوز · متوسط ${r1(S.avgTurns)} أدوار · 💀 ${S.kill}</small>` : ''}`;
+  const dr = rows.filter(r => r.mode === 'duo'), S = Stats.summary(rows.filter(r => r.mode !== 'duo')), N = rows.length;
+  return `<div class="lrw"><b>${N} مباراة${hActive() ? ' (بعد التصفية)' : ''}</b><span style="display:flex;gap:6px">${hActive() ? '<button class="ib" data-a="hclr">مسح التصفية</button>' : ''}${N ? '<button class="ib" data-a="hcsv">تصدير CSV</button>' : ''}</span></div>${S.n ? `<div class="pg sp" style="height:12px;margin-top:6px"><i class="r" style="width:${S.rPct}%"></i><i class="b" style="width:${S.bPct}%"></i></div><small>🔴 ${S.rw} فوز · 🔵 ${S.bw} فوز · متوسط ${r1(S.avgTurns)} أدوار · 💀 ${S.kill}</small>` : ''}${dr.length ? `<small style="display:block">🤖 ثنائي: ${dr.filter(r => r.winner === 'r').length} فوز من ${dr.length}</small>` : ''}`;
 }
 function hcard(r, showDate) {
   const d = dur(r);
+  if (r.mode === 'duo') { const win = r.winner === 'r', n = r.stars || 0;
+    return `<div class="hx"><button class="hc" style="--w:${win ? 'var(--red)' : 'var(--blue)'}" data-a="hdet" data-id="${esc(r.id)}"><span class="hc1"><b>${win ? '🏆 فاز اللاعبان' : '🤖 فاز الخصم الآلي'}</b>${win ? `<span class="bdg">${'★'.repeat(n)}${'☆'.repeat(3 - n)}</span>` : ''}${r.reason === 'assassin' ? '<span class="bdg">💀 القاتل</span>' : ''}<span class="bdg">${Rules.LEVELS[r.level].name}</span><small>${showDate ? fmtD(r.endedAt) + ' ' : ''}${fmtT(r.endedAt)}</small></span>
+  <span class="hsc">🔴 ${hFound(r, 'r')}/9 · 🤖 ${hFound(r, 'b')}/8 · ${r.turns} أدوار${d ? ' · ' + d + ' د' : ''}</span><small>🔴 ${teamNames(r, 'r') || '—'}</small></button>
+  <button class="ib dn" data-a="hdl" data-id="${esc(r.id)}" aria-label="حذف المباراة">✕</button></div>`; }
   return `<div class="hx"><button class="hc" style="--w:${r.winner === 'r' ? 'var(--red)' : 'var(--blue)'}" data-a="hdet" data-id="${esc(r.id)}"><span class="hc1"><b>${r.winner === 'r' ? '🔴' : '🔵'} فاز ${TN(r.winner)}</b>${r.reason === 'assassin' ? '<span class="bdg">💀 القاتل</span>' : ''}<small>${showDate ? fmtD(r.endedAt) + ' ' : ''}${fmtT(r.endedAt)}</small></span>
   <span class="hsc">🔴 ${hFound(r, 'r')}/${hTot(r, 'r')} · 🔵 ${hFound(r, 'b')}/${hTot(r, 'b')} · ${r.turns} أدوار${d ? ' · ' + d + ' د' : ''}</span><small>🔴 ${teamNames(r, 'r') || '—'}</small><small>🔵 ${teamNames(r, 'b') || '—'}</small></button>
   <button class="ib dn" data-a="hdl" data-id="${esc(r.id)}" aria-label="حذف المباراة">✕</button></div>`;
@@ -4725,12 +4832,29 @@ function renderHist() {
   return `<div class="lhd"><div class="top" style="position:static;box-shadow:none"><button class="rb" data-a="sback" aria-label="رجوع">✕</button><b>سجل المباريات</b><span style="width:44px"></span></div><div class="lsm" id="hs">${histSum(histFiltered())}</div></div>
   <main class="wrap" style="padding-top:12px"><div class="fld" style="margin:0"><input id="hq" autocomplete="off" placeholder="ابحث باسم لاعب" value="${esc(f.q)}" aria-label="بحث باسم لاعب"></div>
   <div class="tabs hf2">${ch('hf', 'all', f.win, 'الكل')}${ch('hf', 'r', f.win, '🔴 فاز الأحمر')}${ch('hf', 'b', f.win, '🔵 فاز الأزرق')}<button data-a="hk" aria-pressed="${f.kill}">💀 القاتل</button></div>
+  <div class="tabs hf2">${ch('hm', 'all', f.mode || 'all', 'كل الأنماط')}${ch('hm', 'normal', f.mode || 'all', 'فريقان')}${ch('hm', 'duo', f.mode || 'all', 'ثنائي')}</div>
   <div class="tabs hf2">${[['all', 'كل الوقت'], ['today', 'اليوم'], ['7', '7 أيام'], ['30', '30 يوماً']].map(([v, t]) => ch('hp', v, f.per, t)).join('')}</div>
   <div class="tabs hf2">${[['new', 'الأحدث'], ['old', 'الأقدم'], ['long', 'الأطول'], ['fast', 'الأسرع']].map(([v, t]) => ch('hs', v, f.sort, t)).join('')}</div>
   <div id="hl">${histRows()}</div></main>`;
 }
+function renderHDetailDuo(r) {
+  const rows = histFiltered(), ix = rows.findIndex(x => x.id === r.id), d = dur(r), k = r.assassin, win = r.winner === 'r', SYMS = { r: '▲', b: '■', n: '○', k: '✖' };
+  const nb = (v, t) => `<button class="btn gr" data-a="hnav" data-v="${v}" aria-disabled="${!rows[ix + v]}">${t}</button>`, errs = r.teamStats.r.neutral + r.teamStats.r.opp;
+  const prow = p => { const mine = r.picks.filter(x => x.by === History.key(p)), c = f => mine.filter(f).length;
+    return `<div class="kv"><span>${esc(p.emoji)} ${esc(p.name)}${p.leader ? ' ★ قائد' : ' · عضو'}</span><b>${p.leader ? '—' : `${c(x => x.id === 'r')} / ${c(x => x.id === 'n')} / ${c(x => x.id === 'b')}${c(x => x.id === 'k') ? ' / 💀' : ''}`}</b></div>`; };
+  return `${topBar('hback', ix >= 0 ? `المباراة ${ix + 1} من ${rows.length}` : 'تفاصيل المباراة')}<main class="wrap"><section class="panel" style="border-color:${win ? 'var(--red2)' : 'var(--blue)'}"><h2 style="font-size:22px">${win ? '🏆 فاز اللاعبان على الخصم الآلي' : '🤖 فاز الخصم الآلي'}</h2><p class="st">${esc(Rules.reasonText(r))}</p>
+   ${win ? `<p class="st" style="font-size:22px;letter-spacing:3px">${'★'.repeat(r.stars || 0)}${'☆'.repeat(3 - (r.stars || 0))}</p>` : ''}
+   <div class="stat2" style="margin-top:8px"><div><b>${r.turns}</b><small>أدوار</small></div><div><b>${d || '—'}</b><small>دقيقة</small></div><div><b>${hFound(r, 'r')}/9</b><small>عملاؤكم</small></div><div><b>${hFound(r, 'b')}/8</b><small>عملاء الخصم</small></div></div>
+   <div class="kv" style="margin-top:6px"><span>التاريخ</span><b>${fmtD(r.endedAt)} ${fmtT(r.endedAt)}</b></div><div class="kv"><span>الصعوبة</span><b>${Rules.LEVELS[r.level].name}</b></div><div class="kv"><span>أخطاء اللاعبين</span><b>${errs}</b></div></section>
+  <section class="panel"><h2>من اختار البطاقة السوداء؟</h2><p class="st ${k ? 'bad' : ''}">${k ? `${k.name ? esc(k.name) : 'لاعب غير معروف'} — خسرتم المباراة` : 'لم يتم اختيار البطاقة السوداء'}</p></section>
+  <section class="panel"><h2>اللاعبان (صحيحة / محايدة / للخصم)</h2>${r.players.slice().sort((a, b) => b.leader - a.leader).map(prow).join('')}</section>
+  <section class="panel"><h2>اللوحة والمفتاح</h2><div class="mini">${r.words.map((w, i) => `<div class="mc ${r.ids[i]}${r.revealed[i] ? ' v' : ' u'}"><i>${SYMS[r.ids[i]]}</i>${esc(w)}</div>`).join('')}</div><p class="foot" style="margin-top:6px">✓ = كُشفت أثناء المباراة (من اللاعبين أو من الخصم الآلي)، والباهتة لم تُكشف.</p></section>
+  <button class="btn" data-a="hre">إعادة بنفس اللاعبين</button><div class="sm"><button class="btn bl" data-a="hcp">نسخ الملخص</button>${navigator.share ? '<button class="btn bl" data-a="hsh">مشاركة</button>' : ''}</div>
+  <div class="sm">${nb(-1, 'السابقة')}${nb(1, 'التالية')}</div><button class="btn dn2" data-a="hdl" data-id="${esc(r.id)}">حذف المباراة</button></main>`;
+}
 function renderHDetail() {
   const r = History.get(histId); if (!r) { view = 'hist'; return renderHist(); }
+  if (r.mode === 'duo') return renderHDetailDuo(r);
   const rows = histFiltered(), ix = rows.findIndex(x => x.id === r.id), d = dur(r), k = r.assassin, SYMS = { r: '▲', b: '■', n: '○', k: '✖' };
   const prow = p => { const mine = r.picks.filter(x => x.by === History.key(p)), c = f => mine.filter(f).length;
     return `<div class="kv"><span>${esc(p.emoji)} ${esc(p.name)}${p.leader ? ' ★ قائد' : ''}</span><b>${p.leader ? '—' : `${c(x => x.id === x.t)} / ${c(x => x.id === 'n')} / ${c(x => x.id !== x.t && x.id !== 'n' && x.id !== 'k')}${c(x => x.id === 'k') ? ' / 💀' : ''}`}</b></div>`; };
@@ -4744,16 +4868,17 @@ function renderHDetail() {
   <button class="btn" data-a="hre">إعادة بنفس اللاعبين</button><div class="sm"><button class="btn bl" data-a="hcp">نسخ الملخص</button>${navigator.share ? '<button class="btn bl" data-a="hsh">مشاركة</button>' : ''}</div>
   <div class="sm">${nb(-1, 'السابقة')}${nb(1, 'التالية')}</div><button class="btn dn2" data-a="hdl" data-id="${esc(r.id)}">حذف المباراة</button></main>`;
 }
-const hText = r => `كود نيمز · فاز الفريق ${TN(r.winner)}\n${fmtD(r.endedAt)} ${fmtT(r.endedAt)} · ${r.turns} أدوار\n${Rules.reasonText(r)}\n🔴 ${tnp(r, 'r')}\n🔵 ${tnp(r, 'b')}`;
+const hText = r => `كود نيمز · ${r.mode === 'duo' ? 'ثنائي ' + Rules.LEVELS[r.level].name + ' · ' : ''}فاز ${hWho(r)}\n${fmtD(r.endedAt)} ${fmtT(r.endedAt)} · ${r.turns} أدوار\n${Rules.reasonText(r)}\n🔴 ${tnp(r, 'r')}\n🔵 ${tnp(r, 'b')}`;
 function hCsv() {
   const rows = histFiltered(); if (!rows.length) return toast('لا توجد مباريات للتصدير');
-  const q = v => '"' + String(v).replace(/"/g, '""') + '"', L = [['التاريخ', 'الفائز', 'السبب', 'الأدوار', 'المدة (دقيقة)', 'الأحمر', 'الأزرق', 'اختار القاتل']].concat(rows.map(r => [fmtD(r.endedAt) + ' ' + fmtT(r.endedAt), 'الفريق ' + TN(r.winner), Rules.reasonText(r), r.turns, dur(r) || '', tnp(r, 'r'), tnp(r, 'b'), r.assassin ? (r.assassin.name || 'غير معروف') : '']));
+  const q = v => '"' + String(v).replace(/"/g, '""') + '"', L = [['التاريخ', 'الفائز', 'السبب', 'الأدوار', 'المدة (دقيقة)', 'الأحمر', 'الأزرق', 'اختار القاتل']].concat(rows.map(r => [fmtD(r.endedAt) + ' ' + fmtT(r.endedAt), hWho(r), Rules.reasonText(r), r.turns, dur(r) || '', tnp(r, 'r'), tnp(r, 'b'), r.assassin ? (r.assassin.name || 'غير معروف') : '']));
   try { const a = document.createElement('a'); a.href = URL.createObjectURL(new Blob(['\ufeff' + L.map(x => x.map(q).join(',')).join('\r\n')], { type: 'text/csv;charset=utf-8' })); a.download = 'سجل-المباريات.csv'; document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500); toast(`تم تصدير ${rows.length} مباراة`); } catch (er) { toast('تعذّر التنزيل'); }
 }
 document.addEventListener('click', e => {
   const b = e.target.closest('[data-a]'); if (!b) return; const a = b.dataset.a;
   if (a === 'hp') { histF.per = b.dataset.v; return render(); }
-  if (a === 'hclr') { histF.q = ''; histF.win = 'all'; histF.kill = false; histF.per = 'all'; return render(); }
+  if (a === 'hm') { histF.mode = b.dataset.v; return render(); }
+  if (a === 'hclr') { histF.mode = 'all'; histF.q = ''; histF.win = 'all'; histF.kill = false; histF.per = 'all'; return render(); }
   if (a === 'hcsv') return hCsv();
   if (a === 'hnav') { const rows = histFiltered(), n = rows[rows.findIndex(x => x.id === histId) + +b.dataset.v]; if (!n) return; histId = n.id; return render(); }
   if (a === 'hdl') { const r = History.get(b.dataset.id); if (!r) return; History.remove(r.id); hundo = r; if (view === 'hdetail') view = 'hist'; render(); return toastU('حُذفت المباراة وأُعيد حساب الإحصائيات', 'hundo'); }
@@ -4762,6 +4887,7 @@ document.addEventListener('click', e => {
   if (a === 'hsh') { const r = History.get(histId); if (r) navigator.share({ title: 'نتيجة مباراة', text: hText(r) }).catch(() => {}); return; }
   if (a === 'hre') {
     const r = History.get(histId); if (!r) return; syncLineup(); names.forEach(x => lineup[x] = { t: null, ld: false }); let miss = 0;
+    if (r.mode === 'duo') { setupMode = 'duo'; setupLevel = r.level; } else setupMode = 'normal'; saveSetup();
     r.players.forEach(p => { const x = Players.byId(p.id) || Players.byName(p.name); if (x && lineup[x.name]) lineup[x.name] = { t: p.team, ld: p.leader }; else miss++; });
     Lineup.save(lineup); setupStart = 'x'; view = 'setup'; render(); return toast(miss ? `جُهّزت التشكيلة (${miss} لاعب لم يعد مسجّلاً)` : 'جُهّزت التشكيلة نفسها، اختاروا القوائم وابدأوا');
   }
@@ -4775,6 +4901,8 @@ document.addEventListener('click', e => {
   if (a === 'new') { setupStart = 'x'; syncLineup(); view = 'setup'; return render(); }
   if (a === 'help') return Guide.show();
   if (a === 'startm') return openStart();
+  if (a === 'smode') { setupMode = b.dataset.v === 'duo' ? 'duo' : 'normal'; saveSetup(); return render(); }
+  if (a === 'slevel') { if (Rules.LEVELS[b.dataset.v]) { setupLevel = b.dataset.v; saveSetup(); } return render(); }
   if (a === 'tcfg') { Tm.set(b.dataset.w, +b.dataset.v); return render(); }
   if (a === 'tp') return Tm.pause();
   if (a === 'pick') { setupStart = b.dataset.v; closeModal(); return render(); }
@@ -4784,6 +4912,10 @@ document.addEventListener('click', e => {
   if (a === 'pt') { const x = names[+b.dataset.k], l = lineup[x], t = b.dataset.t; if (l.t === t) lineup[x] = { t: null, ld: false }; else lineup[x] = { t, ld: false }; Lineup.save(lineup); return render(); }
   if (a === 'pl') { const x = names[+b.dataset.k], l = lineup[x]; if (!l.t) return; const on = !l.ld; names.forEach(y => { if (lineup[y].t === l.t) lineup[y].ld = false; }); l.ld = on; Lineup.save(lineup); return render(); }
   if (a === 'pclear') { names.forEach(x => lineup[x] = { t: null, ld: false }); Lineup.save(lineup); return render(); }
+  if (a === 'prand' && setupMode === 'duo') {
+    const sh = Words.shuffle(names); names.forEach(x => lineup[x] = { t: null, ld: false });
+    sh.slice(0, 2).forEach((x, k) => { lineup[x] = { t: 'r', ld: k === 0 }; }); Lineup.save(lineup); return render();
+  }
   if (a === 'prand') {
     const sh = Words.shuffle(names), first = Words.rnd(2) ? 'r' : 'b';
     names.forEach(x => lineup[x] = { t: null, ld: false });
@@ -4792,7 +4924,7 @@ document.addEventListener('click', e => {
     Lineup.save(lineup); return render();
   }
   if (a === 'begin') {
-    const e = names.length < MIN ? `يلزم ${MIN} لاعبين على الأقل` : Rules.lineupError(lineupPlayers()) || (Words.poolInfo().missing ? `ينقصك ${Words.poolInfo().missing} كلمة، اختاروا قوائم أخرى أو أضيفوا كلمات` : null);
+    const e = setupErr() || (Words.poolInfo().missing ? `ينقصك ${Words.poolInfo().missing} كلمة، اختاروا قوائم أخرى أو أضيفوا كلمات` : null);
     if (e) return toast(e);
     drawn = Words.draw(); if (!drawn) return toast('عدد الكلمات أقل من 25');
     view = 'preview'; return render();
@@ -4807,6 +4939,7 @@ document.addEventListener('click', e => {
   if (a === 'hist') { view = 'hist'; return render(); }
   if (a === 'sback') { view = 'menu'; return render(); }
   if (a === 'hback') { view = 'hist'; return render(); }
+  if (a === 'stmode') { stMode = b.dataset.v === 'duo' ? 'duo' : 'normal'; return render(); }
   if (a === 'sttab') { stTab = b.dataset.v; return render(); }
   if (a === 'lbs') { lbSort = b.dataset.v; return render(); }
   if (a === 'lbm') { lbMin = +b.dataset.v; return render(); }
@@ -4896,7 +5029,15 @@ document.addEventListener('click', e => {
     if (view === 'game' && m && m.phase !== 'over') { view = 'menu'; return render(); }
     leaveMatchIfOver(); view = 'menu'; return render();
   }
-  if (a === 'again') { leaveMatchIfOver(); setupStart = 'x'; syncLineup(); view = 'setup'; return render(); }
+  if (a === 'again') {
+    const dm = m && m.mode === 'duo' && m.phase === 'over' ? m : null;
+    leaveMatchIfOver(); setupStart = 'x'; syncLineup();
+    if (dm) { /* الثنائي: يتبدّل القائد والعضو تلقائياً في المباراة التالية */
+      setupMode = 'duo'; setupLevel = dm.level; saveSetup(); names.forEach(x => lineup[x] = { t: null, ld: false });
+      dm.players.forEach(q => { if (lineup[q.name]) lineup[q.name] = { t: 'r', ld: !q.leader }; }); Lineup.save(lineup);
+    }
+    view = 'setup'; return render();
+  }
   if (a === 'board') { showEnd = false; return render(); }
   if (a === 'result') { showEnd = true; splash = false; return render(); }
   if (a === 'log') { showLog = !showLog; logAnim = showLog; return render(); }
@@ -4941,7 +5082,7 @@ document.addEventListener('click', e => {
   if (a === 'send') return sendClue();
   if (a === 'endturn') {
     const r = Rules.endTurn(m); if (!r.ok) return toast(r.err);
-    draft = { word: '', num: null }; clueErr = ''; save(); banner(m.turn); return render();
+    return afterTurnEnd(0);
   }
 });
 
@@ -5088,6 +5229,8 @@ const Room = (() => {
         if (e.k === 'reveal' && T(e.t) && idx(e.i) && ID4.includes(e.id)) return { k: 'reveal', t: e.t, i: e.i, word: str(e.word, 24), id: e.id, by: e.by ? str(e.by, 16) : null };
         if (e.k === 'timeout' && T(e.t)) return { k: 'timeout', t: e.t, dropped: int(e.dropped, 0, 25) };
         if (e.k === 'over' && T(e.winner)) return { k: 'over', winner: e.winner, reason: str(e.reason, 20) };
+        if (e.k === 'bot' && idx(e.i)) return { k: 'bot', i: e.i, word: str(e.word, 24), why: ['pre', 'round', 'neutral'].includes(e.why) ? e.why : 'round' };
+        if (e.k === 'pen') return { k: 'pen', n: int(e.n, 0, 3) };
         return null;
       }).filter(Boolean);
       const ap = n => n ? str(n, 16) : null;
@@ -5099,10 +5242,11 @@ const Room = (() => {
         marks: (Array.isArray(s.marks) ? s.marks : []).filter(idx), players: cleanPlayers(s.players).filter(p => p.team).map(({ cid, ...p }) => p),
         approver: { r: ap(s.approver && s.approver.r), b: ap(s.approver && s.approver.b) },
         remaining: { r: int(s.remaining.r, 0, 9), b: int(s.remaining.b, 0, 9) }, turns: int(s.turns, 0, 99),
-        winner: T(s.winner), reason: ['agents', 'opponent-agents', 'assassin'].includes(s.reason) ? s.reason : null, log,
+        winner: T(s.winner), reason: ['agents', 'opponent-agents', 'assassin', 'bot-agents'].includes(s.reason) ? s.reason : null, log,
         stats: { r: st(s.stats.r), b: st(s.stats.b) },
         timer: { l: int(+t.l, 0, 600), a: int(+t.a, 0, 600), key: str(t.key, 80), dur: Math.max(0, num(t.dur)), rem: Math.max(0, num(t.rem)), end: num(t.end), run: !!t.run, pz: t.pz ? 1 : 0, ov: !!t.ov }
       };
+      if (s.mode === 'duo') { m2.mode = 'duo'; m2.level = Rules.LEVELS[s.level] ? s.level : 'normal'; }
       return m2.id && Rules.isValid(m2) ? m2 : null;
     } catch (e) { return null; }
   }
@@ -5110,7 +5254,7 @@ const Room = (() => {
     if (!o || o.v !== 1) return null;
     const c = o.cfg || {}, marks = {};
     Object.keys(o.marks || {}).forEach(k => { if (/^\d{1,2}$/.test(k)) marks[k] = str(o.marks[k], 16); });
-    const out = { v: 1, host: str(o.host, 40), cfg: { start: ['r', 'b', 'x'].includes(c.start) ? c.start : 'x', tl: int(c.tl, 0, 600), ta: int(c.ta, 0, 600) }, players: cleanPlayers(o.players), match: cleanMatch(o.match), marks };
+    const out = { v: 1, host: str(o.host, 40), cfg: { start: ['r', 'b', 'x'].includes(c.start) ? c.start : 'x', tl: int(c.tl, 0, 600), ta: int(c.ta, 0, 600), mode: c.mode === 'duo' ? 'duo' : 'normal', level: Rules.LEVELS[c.level] ? c.level : 'normal' }, players: cleanPlayers(o.players), match: cleanMatch(o.match), marks };
     if (o.test === true) out.test = true;
     return out;
   }
@@ -5262,6 +5406,7 @@ const Room = (() => {
           if (e.k === 'reveal') { flipI = e.i; flipAt = Date.now(); soundFor(e.id, e.t, over ? 'over' : switched ? 'switch' : 'continue'); if (e.id === 'k') setTimeout(killFx, 0); }
           if (e.k === 'timeout') { Sfx.play('tend'); Sfx.buzz([200, 80, 200]); toast(`انتهى وقت ${tn(e.t)}`); }
         });
+        const bw = news.filter(e => e.k === 'bot' && e.why !== 'pre').map(e => e.word); if (bw.length) toast('🤖 الخصم الآلي كشف: ' + bw.join('، '));
         if (over) { showEnd = true; splash = true; overAt = Date.now(); } /* مباريات الغرفة منفصلة: لا تُكتب أسماؤها في سجل هذا الهاتف */
         else if (switched) banner(s.turn, news.some(e => e.k === 'reveal') ? .95 : 0);
         if (!over && (switched || news.some(e => e.k === 'clue'))) turnAlert(s);
@@ -5393,21 +5538,25 @@ const Room = (() => {
     return act(room => { if (room.match) release(room); else room.players = room.players.filter(x => x.cid !== CID); return { ok: true }; }).then(() => { keep(); view = 'room'; route(); });
   }
   const hostEdit = fn => act(room => { if (room.host !== CID) return { ok: false, err: 'لصاحب الغرفة فقط' }; return fn(room) || { ok: true }; });
+  const duoRoom = () => { const r = R(); return !!r && (r.match ? r.match.mode === 'duo' : r.cfg.mode === 'duo'); };
+  const seated = r => r.cfg.mode === 'duo' ? r.players.filter(p => p.team === 'r') : r.players.filter(p => p.team);
+  const lineErr = r => r.cfg.mode === 'duo' ? Rules.duoLineupError(seated(r)) : Rules.lineupError(seated(r));
   function setTeam(list, name, t) { const p = list.find(x => x.name === name); if (!p) return; p.team = p.team === t ? null : t; p.leader = false; }
   function setLeader(list, name) { const p = list.find(x => x.name === name); if (!p || !p.team) return; const on = !p.leader; list.forEach(x => { if (x.team === p.team) x.leader = false; }); p.leader = on; }
-  function shuffleTeams(list) {
+  function shuffleTeams(list, duo) {
+    if (duo) { const sh = Words.shuffle(list.map(p => p.name)); list.forEach(p => { p.team = null; p.leader = false; }); sh.slice(0, 2).forEach((n, k) => { const p = list.find(x => x.name === n); p.team = 'r'; p.leader = k === 0; }); return; }
     const sh = Words.shuffle(list.map(p => p.name)), first = Words.rnd(2) ? 'r' : 'b', seen = {};
     sh.forEach((n, k) => { const p = list.find(x => x.name === n); p.team = k % 2 ? Rules.other(first) : first; p.leader = !seen[p.team]; seen[p.team] = true; });
   }
-  function startError() { const r = R(); return Rules.lineupError(r.players.filter(p => p.team)) || (Words.poolInfo().missing ? `ينقصك ${Words.poolInfo().missing} كلمة في قوائمك` : null); }
+  function startError() { const r = R(); return lineErr(r) || (Words.poolInfo().missing ? `ينقصك ${Words.poolInfo().missing} كلمة في قوائمك` : null); }
   function start() {
     if (busy) return; const err = startError(); if (err) return toast(err);
     busy = true;
     hostEdit(room => {
       if (room.match) return { ok: false };
-      const players = room.players.filter(p => p.team), first = room.cfg.start === 'x' ? (Words.rnd(2) ? 'r' : 'b') : room.cfg.start, words = Words.draw();
+      const duo = room.cfg.mode === 'duo', players = seated(room), first = duo ? 'r' : room.cfg.start === 'x' ? (Words.rnd(2) ? 'r' : 'b') : room.cfg.start, words = Words.draw();
       if (!words) return { ok: false, err: 'عدد الكلمات أقل من 25' };
-      let s; try { s = Rules.newMatch(words, first, players); } catch (e) { return { ok: false, err: e.message }; }
+      let s; try { s = Rules.newMatch(words, first, players, duo ? { mode: 'duo', level: room.cfg.level } : {}); } catch (e) { return { ok: false, err: e.message }; }
       s.timer = { l: room.cfg.tl, a: room.cfg.ta, key: '', dur: 0, rem: 0, end: 0, run: false, pz: 0, ov: false };
       room.match = s; retime(room);
     }).finally(() => { busy = false; });
@@ -5535,13 +5684,13 @@ const Room = (() => {
   function row(p, k, host, scope) {
     const joined = !p.cid ? '<em class="rj">غادر</em>' : p.cid === R().host ? '<em class="rj on">👑 صاحب الغرفة</em>' : '<em class="rj on">✓ دخل</em>';
     return `<div class="pl"><span class="nm"><span>${p.leader ? '★ ' : ''}${esc(p.emoji)} ${esc(p.name)}${p.cid && p.cid === meCid() ? ' <small>(أنت)</small>' : ''}</span>${joined}</span>${host ? `
-    <button class="pb b" data-a="${scope}t" data-k="${k}" data-t="b" aria-pressed="${p.team === 'b'}" aria-label="${esc(p.name)} مع الفريق الأزرق">🔵</button>
+    ${duoRoom() ? '' : `<button class="pb b" data-a="${scope}t" data-k="${k}" data-t="b" aria-pressed="${p.team === 'b'}" aria-label="${esc(p.name)} مع الفريق الأزرق">🔵</button>`}
     <button class="pb r" data-a="${scope}t" data-k="${k}" data-t="r" aria-pressed="${p.team === 'r'}" aria-label="${esc(p.name)} مع الفريق الأحمر">🔴</button>
     <button class="pb ld" data-a="${scope}l" data-k="${k}" aria-pressed="${p.leader}" aria-label="تعيين ${esc(p.name)} قائداً"${p.team ? '' : ' disabled'}>★</button>
     ${scope === 'rm-' && p.cid !== CID && !R().test ? `<button class="pb rx" data-a="rm-del" data-k="${k}" aria-label="إزالة ${esc(p.name)}">✕</button>` : ''}` : ''}</div>`;
   }
   function lobbyHtml() {
-    const r = R(), host = isHost(), err = host ? startError() : Rules.lineupError(r.players.filter(p => p.team)), seat = mySeat(), wi = Words.poolInfo(), test = testing();
+    const r = R(), host = isHost(), duo = r.cfg.mode === 'duo', err = host ? startError() : lineErr(r), seat = mySeat(), wi = Words.poolInfo(), test = testing();
     const group = (t, title) => { const a = r.players.map((p, k) => [p, k]).filter(([p]) => p.team === t); return a.length || t ? `<div class="rteam ${t || 'n'}"><h3>${title} (${a.length})</h3>${a.map(([p, k]) => row(p, k, host, 'rm-')).join('') || '<p class="st">فارغ</p>'}</div>` : ''; };
     const fmt = v => v ? `${Math.floor(v / 60)}:${String(v % 60).padStart(2, '0')}` : 'بدون';
     const e = encodeURIComponent(inviteText());
@@ -5554,14 +5703,15 @@ const Room = (() => {
     return `${head('rm-exit', test ? 'تجربة الغرفة' : 'غرفة الانتظار')}<main class="wrap">
     ${test ? trial : invite}
     <section class="panel"><h2>اللاعبون والفرق</h2><p class="st">أنت: <b>${seat ? esc(seat.name) : 'مشاهد'}</b>${host ? ' · صاحب الغرفة' : ''}${test ? '' : ' <button class="rlink" data-a="rm-pick">تغيير الاسم</button>'}</p>
-    ${group('r', '🔴 الأحمر')}${group('b', '🔵 الأزرق')}${r.players.some(p => !p.team) ? group(null, '⏳ بلا فريق') : ''}
+    ${duo ? `${group('r', '🔴 اللاعبان')}${r.players.some(p => p.team !== 'r') ? `<div class="rteam n"><h3>👀 مشاهدون (${r.players.filter(p => p.team !== 'r').length})</h3>${r.players.map((p, k) => [p, k]).filter(([p]) => p.team !== 'r').map(([p, k]) => row(p, k, host, 'rm-')).join('')}</div>` : ''}` : `${group('r', '🔴 الأحمر')}${group('b', '🔵 الأزرق')}${r.players.some(p => !p.team) ? group(null, '⏳ بلا فريق') : ''}`}
     ${nobody ? '<p class="st rnobody" role="status">بانتظار أصحابك… أرسل لهم الدعوة، وكل من يدخل ويكتب اسمه يظهر هنا.</p>' : ''}
-    ${host ? `<p class="hint">اختر لكل لاعب فريقه 🔵 🔴، واضغط ★ لتعيين القائد.</p><div class="sm"><button class="btn bl" data-a="rm-rand">توزيع عشوائي</button></div>` : ''}</section>
-    ${host ? `<button class="opt" data-a="rm-lists"><i>${Art.icons.words}</i><span>قوائم الكلمات<small>${wi.words.length} كلمة من ${wi.lists} قوائم</small></span></button>
-    <button class="opt" data-a="startm"><i><b class="one ${r.cfg.start}">1</b></i><span>${START[r.cfg.start]}<small>الفريق البادئ يملك 9 عملاء، والآخر 8</small></span></button>
+    ${host ? `<p class="hint">${duo ? 'اختر لاعبين اثنين بـ 🔴 واضغط ★ لتعيين القائد؛ البقية مشاهدون.' : 'اختر لكل لاعب فريقه 🔵 🔴، واضغط ★ لتعيين القائد.'}</p><div class="sm"><button class="btn bl" data-a="rm-rand">توزيع عشوائي</button></div>` : ''}</section>
+    ${host ? `<section class="panel"><h2>نمط اللعب</h2><div class="tcg"><div class="tcs"><button data-a="rm-mode" data-v="normal" aria-pressed="${!duo}">فريقان</button><button data-a="rm-mode" data-v="duo" aria-pressed="${duo}">ثنائي ضد الخصم الآلي</button></div></div>${duo ? `<div class="tcg"><h3>الصعوبة</h3><div class="tcs">${['easy', 'normal', 'hard'].map(v => `<button data-a="rm-level" data-v="${v}" aria-pressed="${r.cfg.level === v}">${Rules.LEVELS[v].name}</button>`).join('')}</div></div><p class="st" style="font-size:13px;margin-top:8px">${esc(Rules.LEVELS[r.cfg.level].desc)}</p>` : ''}</section>
+    <button class="opt" data-a="rm-lists"><i>${Art.icons.words}</i><span>قوائم الكلمات<small>${wi.words.length} كلمة من ${wi.lists} قوائم</small></span></button>
+    ${duo ? '' : `<button class="opt" data-a="startm"><i><b class="one ${r.cfg.start}">1</b></i><span>${START[r.cfg.start]}<small>الفريق البادئ يملك 9 عملاء، والآخر 8</small></span></button>`}
     ${Tm.setupHtml({ l: r.cfg.tl, a: r.cfg.ta })}
     <div class="dock"><p class="st ${err ? 'bad' : 'ok'}">${err || 'التشكيلة جاهزة'}</p><button class="btn" data-a="rm-start" aria-disabled="${!!err}">▶ ابدأ المباراة</button></div>`
-    : `<section class="panel"><h2>إعدادات المباراة</h2><p class="st">${START[r.cfg.start]}<br>وقت القائد: ${fmt(r.cfg.tl)} · وقت التخمين: ${fmt(r.cfg.ta)}</p></section>
+    : `<section class="panel"><h2>إعدادات المباراة</h2><p class="st">${duo ? `ثنائي ضد الخصم الآلي · ${Rules.LEVELS[r.cfg.level].name}` : START[r.cfg.start]}<br>وقت القائد: ${fmt(r.cfg.tl)} · وقت التخمين: ${fmt(r.cfg.ta)}</p></section>
     <div class="dock"><p class="st ok" role="status">${err ? 'صاحب الغرفة يجهّز الفرق…' : 'بانتظار صاحب الغرفة ليبدأ المباراة…'}</p></div>`}</main>`;
   }
   function html() {
@@ -5602,7 +5752,7 @@ const Room = (() => {
     if (s.phase === 'over') return `<div class="bar overph"><div class="row">${endFooterButtons()}</div><div class="meta"><button class="lk" data-a="result">عرض النتيجة</button>${lk}</div>${renderLog()}</div>`;
     if (s.phase === 'clue') {
       const ready = draft.word.trim() && draft.num;
-      return `<div class="bar clueph">${Tm.html()}${clueMe ? `<div class="row">
+      return `<div class="bar clueph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}${clueMe ? `<div class="row">
       <input class="inp" id="cw" maxlength="24" autocomplete="off" placeholder="تلميح من كلمة واحدة" value="${esc(draft.word)}" aria-label="التلميح">
       <button class="cb num${draft.num ? ' set' : ''}" data-a="nums" aria-label="الرقم">${draft.num || '؟'}</button>
       <button class="cb go" data-a="send" aria-disabled="${!ready}" aria-label="تسجيل التلميح"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></div><div class="err" id="err" role="alert">${esc(clueErr)}</div>`
@@ -5611,7 +5761,7 @@ const Room = (() => {
     const c = s.clue, mine = me && me.team === s.turn;
     const by = [...new Set(s.marks.map(i => R().marks[i]).filter(Boolean))].join('، ');
     const hint = guessMe ? (s.marks.length ? 'اضغطوا 👀 لاعتماد الاختيار' : 'اضغطوا البطاقة لتحديدها') : mine && me.leader ? 'فريقك يخمّن، لا تلمّح 🤫' : by ? `👀 يفكّر: ${esc(by)}` : 'تابعوا اختيارهم';
-    return `<div class="bar guessph">${Tm.html()}<div class="row"><div class="clue"><span>${esc(c.word)}</span><em>${c.num}</em></div>${guessMe ? `<button class="end" data-a="endturn" aria-disabled="${c.guesses < 1}">إنهاء الدور</button>` : ''}</div>
+    return `<div class="bar guessph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}<div class="row"><div class="clue"><span>${esc(c.word)}</span><em>${c.num}</em></div>${guessMe ? `<button class="end" data-a="endturn" aria-disabled="${c.guesses < 1}">إنهاء الدور</button>` : ''}</div>
     <div class="meta"><span>المحاولات<span class="ph"> المتبقية</span>: ${c.left}</span><span class="hint">${hint}</span></div><div class="meta">${mg}${lk}</div>${renderLog()}</div>`;
   }
   function endFooterButtons() {
@@ -5625,12 +5775,12 @@ const Room = (() => {
     <button class="btn" data-a="rm-msave">حفظ الأدوار</button>${testing() ? '' : '<button class="btn bl" data-a="rm-share">📤 إرسال الدعوة</button>'}<button class="btn dn" data-a="rm-abort">إلغاء المباراة والعودة للانتظار</button><button class="btn gr" data-a="back">إغلاق</button></div>`);
   }
   function saveRoles() {
-    const err = Rules.lineupError(mng.filter(p => p.team)); if (err) return toast(err);
+    const dm = !!m && m.mode === 'duo', err = dm ? Rules.duoLineupError(mng.filter(p => p.team === 'r')) : Rules.lineupError(mng.filter(p => p.team)); if (err) return toast(err);
     const next = new Map(mng.map(p => [p.name, p]));
     return hostEdit(room => {
       const s = room.match; if (!s || s.phase === 'over') return { ok: false, err: 'انتهت المباراة' };
       room.players.forEach(p => { const n = next.get(p.name); if (n) { p.team = n.team; p.leader = n.leader; } });
-      const players = room.players.filter(p => p.team), e = Rules.lineupError(players); if (e) return { ok: false, err: e };
+      const players = s.mode === 'duo' ? room.players.filter(p => p.team === 'r') : room.players.filter(p => p.team), e = s.mode === 'duo' ? Rules.duoLineupError(players) : Rules.lineupError(players); if (e) return { ok: false, err: e };
       s.players = players.map(p => ({ id: p.id, name: p.name, emoji: p.emoji, team: p.team, leader: p.leader }));
       s.approver = { r: null, b: null }; s.marks = []; room.marks = {};
     }).then(r => { if (r && r.ok) { closeModal(); toast('حُفظت الأدوار'); } });
@@ -5672,7 +5822,9 @@ const Room = (() => {
     if (a === 'eye') { reveal(+b.dataset.i); return true; }
     if (a === 'endturn') { if (m && m.clue && m.clue.guesses < 1) toast('اختاروا بطاقة واحدة على الأقل قبل إنهاء الدور'); else endTurn(); return true; }
     if (a === 'tp') { pause(); return true; }
-    if (a === 'again') { if (isHost()) hostEdit(room => { if (!room.match || room.match.phase !== 'over') return { ok: false }; room.match = null; room.marks = {}; }); return true; }
+    if (a === 'again') { if (isHost()) hostEdit(room => { if (!room.match || room.match.phase !== 'over') return { ok: false };
+      if (room.match.mode === 'duo') room.players.forEach(p => { if (p.team === 'r') p.leader = !p.leader; }); /* الثنائي: يتبدّل القائد والعضو */
+      room.match = null; room.marks = {}; }); return true; }
     if (a === 'menu') {
       if (view !== 'game' && view !== 'room') return false;
       openModal(testing() ? `<h3>إنهاء التجربة؟</h3><button class="btn dn" data-a="rm-leave">إنهاء</button><button class="btn gr" data-a="back">متابعة التجربة</button>`
@@ -5708,11 +5860,13 @@ const Room = (() => {
     if (a === 'rm-share') return share();
     if (a === 'rm-copy') return copyText(inviteText());
     if (!isHost()) return;
+    if (a === 'rm-mode') { const v = b.dataset.v === 'duo' ? 'duo' : 'normal'; return hostEdit(room => { if (room.match) return { ok: false }; room.cfg.mode = v; if (v === 'duo') room.players.forEach(p => { if (p.team === 'b') { p.team = null; p.leader = false; } }); }); }
+    if (a === 'rm-level') { const v = b.dataset.v; if (!Rules.LEVELS[v]) return; return hostEdit(room => { if (room.match) return { ok: false }; room.cfg.level = v; }); }
     if (a === 'rm-t') { const n = name(), t = b.dataset.t; return hostEdit(room => setTeam(room.players, n, t)); }
     if (a === 'rm-l') { const n = name(); return hostEdit(room => setLeader(room.players, n)); }
     if (a === 'rm-del') { const n = name(); return openModal(`<h3>إزالة اللاعب؟</h3><p>«${esc(n)}» سيُزال من هذه الغرفة.</p><button class="btn dn" data-a="rm-delok" data-n="${esc(n)}">إزالة</button><button class="btn gr" data-a="back">تراجع</button>`); }
     if (a === 'rm-delok') { const n = b.dataset.n; closeModal(); return hostEdit(room => { room.players = room.players.filter(p => p.name !== n); }); }
-    if (a === 'rm-rand') return hostEdit(room => shuffleTeams(room.players));
+    if (a === 'rm-rand') return hostEdit(room => shuffleTeams(room.players, room.cfg.mode === 'duo'));
     if (a === 'rm-lists') { listsBack = 'room'; view = 'lists'; return render(); }
     if (a === 'rm-start') {
       const err = startError(); if (err) return toast(err);
