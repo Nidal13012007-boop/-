@@ -3446,15 +3446,58 @@ html.fs .vmic .vt{display:none}
 .vchat{position:relative;min-width:44px;padding:0 10px;display:inline-flex;align-items:center;justify-content:center}
 .vbd{position:absolute;top:-7px;inset-inline-end:-4px;min-width:18px;height:18px;border-radius:9px;background:#e2492f;color:#fff;font:900 11px/18px Cairo,sans-serif;text-align:center;padding:0 4px;box-shadow:0 0 0 2px #fff}
 @media (max-width:419px){.vmic .vt{display:none}.vmic{padding:0 10px}}
-.chatp{position:fixed;inset-inline:0;bottom:0;z-index:15;height:min(68vh,540px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:#0c2638;border:3px solid #ffffff40;border-bottom:0;border-radius:20px 20px 0 0;box-shadow:0 -8px 24px #000a;color:#fff}
+.chatp{position:fixed;inset-inline:0;bottom:0;z-index:15;height:min(70vh,560px);max-width:560px;margin:0 auto;display:flex;flex-direction:column;background:linear-gradient(#10324a,#0a1f30);border:3px solid #ffffff55;border-bottom:0;border-radius:22px 22px 0 0;box-shadow:0 -10px 28px #000b;color:#fff;font-family:Cairo,sans-serif}
 .chatp[hidden]{display:none}
-.chh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:900}
+.chh{display:flex;align-items:center;justify-content:space-between;padding:10px 14px;font-weight:900;background:linear-gradient(#4cc4f533,#0b86c91f);border-radius:19px 19px 0 0;border-bottom:2px solid #ffffff22}
 .chx{border:0;background:#ffffff22;color:#fff;width:36px;height:36px;border-radius:50%;font-size:16px;cursor:pointer}
-.chl{flex:1;overflow-y:auto;padding:4px 12px;display:flex;flex-direction:column;gap:6px;overscroll-behavior:contain}
-.cm{max-width:82%;align-self:flex-start;background:#26435a;border-radius:14px 14px 14px 4px;padding:5px 11px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;text-align:start}
-.cm.me{align-self:flex-end;background:#0b86c9;border-radius:14px 14px 4px 14px}
+.chl{flex:1;overflow-y:auto;padding:8px 12px;display:flex;flex-direction:column;gap:8px;overscroll-behavior:contain}
+.cm{max-width:84%;align-self:flex-start;background:#26435a;border:2px solid #ffffff2a;border-radius:16px 16px 16px 4px;padding:5px 12px 6px;font-size:15px;line-height:1.5;overflow-wrap:anywhere;text-align:start;cursor:pointer;transition:border-color .15s}
+.cm.me{align-self:flex-end;background:linear-gradient(#2aa4e6,#0b86c9);border-radius:16px 16px 4px 16px}
+.cm.on{border-color:#ffd54a}
 .cm small{display:block;font-size:11px;font-weight:700;opacity:.75}
+.ced{display:block;font-size:10px;opacity:.7;font-style:normal}
+.cact{display:flex;gap:6px;margin-top:6px}
+.cact button{flex:1;min-height:34px;border:2px solid #ffffff66;background:#00000033;color:#fff;border-radius:12px;padding:3px 8px;font:800 13px Cairo,sans-serif;cursor:pointer}
+.cact .dn{background:#c23b2a}
+.ceb{display:flex;align-items:center;justify-content:space-between;padding:4px 14px;font-weight:800;font-size:13px;background:#ffd54a22;color:#ffd54a}
+.ceb[hidden]{display:none}
+.ceb button{border:0;background:#ffffff22;color:#fff;width:28px;height:28px;border-radius:50%;cursor:pointer}
+.crs{display:flex;flex-wrap:wrap;gap:4px;margin-top:4px}
+.crs button{min-height:26px;border:2px solid #ffffff44;background:#00000033;color:#fff;border-radius:12px;padding:0 8px;font:800 12px Cairo,sans-serif;cursor:pointer}
+.crs .mine,.cpk .mine{border-color:#ffd54a;background:#ffd54a44}
+.cpk{display:flex;gap:4px;margin-top:6px}
+.cpk button{flex:1;min-height:36px;border:2px solid transparent;background:#00000033;border-radius:12px;font-size:19px;cursor:pointer}
+.chm{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid #ffffff88;background:#ffffff1c;color:#fff;font-size:18px;cursor:pointer}
+.crb{display:none;flex:1;align-items:center;gap:10px}
+.chatp.rec .chf>:not(.crb){display:none}
+.chatp.rec .crb{display:flex}
+.crd{width:12px;height:12px;border-radius:50%;background:#ff4a3a;animation:crp 1s infinite}
+.crb b{flex:1;font-size:18px;font-variant-numeric:tabular-nums}
+@keyframes crp{50%{opacity:.25}}
+.cvp{display:flex;align-items:center;gap:8px;min-width:170px}
+.cvp button{width:34px;height:34px;flex:none;border-radius:50%;border:2px solid #fff;background:#00000040;color:#fff;font-size:14px;cursor:pointer}
+.cvb{flex:1;height:6px;border-radius:3px;background:#ffffff40;overflow:hidden}
+.cvb i{display:block;height:100%;width:0;background:#ffd54a}
+.cvp b{font-size:12px;font-variant-numeric:tabular-nums}
+.meta .lk{border:2px solid #0000002e;border-radius:18px;background:#ffffff99;text-decoration:none;padding:0 12px;min-height:34px;font-weight:800}
+.meta .rmg{height:34px;padding:0 12px;font-size:13px}
+.vz[data-vz=pill]{display:inline-flex;align-items:center;gap:0}
+.vz[data-vz=pill]:empty{display:none}
+.vz[data-vz=pill]>.kb{height:36px;min-width:46px;padding:0 12px;border-radius:20px}
+.vz[data-vz=pill]>.kb+.kb{margin-inline-start:-3px}
+.vz[data-vz=pill]>.kb:not(:last-child){border-start-end-radius:0;border-end-end-radius:0}
+.vz[data-vz=pill]>.kb:not(:first-child){border-start-start-radius:0;border-end-start-radius:0}
+.vz[data-vz=pill]>.vchat{background:linear-gradient(#4cc4f5,#0b86c9)}
+html.fs .vz[data-vz=pill]>.kb{height:28px;min-width:38px;padding:0 8px}
+html.fs .meta .lk{min-height:28px}
 .cmt{text-align:center;opacity:.7;font-size:14px;margin:auto}
+.cfl{position:fixed;top:calc(env(safe-area-inset-top,0px) + 8px);inset-inline:0;z-index:16;display:flex;flex-direction:column;align-items:center;gap:6px;pointer-events:none}
+.cfi{pointer-events:auto;max-width:min(92vw,420px);background:#0c2638ee;color:#fff;border:2px solid #ffffff66;border-radius:16px;padding:5px 14px;font:700 14px/1.5 Cairo,sans-serif;box-shadow:0 4px 14px #0008;animation:cfi .25s ease-out,cfo .4s 4.1s ease-in forwards}
+.cfi.me{background:linear-gradient(#2aa4e6ee,#0b86c9ee)}
+.cfi small{display:block;font-size:11px;opacity:.8}
+@keyframes cfi{from{opacity:0;transform:translateY(-10px)}}
+@keyframes cfo{to{opacity:0;transform:translateY(-8px)}}
+@media (prefers-reduced-motion:reduce){.cfi{animation:none}}
 .chf{display:flex;gap:8px;padding:8px 12px calc(env(safe-area-inset-bottom,0px) + 10px)}
 .chf input{flex:1;min-width:0;height:44px;border-radius:22px;border:2px solid #ffffff55;background:#07151f;color:#fff;padding:0 16px;font:700 16px Cairo,sans-serif}
 .chs{width:44px;height:44px;flex:none;border-radius:50%;border:2px solid #fff;background:linear-gradient(#4cc4f5,#0b86c9);color:#fff;font-size:18px;cursor:pointer}
@@ -3470,20 +3513,25 @@ const esc = s => String(s).replace(/[&<>"']/g, c => '&#' + c.charCodeAt(0) + ';'
    التطبيع (norm) مطابق لـ Rules.norm حتى لا يمر تكرار يرفضه Rules.newMatch. */
 const Words = (() => {
   const BANK = [
- ['animals','الحيوانات','أسد نمر فيل زرافة حصان جمل ذئب ثعلب دب قرد دلفين قرش حوت نسر صقر بومة ببغاء تمساح سلحفاة أفعى عقرب نحلة فراشة غزال'],
- ['nature','الطبيعة','جبل نهر بحر صحراء غابة شلال بركان جزيرة وادي واحة كهف شاطئ سحابة مطر رعد برق ثلج رياح عاصفة قوس_قزح شجرة زهرة صخرة ضباب'],
- ['food','الطعام','تمر خبز أرز لحم سمك دجاج عسل جبن حليب قهوة شاي عصير تفاح موز برتقال عنب رمان بطيخ شوكولاتة حلوى شوربة سلطة كبسة فلافل'],
- ['tools','الأدوات','مطرقة مفك منشار مسمار سلم فأس مقص إبرة خيط حبل مفتاح قفل بوصلة مصباح بطارية سكين ملعقة شوكة فرشاة مسطرة قلم مقلاة مكنسة كماشة'],
- ['places','الأماكن','مدرسة مستشفى مطار سوق مسجد متحف مكتبة حديقة ملعب فندق سجن قلعة جسر نفق ميناء مزرعة مصنع مطعم بنك سينما مخبز برج قصر محطة'],
- ['science','العلوم','ذرة خلية جاذبية طاقة كهرباء مغناطيس مجهر تجربة معادلة فيروس بكتيريا حمض مختبر ضوء صوت حرارة سرعة كتلة مادة عنصر كيمياء فيزياء أكسجين بلازما'],
- ['space','الفضاء','قمر شمس مجرة كوكب نجم مذنب نيزك مدار صاروخ قمر_صناعي رائد_فضاء مركبة ثقب_أسود كسوف خسوف مريخ زحل مشتري نبتون تلسكوب سديم شهاب فضاء كويكب'],
- ['body','جسم الإنسان','قلب رئة كبد كلية دماغ عظم عضلة جلد دم عين أذن أنف لسان سن يد قدم ركبة ظهر كتف رقبة أصبع شريان معدة عمود_فقري'],
- ['sport','الرياضة','كرة هدف حكم مدرب سباحة جري ملاكمة مصارعة تنس سلة قفز فروسية رماية سباق ماراثون بطولة كأس ميدالية ركلة تسلل شبكة مضرب جودو غولف'],
- ['transport','النقل','سيارة حافلة قطار طائرة سفينة قارب دراجة مترو شاحنة عبارة مروحية غواصة منطاد تلفريك إشارة طريق رصيف موقف تاكسي دراجة_نارية عجلة محرك وقود سكة'],
- ['home','المنزل','باب نافذة سقف جدار مطبخ سرير كنبة طاولة كرسي خزانة مرآة سجادة ستارة ثلاجة فرن غسالة مروحة مكيف حمام شرفة درج مدخنة وسادة بطانية'],
- ['jobs','المهن','طبيب مهندس معلم طيار شرطي جندي نجار حداد خباز طباخ رسام مزارع صياد قاضي محامي صحفي ممرضة سائق بحار مبرمج عالم حلاق تاجر ممثل'],
- ['culture','الثقافة','كتاب شعر رواية مسرح لوحة موسيقى عود قصيدة حكاية مثل خط فنان تراث لغة مخطوطة ديوان نحت معرض فيلم مهرجان ناي دبكة سيرة أسطورة'],
- ['general','كلمات عامة','حلم سر لغز كنز خريطة ذاكرة زمن ظل سلام حرب حظ قوة حدود نور صمت ضجيج رحلة جائزة تحدي فكرة شبح قناع صدى بوابة رسالة عهد']
+  ['animals','الحيوانات','أسد نمر فيل زرافة حصان جمل ذئب ثعلب دب قرد دلفين قرش حوت نسر صقر بومة ببغاء تمساح سلحفاة أفعى عقرب نحلة فراشة غزال كلب قطة أرنب فأر بقرة خروف ماعز حمار بغل ديك دجاجة بطة إوزة حمامة غراب عصفور طاووس نعامة بطريق فهد وشق ضبع زبرا وحيد_القرن فرس_النهر كنغر كوالا باندا سنجاب قنفذ خفاش ضفدع سحلية حرباء ثعبان نملة عنكبوت ذبابة بعوضة صرصور دودة حلزون سرطان أخطبوط حبار قنديل_البحر حصان_البحر تونة سلمون يمامة هدهد بجعة لقلق فلامنغو نورس عقاب مها ظبي ابن_آوى سمور ثور جاموس لاما غوريلا شمبانزي فقمة أسد_البحر خنزير جراد يعسوب'],
+  ['nature','الطبيعة','جبل نهر بحر صحراء غابة شلال بركان جزيرة وادي واحة كهف شاطئ سحابة مطر رعد برق ثلج رياح عاصفة قوس_قزح شجرة زهرة صخرة ضباب بحيرة محيط خليج جدول ينبوع غدير مستنقع سهل هضبة تل رمل حصى طين تراب جليد صقيع ندى برد إعصار زلزال فيضان جفاف حريق_غابة عشب نخلة صنوبر أرز زيتون بلوط ورقة غصن جذر بذرة ثمرة براعم وردة ياسمين زنبق بنفسج أقحوان صبار طحلب فطر سماء شفق فجر غروب هلال أفق مد_وجزر موجة مرجان صدف لؤلؤ منحدر قمة سفح جرف دلتا خور سراب كثيب سبخة عاصفة_رملية غيمة نسيم هواء ساحل قطرة حمم'],
+  ['food','الطعام','تمر خبز أرز لحم سمك دجاج عسل جبن حليب قهوة شاي عصير تفاح موز برتقال عنب رمان بطيخ شوكولاتة حلوى شوربة سلطة كبسة فلافل بيض زبدة لبن زبادي قشطة سمن زيت خل ملح سكر فلفل كمون هيل زعفران قرفة زنجبيل ثوم بصل طماطم خيار جزر بطاطس باذنجان كوسا ملفوف خس بقدونس نعناع فاصوليا عدس حمص فول ذرة قمح شعير دقيق معكرونة شعيرية برغل كرز فراولة مشمش خوخ إجاص توت تين لوز جوز فستق بندق كاجو زبيب ليمون جريب_فروت أناناس مانجو بابايا كيوي جوافة ماء سمسم طحينة مربى كاكاو لبنة كستناء خروب عرقسوس ينسون كركم'],
+  ['tools','الأدوات','مطرقة مفك منشار مسمار سلم فأس مقص إبرة خيط حبل مفتاح قفل بوصلة مصباح بطارية سكين ملعقة شوكة فرشاة مسطرة قلم مقلاة مكنسة كماشة مثقاب زرادية مبرد مجرفة معول رفش مشط ممحاة براية مشبك دبوس شريط_لاصق صمغ فرجار ميزان مصباح_يدوي شمعة ثقاب ولاعة كشاف منظار عدسة ساعة منبه مظلة حقيبة محفظة كيس صندوق سلة دلو وعاء قدر طنجرة صحن كأس فنجان إبريق ركوة غلاية ملقط مغرفة مبشرة مصفاة فتاحة صامولة برغي لحام سنفرة سلك قابس منجل محراث صنارة خيمة مكواة مجفف_شعر خلاط محمصة مطحنة هاتف حاسوب آلة_حاسبة كاميرا سماعة ميكروفون قفاز خوذة حزام'],
+  ['places','الأماكن','مدرسة مستشفى مطار سوق مسجد متحف مكتبة حديقة ملعب فندق سجن قلعة جسر نفق ميناء مزرعة مصنع مطعم بنك سينما مخبز برج قصر محطة جامعة صيدلية مقهى كنيسة معبد مسرح حلبة بريد مخفر مطافئ محكمة سفارة بلدية وزارة برلمان ثكنة معسكر حصن سور ساحة شارع زقاق حارة قرية مدينة عاصمة ضاحية ميدان دوار تقاطع حديقة_حيوان ملاهي سيرك مضمار مسبح صالة نادي منتجع شاليه مخيم كوخ عمارة شقة فيلا إسطبل حظيرة مطحنة منجم مقلع بئر سد قناة مستودع مخزن ورشة مغسلة صالون سوبرماركت مول بقالة جزارة محطة_وقود مقبرة منارة أوبرا قاعة مبنى ناطحة_سحاب مرصد محمية ملجأ'],
+  ['science','العلوم','ذرة خلية جاذبية طاقة كهرباء مغناطيس مجهر تجربة معادلة فيروس بكتيريا حمض مختبر ضوء صوت حرارة سرعة كتلة مادة عنصر كيمياء فيزياء أكسجين بلازما جزيء بروتون نيوترون إلكترون نواة قوة احتكاك ضغط حجم كثافة وزن مسافة تسارع قانون نظرية فرضية استنتاج اكتشاف اختراع مخترع مخبار مزيج محلول ذوبان تبخر تكثف تجمد غاز سائل صلب معدن حديد نحاس ذهب فضة ألمنيوم هيدروجين كربون نيتروجين هيليوم تفاعل احتراق صدأ وراثة جين كروموسوم نبات تمثيل_ضوئي تطور انقراض حفرية بيئة مناخ نسبية روبوت خوارزمية رياضيات هندسة جبر إحصاء احتمال رقم صفر لانهاية دالة قياس مقياس ميكروب لقاح مناعة'],
+  ['space','الفضاء','قمر شمس مجرة كوكب نجم مذنب نيزك مدار صاروخ قمر_صناعي رائد_فضاء مركبة ثقب_أسود كسوف خسوف مريخ زحل مشتري نبتون تلسكوب سديم شهاب فضاء كويكب عطارد أورانوس بلوتو أرض درب_التبانة انفجار_عظيم نظام_شمسي حزام_الكويكبات هالة شفق_قطبي بقع_شمسية رياح_شمسية انعدام_الوزن محطة_فضائية ناسا أبولو أرمسترونغ غاغارين هبوط إطلاق منصة_إطلاق كبسولة بدلة_فضاء مكوك مسبار روفر هابل فلكي كوكبة دب_أكبر الجبار نجم_الشمال مذنب_هالي ثقب_دودي مادة_مظلمة طاقة_مظلمة سنة_ضوئية سرعة_الضوء كون كائن_فضائي طبق_طائر مريخي رحلة_فضائية سباق_الفضاء وقود_صاروخي تيتان يوروبا جانيميد حلقات_زحل بقعة_المشتري عملاق_غازي قزم_أبيض قزم_أحمر نجم_نيوتروني سوبرنوفا نجم_ثنائي عنقود غبار_كوني إشعاع_كوني جاذبية_صغرى مدار_أرضي أفق_الحدث تمدد_الكون ليلة_مقمرة بدر محاق اقتران'],
+  ['body','جسم الإنسان','قلب رئة كبد كلية دماغ عظم عضلة جلد دم عين أذن أنف لسان سن يد قدم ركبة ظهر كتف رقبة أصبع شريان معدة عمود_فقري رأس وجه جبين حاجب رمش جفن خد فك ذقن شفة حلق حنجرة صدر بطن خصر ورك فخذ ساق كاحل كعب إبهام كف معصم ذراع مرفق ظفر شعر لحية شارب جمجمة ضلع حوض مفصل غضروف وتر أعصاب وريد أمعاء مثانة طحال بنكرياس مريء قصبة_هوائية بلعوم لوزتان سرة عرق دمعة لعاب نبض تنفس هضم بصمة بؤبؤ شبكية طبلة غدة هرمون نخاع ضرس ناب لثة بشرة مسام نمش ندبة تجعيد'],
+  ['sport','الرياضة','كرة هدف حكم مدرب سباحة جري ملاكمة مصارعة تنس سلة قفز فروسية رماية سباق ماراثون بطولة كأس ميدالية ركلة تسلل شبكة مضرب جودو غولف كرة_سلة كرة_طائرة كرة_يد بيسبول رغبي هوكي كريكيت بلياردو بولينغ سنوكر دارتس تزلج مبارزة سهم قوس جمباز يوغا رفع_أثقال كمال_أجسام ركض سباق_خيل تسلق غوص أولمبياد ألعاب_قوى رمح قرص قفز_عالي قفز_طويل حواجز عدو تتابع تجديف إبحار شراع ركوب_الأمواج غطس كاراتيه تايكوندو كونغ_فو سومو لاعب فريق منتخب بطل ذهبية فضية برونزية منصة صافرة ساعة_توقيت إحماء تدريب لياقة رياضي تعادل فوز خسارة تصفيات نهائي نصف_النهائي تأهل دوري نتيجة تحدي_رياضي مبارزة_سيف'],
+  ['transport','النقل','سيارة حافلة قطار طائرة سفينة قارب دراجة مترو شاحنة عبارة مروحية غواصة منطاد تلفريك إشارة طريق رصيف موقف تاكسي دراجة_نارية عجلة محرك وقود سكة ترام حافلة_مدرسية سيارة_إسعاف سيارة_إطفاء سيارة_شرطة جرار رافعة جرافة دراجة_هوائية سكوتر عربة قطار_سريع قطار_أنفاق مونوريل زورق يخت باخرة ناقلة حاملة_طائرات سفينة_شحن طوف كاياك مركب طائرة_ورقية طائرة_شراعية مظلة_هبوط جناح مقود فرامل دواسة مقعد حزام_أمان بوق مصباح_أمامي إطار بنزين زيت_محرك رخصة لوحة_أرقام مخالفة زحام مرور طريق_سريع ممر_مشاة إشارة_ضوئية لافتة ركاب تذكرة مقصورة مدرج_الطائرات برج_المراقبة رصيف_القطار قاطرة سكة_حديد إقلاع ذيل شاحنة_صغيرة مقطورة دراجة_ثلاثية عربة_خيل مركبة_فضائية عجلة_قيادة صندوق_السيارة محطة_حافلات سيارة_أجرة دراجة_رباعية قارب_نجاة'],
+  ['home','المنزل','باب نافذة سقف جدار مطبخ سرير كنبة طاولة كرسي خزانة مرآة سجادة ستارة ثلاجة فرن غسالة مروحة مكيف حمام شرفة درج مدخنة وسادة بطانية غرفة مجلس غرفة_نوم غرفة_معيشة سطح قبو علية مدخل ممر أرضية بلاط خشب مصعد جرس مقبض تلفاز جهاز_تحكم موقد غاز ميكروويف غسالة_صحون سخان دش مغسلة حوض بانيو مرحاض منشفة صابون شامبو معجون_أسنان ممسحة سلة_مهملات شماعة دولاب خزنة رف مكتب مفرش ملاءة لحاف فراش مهد ثريا شمعدان إطار_صورة ساعة_حائط تحفة مزهرية مسمار_جدار نافذة_علوية ستارة_حمام سجادة_صلاة دفاية مدفأة تدفئة تكييف عزل سباكة صنبور أنبوب مجاري كهرباء_المنزل فيشة مفتاح_إنارة مصباح_سقف خزانة_ملابس طاولة_طعام كرسي_هزاز سلة_غسيل'],
+  ['jobs','المهن','طبيب مهندس معلم طيار شرطي جندي نجار حداد خباز طباخ رسام مزارع صياد قاضي محامي صحفي ممرضة سائق بحار مبرمج عالم حلاق تاجر ممثل صيدلي طبيب_أسنان جراح محاسب مدير سكرتير موظف عامل كهربائي سباك ميكانيكي لحام بناء مقاول مصمم مصور مخرج منتج مذيع مغني موسيقي كاتب شاعر مترجم أستاذ مدرب باحث مخترع طاهي نادل بائع صراف مصرفي سمسار رجل_أعمال وزير رئيس سفير ضابط جنرال رقيب إطفائي منقذ حارس راعي بستاني حطاب جزار صائغ خياط إسكافي عطار حمال ساعي مرشد_سياحي مضيفة قبطان ملاح ربان خبير مستشار نحات رسام_كاريكاتير مصور_صحفي مهندس_معماري مدرس_خصوصي حارس_أمن فني_صيانة مزين طبيب_بيطري عامل_نظافة'],
+  ['culture','الثقافة','كتاب شعر رواية مسرح لوحة موسيقى عود قصيدة حكاية مثل خط فنان تراث لغة مخطوطة ديوان نحت معرض فيلم مهرجان ناي دبكة سيرة أسطورة كاتب مؤلف قصة قصة_قصيرة مقال جريدة مجلة ناشر مطبعة حبر ورق أديب ناقد أدب فلسفة فيلسوف تاريخ جغرافيا حضارة عادات تقاليد عرس زفاف عيد أغنية لحن إيقاع أوركسترا قيثارة كمان بيانو طبل ربابة قانون غيتار حفلة أوبرا باليه رقص رقصة مسلسل برنامج وثائقي كوميديا دراما تراجيديا سيناريو صورة تصوير فن_تشكيلي خزف فخار زخرفة نقش فسيفساء أزياء ثوب عباءة شماغ تطريز بخور دلة ضيافة شعر_نبطي حداء مواويل خيمة_شعر فلكلور رواية_تاريخية مكتبة_وطنية جائزة_أدبية خزانة_كتب'],
+  ['general','كلمات عامة','حلم سر لغز كنز خريطة ذاكرة زمن ظل سلام حرب حظ قوة حدود نور صمت ضجيج رحلة جائزة تحدي فكرة شبح قناع صدى بوابة رسالة عهد أمل خوف حب كره فرح حزن غضب صبر شجاعة ذكاء غباء خيال واقع حقيقة كذب خداع مفاجأة خطأ صواب خيار قرار مصير قدر وقت ماضي مستقبل حاضر بداية نهاية لحظة دقيقة بطء نجاح فشل ربح خسارة ثروة فقر شهرة مجد عظمة تاج عرش ملك ملكة أمير أميرة فارس بطل شرير لص جاسوس عميل قناص خائن ضيف جار صديق عدو عائلة طفل شيخ توأم عقدة مفتاح_اللغز ثقة شك فضول حيرة دهشة نصيحة وصية ذكرى وعد اعتراف مؤامرة'],
+  ['anime','الأنمي','ناروتو ساسكي ساكورا كاكاشي إيتاتشي هيناتا جيرايا هوكاجي أكاتسوكي شارينغان تشاكرا كونوها نينجا ساموراي كاتانا لوفي زورو سانجي نامي أوسوب شانكس فاكهة_الشيطان قراصنة_القبعة_القشية غوكو فيجيتا غوهان فريزا سيل بوو كرات_التنين سوبر_سايان كاميهاميها كابتن_ماجد عدنان_ولينا ساندي_بل ريمي هايدي سالي كونان المحقق_كونان ران_موري كايتو غون كيلوا هيسوكا لايت ريوك ميسا دفتر_الموت شينيغامي ايرين ميكاسا ارمين ليفاي العمالقة هجوم_العمالقة تانجيرو نيزوكو زينيتسو قاتل_الشياطين ديكو باكوغو غوجو سوكونا إيتادوري كانيكي إيتشيغو إدوارد_إلريك بوكيمون بيكاتشو ساتوشي دورايمون نوبيتا شيزوكا ميازاكي توتورو ستوديو_جيبلي المدينة_المسحورة سيلور_مون ديجيمون مانغا أنمي أوتاكو سبيستون كوسبلاي سينباي كاواي شونين غريندايزر سلام_دانك النمر_المقنع ون_بيس ديث_نوت بليتش هنتر هيرو_أكاديميا طوكيو_غول'],
+  ['football','كرة القدم','ميسي رونالدو نيمار مبابي هالاند صلاح بنزيمة مودريتش دي_بروين لوكاكو سواريز هنري زيدان مارادونا بيليه بيكهام رونالدينيو إنييستا تشافي راموس كاسياس بوفون نوير محرز سون فينيسيوس بيلينغهام ليفاندوفسكي كين غوارديولا مورينيو كلوب أنشيلوتي فيرغسون فينغر ريال_مدريد برشلونة ليفربول مانشستر_سيتي مانشستر_يونايتد أرسنال تشيلسي بايرن_ميونخ يوفنتوس ميلان إنتر باريس_سان_جيرمان الهلال النصر الأهلي الاتحاد الزمالك الوداد الترجي كامب_نو أنفيلد برنابيو ويمبلي أولد_ترافورد ماراكانا سان_سيرو ركلة_جزاء ركلة_ركنية ركلة_حرة بطاقة_حمراء بطاقة_صفراء رأسية تمريرة مراوغة دفاع هجوم حارس_مرمى حكم_الراية تقنية_الفيديو شوط_إضافي ضربات_ترجيح هاتريك الكرة_الذهبية كأس_العالم دوري_الأبطال الدوري_الإنجليزي كلاسيكو ديربي مهاجم مدافع وسط_الميدان جناح قائد_الفريق عارضة قائم ملعب_العشب'],
+  ['dishes','المأكولات والأطباق','بيتزا برغر شاورما كباب مندي مجبوس مقلوبة منسف مسخن مظبي برياني متبل تبولة فتوش كبة ورق_عنب محشي ملوخية كشري فول_مدمس طعمية مسقعة فطيرة مناقيش لحم_بعجين بقلاوة كنافة قطايف أم_علي مهلبية بسبوسة لقيمات معمول سمبوسة هريس جريش مطبق عصيدة سوشي نودلز رامن باستا لازانيا سباغيتي ستيك هوت_دوج بطاطس_مقلية ناجتس تاكو بوريتو بان_كيك وافل كروسان دونات كب_كيك تشيز_كيك براونيز آيس_كريم كابتشينو لاتيه قهوة_تركية سموذي ميلك_شيك مندازي حنيذ مرقوق جريش_بالحليب مطازيز كبدة شكشوكة حمص_بطحينة كفتة شيش_طاووق كباب_حلبي فريكة مقلوبة_باذنجان صيادية سمك_مشوي جمبري كالاماري سلطة_سيزر ساندويتش فلافل_ساندويتش بيض_مقلي أومليت بيتزا_مارغريتا شطيرة مخلل طرشي صلصة كاتشب مايونيز مشاوي مشكل حلا كيك بودينغ هريسة كعك_بالتمر'],
+  ['tourism','السياحة','جواز_سفر تأشيرة حقيبة_سفر حجز تذكرة_طيران فندق منتجع شاليه نزل مرشد_سياحي دليل_سياحي خريطة هدايا_تذكارية سفاري غوص تخييم رحلة_بحرية رحلة_برية سياح سائح حقيبة_ظهر كاميرا_سفر مطار جمارك ترانزيت إقامة جولة مغامرة معلم_سياحي متحف_وطني آثار برج_إيفل الأهرامات أبو_الهول البتراء تاج_محل الكولوسيوم ماتشو_بيتشو برج_خليفة تمثال_الحرية سور_الصين برج_بيزا بيغ_بن قصر_فرساي ديزني_لاند شلالات_نياجرا غراند_كانيون جزر_المالديف شلالات_فيكتوريا أنغكور_وات قصر_الحمراء آيا_صوفيا الأقصر وادي_رم البحر_الميت جبل_فوجي أوبرا_سيدني ساجرادا_فاميليا بوابة_براندنبورغ تايمز_سكوير متحف_اللوفر العلا مدائن_صالح برج_العرب نخلة_جميرا القرية_العالمية جزيرة_بالي سان_توريني الريفييرا الألب فيورد الأمازون الأخدود_الكبير قناة_البندقية جسر_البوابة_الذهبية برج_طوكيو الحي_القديم سوق_شعبي منتجع_صحي شاطئ_رملي ساحل_المتوسط جبال_الألب جزر_سيشل رحلة_سفاري عشاء_رومانسي شهر_العسل جزر_الكاريبي جبل_إيفرست قصر_باكنغهام ساحة_سان_ماركو شلالات_إغواسو بحيرة_كومو'],
+  ['countries','دول ومدن','السعودية مصر الإمارات قطر عمان الأردن لبنان سوريا العراق فلسطين اليمن ليبيا تونس الجزائر المغرب السودان موريتانيا الصومال تركيا إيران باكستان الهند الصين اليابان كوريا إندونيسيا ماليزيا تايلاند فيتنام روسيا ألمانيا فرنسا إيطاليا إسبانيا البرتغال بريطانيا هولندا بلجيكا سويسرا السويد النرويج اليونان أمريكا كندا المكسيك البرازيل الأرجنتين تشيلي كولومبيا بيرو أستراليا نيوزيلندا جنوب_أفريقيا نيجيريا كينيا إثيوبيا الرياض جدة دبي أبوظبي الدوحة مدينة_الكويت المنامة مسقط بيروت دمشق بغداد القاهرة الإسكندرية الرباط الدار_البيضاء مراكش طرابلس الخرطوم إسطنبول أنقرة طهران كراتشي دلهي مومباي بكين شنغهاي طوكيو سيول بانكوك سنغافورة موسكو برلين باريس روما مدريد لندن أمستردام فيينا براغ أثينا نيويورك لوس_أنجلوس واشنطن شيكاغو تورنتو ريو_دي_جانيرو بوينس_آيرس سيدني ملبورن كيب_تاون نيروبي']
 ].map(([id, name, w]) => ({ id: 'b-' + id, name, builtin: true, words: w.split(' ').map(x => x.replace(/_/g, ' ')) }));
   const norm = s => String(s).replace(/[\u064B-\u065F\u0670\u0640]/g, '').replace(/[أإآ]/g, 'ا').replace(/ى/g, 'ي').replace(/ة/g, 'ه').trim();
   const rnd = n => { const u = new Uint32Array(1), lim = Math.floor(4294967296 / n) * n; do crypto.getRandomValues(u); while (u[0] >= lim); return u[0] % n; };
@@ -4771,7 +4819,7 @@ function afterReveal(r) { if (r.id === 'k') setTimeout(killFx, 0);
 
 /* ===== قوائم الكلمات: بطاقات وتبويبان وبحث ودمج واستيراد وتصدير وتراجع ===== */
 let lTab = 'def', lq = '', wq = '', wqId = null, undoS = null, exId = null;
-const LI = { animals: '🦁', nature: '🌿', food: '🍽️', tools: '🔧', places: '🏛️', science: '🔬', space: '🚀', body: '🫀', sport: '⚽', transport: '🚗', home: '🏠', jobs: '👷', culture: '📚', general: '💡' };
+const LI = { animals: '🦁', nature: '🌿', food: '🍽️', tools: '🔧', places: '🏛️', science: '🔬', space: '🚀', body: '🫀', sport: '⚽', transport: '🚗', home: '🏠', jobs: '👷', culture: '📚', general: '💡', anime: '🎌', football: '🥅', dishes: '🍔', tourism: '🧳', countries: '🌍' };
 const hue = s => { let h = 0; for (const c of s) h = (h * 31 + c.charCodeAt(0)) % 360; return h; };
 const lmatch = (l, k) => !k || Words.norm(l.name).includes(k) || l.words.some(w => Words.norm(w).includes(k));
 function toastU(t, act = 'undo') { const el = $('#toast'); el.innerHTML = `<div>${esc(t)}<button class="ub" data-a="${act}">تراجع</button></div>`; clearTimeout(toast.h); toast.h = setTimeout(() => el.innerHTML = '', 6000); }
@@ -5899,48 +5947,155 @@ const Room = (() => {
       es.addEventListener('put', ev); es.addEventListener('patch', ev);
     }
 
-    /* ----- محادثة كتابية: الرسائل في cnvoice/<code>/sig/chat (تعمل بنفس القواعد، دون أي تغيير فيها) ----- */
-    let esC = null, msgs = {}, cOpen = false, unread = 0, firstC = true;
-    const MAXM = 100, MAXLEN = 200, panelEl = () => document.getElementById('chatp');
+    /* ----- محادثة كتابية (الدفعة 1): تعديل وحذف ورسالة عائمة تختفي. المسار cnvoice/<code>/sig/chat بنفس القواعد دون تغيير ----- */
+    let rec = null, va = null, vId = null, vurls = {}, esC = null, raw = {}, msgs = {}, cOpen = false, unread = 0, firstC = true, selId = null, delId = null, editId = null;
+    const MAXM = 100, MAXLEN = 200, RECMAX = 20, FLOATMS = 4500, panelEl = () => document.getElementById('chatp');
+    const okKey = k => /^[A-Za-z0-9-][A-Za-z0-9_-]{0,39}$/.test(k);
+    function rawSet(path, val, merge) {
+      const ks = path.split('/').filter(Boolean); if (!ks.every(okKey)) return;
+      const isO = v => v !== null && typeof v === 'object';
+      if (!ks.length) {
+        const nr = merge ? raw : {}; if (isO(val)) Object.keys(val).forEach(k => { if (okKey(k)) { if (val[k] === null) delete nr[k]; else nr[k] = val[k]; } });
+        raw = nr; return;
+      }
+      let o = raw; for (let i = 0; i < ks.length - 1; i++) { if (!isO(o[ks[i]])) o[ks[i]] = {}; o = o[ks[i]]; }
+      const k = ks[ks.length - 1];
+      if (val === null || val === undefined) delete o[k];
+      else if (merge && isO(val)) { if (!isO(o[k])) o[k] = {}; Object.keys(val).forEach(x => { if (okKey(x)) { if (val[x] === null) delete o[k][x]; else o[k][x] = val[x]; } }); }
+      else o[k] = val;
+    }
+    const RX = ['👍', '❤️', '😂', '😮', '😢', '🔥'];
+    const reacts = r => { const o = {}; if (r && typeof r === 'object') Object.keys(r).forEach(c => { if (okId(c) && RX.includes(r[c])) o[c] = r[c]; }); return o; };
     const parseMsg = s => {
       if (!s || s.k !== 'm' || !okId(s.f) || typeof s.d !== 'string') return null;
-      try { const d = JSON.parse(s.d); return typeof d.x === 'string' && d.x ? { f: s.f, n: String(d.n || 'لاعب').slice(0, 30), x: d.x.slice(0, MAXLEN) } : null; } catch (e) { return null; }
+      try {
+        const d = JSON.parse(s.d), n = String(d.n || 'لاعب').slice(0, 30);
+        if (typeof d.x === 'string' && d.x) return { f: s.f, n, x: d.x.slice(0, MAXLEN), e: d.e ? 1 : 0, r: reacts(s.r) };
+        if (typeof d.v === 'string' && d.v.length > 100 && d.v.length < 300000 && /^[A-Za-z0-9+\/=]+$/.test(d.v) && /^audio\/(webm|mp4|ogg|mpeg|aac)$/.test(d.mt)) return { f: s.f, n, x: '', v: d.v, mt: d.mt, du: Math.max(1, Math.min(30, Math.round(+d.du) || 1)), e: 0, r: reacts(s.r) };
+        return null;
+      } catch (e) { return null; }
     };
+    function rebuild() {
+      const nm = {}, fresh = [];
+      Object.keys(raw).forEach(id => { const m = parseMsg(raw[id]); if (m) { nm[id] = m; if (!msgs[id]) fresh.push(id); } });
+      msgs = nm; return fresh.sort();
+    }
     const chatBtn = () => usable() ? `<button class="kb vchat" data-a="rm-copen" aria-label="محادثة الغرفة"><span class="vi">💬</span>${unread ? `<b class="vbd">${unread > 9 ? '9+' : unread}</b>` : ''}</button>` : '';
     const cbigIn = () => usable() ? `<button class="btn vb" data-a="rm-copen">💬 محادثة الغرفة${unread ? ` (${unread})` : ''}</button>` : '';
+    function floatMsg(m) {
+      let box = document.getElementById('cfl');
+      if (!box) { box = document.createElement('div'); box.id = 'cfl'; box.className = 'cfl'; document.body.appendChild(box); }
+      const el = document.createElement('div'); el.className = 'cfi' + (m.f === CID ? ' me' : ''); el.setAttribute('data-a', 'rm-copen');
+      el.innerHTML = `<small>${m.f === CID ? 'أنا' : esc(m.n)}</small>${esc(m.v ? '🎤 رسالة صوتية' : m.x.slice(0, 120))}`;
+      box.appendChild(el); while (box.children.length > 3) box.firstChild.remove();
+      setTimeout(() => el.remove(), FLOATMS);
+    }
+    const rxChips = (id, m) => { const c = {}; Object.keys(m.r).forEach(k => { (c[m.r[k]] = c[m.r[k]] || []).push(k); }); const ks = RX.filter(e => c[e]); return ks.length ? `<div class="crs">${ks.map(e => `<button class="${c[e].includes(CID) ? 'mine' : ''}" data-a="rm-crx" data-id="${id}" data-e="${e}" aria-label="تفاعل ${e}">${e} ${c[e].length}</button>`).join('')}</div>` : ''; };
+    const rxPicker = (id, m) => `<div class="cpk">${RX.map(e => `<button class="${m.r[CID] === e ? 'mine' : ''}" data-a="rm-crx" data-id="${id}" data-e="${e}" aria-label="تفاعل ${e}">${e}</button>`).join('')}</div>`;
     function drawChat() {
       const p = panelEl(); if (!p || p.hidden) return; const l = p.querySelector('.chl'), near = l.scrollHeight - l.scrollTop - l.clientHeight < 80;
-      l.innerHTML = Object.keys(msgs).sort().slice(-MAXM).map(id => { const m = msgs[id], me = m.f === CID; return `<div class="cm${me ? ' me' : ''}"><small>${me ? 'أنا' : esc(m.n)}</small><span>${esc(m.x)}</span></div>`; }).join('') || '<p class="cmt">لا توجد رسائل بعد. اكتب أول رسالة 👋</p>';
+      l.innerHTML = Object.keys(msgs).sort().slice(-MAXM).map(id => {
+        const m = msgs[id], me = m.f === CID, on = selId === id;
+        return `<div class="cm${me ? ' me' : ''}${on ? ' on' : ''}" data-a="rm-cmsg" data-id="${id}" role="button" tabindex="0"><small>${me ? 'أنا' : esc(m.n)}</small>${m.v ? voiceHtml(id, m) : `<span>${esc(m.x)}</span>`}${m.e ? '<i class="ced">معدّلة</i>' : ''}${rxChips(id, m)}${on ? rxPicker(id, m) : ''}${on && me ? `<div class="cact">${m.v ? '' : `<button data-a="rm-cedit" data-id="${id}">✏️ تعديل</button>`}<button class="dn" data-a="rm-cdel" data-id="${id}">${delId === id ? 'تأكيد الحذف؟' : '🗑️ حذف'}</button></div>` : ''}</div>`;
+      }).join('') || '<p class="cmt">لا توجد رسائل بعد. اكتب أول رسالة 👋</p>';
       if (near) l.scrollTop = l.scrollHeight;
+      vpaint();
     }
     function chatLook() {
-      if (esC || !usable()) return; msgs = {}; firstC = true; unread = 0;
+      if (esC || !usable()) return; raw = {}; msgs = {}; firstC = true; unread = 0;
       let es; try { es = new EventSource(url('/sig/chat')); } catch (e) { return; } esC = es;
-      const add = (id, s) => { const m = parseMsg(s); if (!m || msgs[id]) return; msgs[id] = m; if (!firstC && !cOpen && m.f !== CID) { unread++; toast(`💬 ${m.n}: ${m.x.slice(0, 40)}`); } };
       const ev = e => {
-        let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (!d) return;
-        if (d.path === '/') { if (d.data && typeof d.data === 'object') Object.keys(d.data).forEach(id => add(id, d.data[id])); firstC = false; }
-        else if (/^\/[^/]+$/.test(d.path) && d.data && typeof d.data === 'object') add(d.path.slice(1), d.data);
+        let d; try { d = JSON.parse(e.data); } catch (x) { return; } if (!d || typeof d.path !== 'string') return;
+        rawSet(d.path, d.data, e.type === 'patch');
+        const fresh = rebuild();
+        if (!firstC) fresh.forEach(id => { floatMsg(msgs[id]); if (!cOpen && msgs[id].f !== CID) unread++; });
+        if (d.path === '/') firstC = false;
+        if (selId && !msgs[selId]) selId = null; if (editId && !msgs[editId]) chatCancel();
         drawChat(); paint();
       };
       es.addEventListener('put', ev); es.addEventListener('patch', ev);
       es.onerror = () => { if (es.readyState === 2 && esC === es) esC = null; };
     }
-    function chatStop() { if (esC) esC.close(); esC = null; msgs = {}; cOpen = false; unread = 0; firstC = true; const p = panelEl(); if (p) p.remove(); }
+    function chatStop() { chatRecEnd(false); if (va) { va.pause(); va = null; vId = null; } Object.values(vurls).forEach(u => URL.revokeObjectURL(u)); vurls = {}; if (esC) esC.close(); esC = null; raw = {}; msgs = {}; cOpen = false; unread = 0; firstC = true; selId = delId = editId = null; const p = panelEl(); if (p) p.remove(); const f = document.getElementById('cfl'); if (f) f.remove(); }
     function chatOpen() {
       if (!usable()) return; chatLook(); let p = panelEl();
       if (!p) {
         p = document.createElement('div'); p.id = 'chatp'; p.className = 'chatp';
-        p.innerHTML = `<div class="chh"><b>💬 محادثة الغرفة</b><button class="chx" data-a="rm-cclose" aria-label="إغلاق">✕</button></div><div class="chl" role="log" aria-live="polite"></div><div class="chf"><input id="chi" maxlength="${MAXLEN}" placeholder="اكتب رسالة…" autocomplete="off" enterkeyhint="send" aria-label="الرسالة"><button class="chs" data-a="rm-csend" aria-label="إرسال">➤</button></div>`;
+        p.innerHTML = `<div class="chh"><b>💬 محادثة الغرفة</b><button class="chx" data-a="rm-cclose" aria-label="إغلاق">✕</button></div><div class="chl" role="log" aria-live="polite"></div><div class="ceb" id="ceb" hidden><span>✏️ تعديل الرسالة</span><button data-a="rm-ccancel" aria-label="إلغاء التعديل">✕</button></div><div class="chf"><input id="chi" maxlength="${MAXLEN}" placeholder="اكتب رسالة…" autocomplete="off" enterkeyhint="send" aria-label="الرسالة"><button class="chs" data-a="rm-csend" aria-label="إرسال">➤</button><button class="chm" data-a="rm-crec" aria-label="تسجيل رسالة صوتية">🎤</button><div class="crb"><span class="crd"></span><b id="crt">0:00</b><button class="chx" data-a="rm-crcancel" aria-label="إلغاء التسجيل">🗑️</button><button class="chs" data-a="rm-crsend" aria-label="إرسال الرسالة الصوتية">➤</button></div></div>`;
         document.body.appendChild(p);
-        p.querySelector('#chi').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chatSend(); } });
+        p.querySelector('#chi').addEventListener('keydown', e => { if (e.key === 'Enter' && !e.isComposing) { e.preventDefault(); chatSend(); } else if (e.key === 'Escape' && editId) chatCancel(); });
       }
       p.hidden = false; cOpen = true; unread = 0; drawChat(); p.querySelector('.chl').scrollTop = 1e9; paint();
     }
-    function chatClose() { const p = panelEl(); if (p) p.hidden = true; cOpen = false; paint(); }
+    function chatClose() { chatRecEnd(false); chatCancel(); selId = delId = null; const p = panelEl(); if (p) p.hidden = true; cOpen = false; paint(); }
+    function chatPick(id) { if (!msgs[id]) return; selId = selId === id ? null : id; delId = null; drawChat(); }
+    function chatEdit(id) {
+      const m = msgs[id], i = document.getElementById('chi'); if (!m || m.m || m.v || m.f !== CID || !i) return;
+      editId = id; selId = delId = null; i.value = m.x; document.getElementById('ceb').hidden = false; drawChat(); i.focus();
+    }
+    function chatCancel() { const i = document.getElementById('chi'), b = document.getElementById('ceb'); if (editId && i) i.value = ''; editId = null; if (b) b.hidden = true; }
+    async function chatReact(id, e) {
+      const m = msgs[id]; if (!m || !RX.includes(e)) return;
+      const u = url('/sig/chat/' + id + '/r/' + CID), same = m.r[CID] === e; selId = null; drawChat();
+      const r = same ? await http('DELETE', u) : await http('PUT', u, e);
+      if (!r.ok) toast('تعذّر إرسال التفاعل');
+    }
+    const fmt = t => Math.floor(t / 60) + ':' + String(Math.floor(t % 60)).padStart(2, '0');
+    function voiceHtml(id, m) { return `<div class="cvp" data-id="${id}"><button data-a="rm-cplay" data-id="${id}" aria-label="تشغيل">▶</button><span class="cvb"><i></i></span><b>${fmt(m.du)}</b></div>`; }
+    function vpaint() {
+      document.querySelectorAll('#chatp .cvp').forEach(e => {
+        const on = va && e.dataset.id === vId, pl = on && !va.paused;
+        e.querySelector('button').textContent = pl ? '⏸' : '▶'; e.querySelector('i').style.width = on && va.duration ? (va.currentTime / va.duration * 100) + '%' : '0';
+      });
+    }
+    function chatPlay(id) {
+      const m = msgs[id]; if (!m || !m.v) return;
+      if (va && vId === id) { if (va.paused) va.play().catch(() => {}); else va.pause(); return vpaint(); }
+      if (va) va.pause();
+      try {
+        if (!vurls[id]) { const bin = atob(m.v), u = new Uint8Array(bin.length); for (let i = 0; i < bin.length; i++) u[i] = bin.charCodeAt(i); vurls[id] = URL.createObjectURL(new Blob([u], { type: m.mt })); }
+        va = new Audio(vurls[id]); vId = id; va.ontimeupdate = va.onpause = va.onended = vpaint;
+        va.play().catch(() => toast('تعذّر تشغيل الرسالة الصوتية')); vpaint();
+      } catch (e) { toast('تعذّر تشغيل الرسالة الصوتية'); }
+    }
+    async function chatRec() {
+      if (rec || !usable()) return;
+      if (!navigator.mediaDevices || !window.MediaRecorder) return toast('المتصفح لا يدعم تسجيل الصوت');
+      chatCancel(); let st;
+      try { st = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } }); } catch (e) { return toast('اسمح باستخدام المايك لتسجيل رسالة صوتية'); }
+      const mt = ['audio/webm;codecs=opus', 'audio/mp4', 'audio/webm', 'audio/ogg;codecs=opus'].find(t => MediaRecorder.isTypeSupported(t));
+      let mr; try { mr = new MediaRecorder(st, mt ? { mimeType: mt, audioBitsPerSecond: 24000 } : { audioBitsPerSecond: 24000 }); } catch (e) { st.getTracks().forEach(t => t.stop()); return toast('تعذّر بدء التسجيل'); }
+      const r = rec = { mr, ch: [], t0: Date.now(), send: false, tm: null };
+      mr.ondataavailable = e => { if (e.data && e.data.size) r.ch.push(e.data); };
+      mr.onstop = async () => {
+        clearInterval(r.tm); st.getTracks().forEach(t => t.stop()); if (rec === r) rec = null; const pe = panelEl(); if (pe) pe.classList.remove('rec');
+        const du = (Date.now() - r.t0) / 1000; if (!r.send || du < 0.7 || !r.ch.length) return;
+        const type = (mr.mimeType || mt || 'audio/webm').split(';')[0], blob = new Blob(r.ch, { type });
+        const b64 = await new Promise(res => { const fr = new FileReader(); fr.onload = () => res(String(fr.result).split(',')[1] || ''); fr.onerror = () => res(''); fr.readAsDataURL(blob); });
+        if (!b64 || b64.length >= 300000 || !usable()) return toast('تعذّر إرسال الرسالة الصوتية');
+        const rr = await http('POST', url('/sig/chat'), { f: CID, k: 'm', d: JSON.stringify({ n: label(), v: b64, mt: type, du: Math.round(du) }) });
+        if (!rr.ok) toast(rr.status === 401 || rr.status === 403 ? 'قواعد قاعدة البيانات ترفض الرسالة' : 'تعذّر إرسال الرسالة الصوتية');
+      };
+      mr.start(); const pe = panelEl(); if (pe) pe.classList.add('rec'); const t = document.getElementById('crt'); if (t) t.textContent = '0:00';
+      r.tm = setInterval(() => { const sec = (Date.now() - r.t0) / 1000; if (t) t.textContent = fmt(sec); if (sec >= RECMAX) chatRecEnd(true); }, 250);
+    }
+    function chatRecEnd(send) { if (!rec) return; rec.send = !!send; try { if (rec.mr.state !== 'inactive') rec.mr.stop(); } catch (e) {} }
+    async function chatDel(id) {
+      const m = msgs[id]; if (!m || m.f !== CID) return;
+      if (delId !== id) { delId = id; return drawChat(); }
+      delId = selId = null; const r = await http('DELETE', url('/sig/chat/' + id));
+      if (!r.ok) { drawChat(); toast('تعذّر حذف الرسالة'); }
+    }
     async function chatSend() {
       const i = document.getElementById('chi'); if (!i || !usable()) return;
-      const x = i.value.trim().slice(0, MAXLEN); if (!x) return; i.value = '';
+      const x = i.value.trim().slice(0, MAXLEN); if (!x) return;
+      if (editId) {
+        const id = editId, m = msgs[id]; if (!m) return chatCancel(); if (x === m.x) return chatCancel();
+        const r = await http('PUT', url('/sig/chat/' + id + '/d'), JSON.stringify({ n: m.n, x, e: 1 }));
+        if (!r.ok) return r.status === 401 || r.status === 403 ? rulesModal() : toast('تعذّر تعديل الرسالة');
+        chatCancel(); return i.focus();
+      }
+      i.value = '';
       const r = await http('POST', url('/sig/chat'), { f: CID, k: 'm', d: JSON.stringify({ n: label(), x }) });
       if (!r.ok) { if (!i.value) i.value = x; return r.status === 401 || r.status === 403 ? rulesModal() : toast('تعذّر إرسال الرسالة'); }
       i.focus();
@@ -6002,7 +6157,7 @@ const Room = (() => {
     }
     window.addEventListener('pagehide', () => stop());
     return {
-      look: () => { look(); chatLook(); }, unwatch, stop, toggle, mutePeer, kick, chatOpen, chatClose, chatSend,
+      look: () => { look(); chatLook(); }, unwatch, stop, toggle, mutePeer, kick, chatOpen, chatClose, chatSend, chatPick, chatEdit, chatDel, chatCancel, chatReact, chatRec, chatRecEnd, chatPlay,
       pill: () => `<span class="vz" data-vz="pill">${pillIn()}${chatBtn()}</span>`,
       strip: () => `<div class="vstrip" data-vz="strip">${stripIn()}</div>`,
       panel: () => usable() ? `<section class="panel vpanel"><h2>🎙️ المحادثة الصوتية</h2><div data-vz="big">${bigIn()}</div><div class="vstrip" data-vz="strip">${stripIn()}</div></section><section class="panel"><div data-vz="cbig">${cbigIn()}</div></section>` : ''
@@ -6146,20 +6301,20 @@ const Room = (() => {
     const mg = isHost() ? '<button class="kb rmg" data-a="rm-manage">👥 إدارة</button>' : !mySeat() && !testing() ? '<button class="kb rmg" data-a="rm-pick">✍ اسمي</button>' : '<span></span>';
     const vp = VC.pill(), vs = VC.strip();
     const ld = Rules.leaderOf(s, s.turn);
-    if (s.phase === 'over') return `<div class="bar overph"><div class="row">${endFooterButtons()}</div>${vs}<div class="meta"><button class="lk" data-a="result">عرض النتيجة</button>${vp}${lk}</div>${renderLog()}</div>`;
+    if (s.phase === 'over') return `<div class="bar overph"><div class="row">${endFooterButtons()}</div>${vs}<div class="meta">${vp}<button class="lk" data-a="result">عرض النتيجة</button>${lk}</div>${renderLog()}</div>`;
     if (s.phase === 'clue') {
       const ready = draft.word.trim() && draft.num;
       return `<div class="bar clueph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}${clueMe ? `<div class="row">
       <input class="inp" id="cw" maxlength="24" autocomplete="off" placeholder="تلميح من كلمة واحدة" value="${esc(draft.word)}" aria-label="التلميح">
       <button class="cb num${draft.num ? ' set' : ''}" data-a="nums" aria-label="الرقم">${draft.num || '؟'}</button>
       <button class="cb go" data-a="send" aria-disabled="${!ready}" aria-label="تسجيل التلميح"><svg viewBox="0 0 24 24"><path d="M7 4l13 8-13 8z"/></svg></button></div><div class="err" id="err" role="alert">${esc(clueErr)}</div>`
-      : `<p class="rwait" role="status">بانتظار تلميح القائد <b>${esc(ld || '')}</b>${me && me.leader ? (s.mode === 'trio' ? ' · المفتاح ظاهر لك وحدك' : ' · المفتاح ظاهر لك وحدك وقائد الفريق الآخر') : ''}</p>`}${vs}<div class="meta">${mg}${vp}${lk}</div>${renderLog()}</div>`;
+      : `<p class="rwait" role="status">بانتظار تلميح القائد <b>${esc(ld || '')}</b>${me && me.leader ? (s.mode === 'trio' ? ' · المفتاح ظاهر لك وحدك' : ' · المفتاح ظاهر لك وحدك وقائد الفريق الآخر') : ''}</p>`}${vs}<div class="meta">${vp}${mg}${lk}</div>${renderLog()}</div>`;
     }
     const c = s.clue, mine = me && (me.team === s.turn || (s.mode === 'trio' && me.leader));
     const by = [...new Set(s.marks.map(i => R().marks[i]).filter(Boolean))].join('، ');
     const hint = guessMe ? (s.marks.length ? 'اضغطوا 👀 لاعتماد الاختيار' : 'اضغطوا البطاقة لتحديدها') : mine && me.leader ? 'فريقك يخمّن، لا تلمّح 🤫' : by ? `👀 يفكّر: ${esc(by)}` : 'تابعوا اختيارهم';
     return `<div class="bar guessph">${Tm.html()}${Rules.isDuo(s) ? duoStrip(s) : ''}<div class="row"><div class="clue"><span>${esc(c.word)}</span><em>${c.num}</em></div>${guessMe ? `<button class="end" data-a="endturn" aria-disabled="${c.guesses < 1}">إنهاء الدور</button>` : ''}</div>
-    <div class="meta"><span>المحاولات<span class="ph"> المتبقية</span>: ${c.left}</span><span class="hint">${hint}</span></div>${vs}<div class="meta">${mg}${vp}${lk}</div>${renderLog()}</div>`;
+    <div class="meta"><span>المحاولات<span class="ph"> المتبقية</span>: ${c.left}</span><span class="hint">${hint}</span></div>${vs}<div class="meta">${vp}${mg}${lk}</div>${renderLog()}</div>`;
   }
   function endFooterButtons() {
     return `${isHost() ? '<button class="end" style="flex:1;background:linear-gradient(#4cc4f5,#0b86c9)" data-a="again">مباراة جديدة</button>' : '<span class="rwait">بانتظار صاحب الغرفة…</span>'}<button class="end" style="flex:1" data-a="menu">${testing() ? 'إنهاء التجربة' : 'خروج'}</button>`;
@@ -6253,6 +6408,15 @@ const Room = (() => {
     if (a === 'rm-copen') return VC.chatOpen();
     if (a === 'rm-cclose') return VC.chatClose();
     if (a === 'rm-csend') return VC.chatSend();
+    if (a === 'rm-cmsg') return VC.chatPick(b.dataset.id);
+    if (a === 'rm-cedit') return VC.chatEdit(b.dataset.id);
+    if (a === 'rm-cdel') return VC.chatDel(b.dataset.id);
+    if (a === 'rm-ccancel') return VC.chatCancel();
+    if (a === 'rm-crx') return VC.chatReact(b.dataset.id, b.dataset.e);
+    if (a === 'rm-crec') return VC.chatRec();
+    if (a === 'rm-crsend') return VC.chatRecEnd(true);
+    if (a === 'rm-crcancel') return VC.chatRecEnd(false);
+    if (a === 'rm-cplay') return VC.chatPlay(b.dataset.id);
     if (a === 'rm-vleave') { VC.stop(); return toast('خرجت من المحادثة الصوتية'); }
     if (a === 'rm-exit') return click('menu', b);
     if (a === 'rm-as') { if (testing()) switchTo(k); return; }
