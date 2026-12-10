@@ -2706,6 +2706,11 @@ textarea.ta{height:96px;padding:10px 14px;width:100%;resize:vertical;line-height
 .wch .w button{width:34px;height:34px;border:0;background:none;font-size:15px;cursor:pointer;color:var(--ink);padding:0}
 .pvg{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin-top:8px}
 .pvg div{background:linear-gradient(var(--card),var(--cardb));color:var(--ink);border-radius:8px;min-height:54px;display:flex;align-items:center;justify-content:center;text-align:center;font-weight:900;font-size:clamp(11px,3.4vw,16px);line-height:1.15;padding:2px;overflow-wrap:anywhere}
+.pvg div{flex-direction:column;min-height:70px;padding:3px 2px 3px}
+.pvg div>span{flex:1;display:flex;align-items:center;justify-content:center;width:100%}
+.pvg .pvb{display:flex;gap:5px;margin-top:2px}
+.pvg .pvb button{border:0;border-radius:6px;width:25px;height:23px;font-size:13px;line-height:1;padding:0;cursor:pointer;color:#fff;background:#0f2a3acc;font-family:inherit}
+.pvg .pvb button.x{background:#c0392b}
 .btn.gr{background:#4a5560}.btn.dn{background:#b3261e}
 
 /* الدفعة 6: اللاعبون */
@@ -3385,6 +3390,12 @@ button.card{transition:transform .18s var(--e),filter .25s,box-shadow .25s}
 .nm>span{overflow:hidden;text-overflow:ellipsis}
 .rlink{background:none;border:0;color:#6fd0f7;font:700 14px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
 .rhere{text-align:center;overflow-wrap:anywhere}.rnobody{margin-top:8px}
+.pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 12px}.pgrid.arch{opacity:.65}
+.pcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:3px solid var(--pc,#4cc4f5);background:#0c2638;color:#fff;font:inherit;cursor:pointer;text-align:start;min-height:56px}
+.pcard i{font-style:normal;font-size:26px}.pcard span{display:flex;flex-direction:column;min-width:0}.pcard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcard small{opacity:.7;letter-spacing:2px}
+.pem,.pcl{display:flex;flex-wrap:wrap;gap:8px;margin:8px 0 14px}.pem button{font-size:24px;width:48px;height:48px;border-radius:12px;border:3px solid #ffffff30;background:#0c2638;cursor:pointer}
+.pem button[aria-pressed=true]{border-color:#ffd23f}.pcl button{width:44px;height:44px;border-radius:50%;border:3px solid #fff3;cursor:pointer}.pcl button[aria-pressed=true]{border-color:#fff;box-shadow:0 0 0 3px #000a}
+.pbanner{display:flex;align-items:center;gap:12px;flex-wrap:wrap;border-color:var(--pc)}.pbanner>i{font-style:normal;font-size:34px}.pbanner h2{margin:0}.pbanner .st{margin:2px 0 0}
 .rsteps{padding-inline-start:20px;line-height:2;font-size:14px}.rsteps b{font-size:13px;user-select:all;overflow-wrap:anywhere}
 .rrules{height:150px;font:12px/1.5 monospace;text-align:left;direction:ltr;white-space:pre}
 .rnote{background:#b3261e55;border-radius:12px;padding:8px 12px}
@@ -4370,7 +4381,7 @@ function renderPreview() {
   const wi = Words.poolInfo();
   return `${topBar('pback', 'معاينة الكلمات')}<main class="wrap">
   <section class="panel"><h2>الكلمات الخمس والعشرون</h2><p class="st">سُحبت عشوائياً من ${wi.words.length} كلمة فريدة. بعد بدء المباراة تُثبَّت ولا يمكن تغييرها.</p>
-  <div class="pvg">${(drawn || []).map(w => `<div>${esc(w)}</div>`).join('')}</div></section>
+  <div class="pvg">${(drawn || []).map((w, i) => `<div><span>${esc(w)}</span><span class="pvb"><button data-a="pvedit" data-i="${i}" aria-label="تعديل الكلمة">✎</button><button class="x" data-a="pvdel" data-i="${i}" aria-label="حذف الكلمة">✕</button></span></div>`).join('')}</div><p class="st" style="margin-top:10px">✎ لتعديل الكلمة، و✕ لاستبدالها بكلمة جديدة من القوائم.</p></section>
   <div class="dock"><button class="btn" data-a="pgo">بدء المباراة</button>
   <div class="sm" style="margin:0"><button class="btn bl" data-a="predo">إعادة السحب</button><button class="btn gr" data-a="pedit">تعديل القوائم</button></div></div></main>`;
 }
@@ -5109,6 +5120,26 @@ document.addEventListener('click', e => {
   }
   if (a === 'pgook') { closeModal(); return startMatch(); }
   if (a === 'predo') { drawn = Words.draw(); if (!drawn) return toast('عدد الكلمات أقل من 25'); return render(); }
+  if (a === 'pvdel') {
+    const i = +b.dataset.i; if (!drawn || !(i >= 0 && i < drawn.length)) return;
+    const have = new Set(drawn.map(Words.norm)), cand = Words.poolInfo().words.filter(w => !have.has(Words.norm(w)));
+    if (!cand.length) return toast('لا توجد كلمات أخرى في القوائم المختارة، أضيفوا كلمات أو اختاروا قوائم أخرى');
+    const old = drawn[i]; drawn[i] = cand[Math.floor(Math.random() * cand.length)];
+    render(); return toast(`استُبدلت «${old}» بـ «${drawn[i]}»`);
+  }
+  if (a === 'pvedit') {
+    const i = +b.dataset.i; if (!drawn || !(i >= 0 && i < drawn.length)) return;
+    openModal(`<h3>تعديل الكلمة</h3><div class="fld"><input id="pvw" maxlength="24" autocomplete="off" value="${esc(drawn[i])}" aria-label="الكلمة"></div><button class="btn" data-a="pvedok" data-i="${i}">حفظ</button><button class="btn bl" data-a="back">تراجع</button>`);
+    setTimeout(() => { const e = $('#pvw'); if (e) { e.focus(); e.select(); } }, 60); return;
+  }
+  if (a === 'pvedok') {
+    const i = +b.dataset.i, e = $('#pvw'); if (!drawn || !e || !(i >= 0 && i < drawn.length)) return;
+    const w = e.value.replace(/[\u0000-\u001f\u200e\u200f]/g, ' ').replace(/\s+/g, ' ').trim();
+    if (!w) return toast('اكتب الكلمة');
+    if (w.length > 24) return toast('الكلمة طويلة (24 حرفاً كحد أقصى)');
+    if (drawn.some((x, j) => j !== i && Words.norm(x) === Words.norm(w))) return toast('الكلمة موجودة في اللوحة');
+    drawn[i] = w; closeModal(); return render();
+  }
   if (a === 'pback') { view = 'setup'; return render(); }
   if (a === 'pedit') { listsBack = 'setup'; view = 'lists'; return render(); }
   if (a === 'lists') { listsBack = view === 'setup' ? 'setup' : 'menu'; view = 'lists'; return render(); }
@@ -5258,11 +5289,22 @@ window.CNG = { Rules, Words, Players, History, Stats, Guide, get Room() { return
    كل تعديل يكتب rev+1، وقواعد القاعدة ترفض أي رقم قديم، فيعيد الهاتف القراءة ويحاول من جديد.
    قواعد اللعب نفسها (Rules) لم تتغير: كل هاتف يطبقها على آخر نسخة ثم يحفظ. */
 const Room = (() => {
-  const SKEY = 'cn_room_v1', DKEY = 'cn_db_v1', CKEY = 'cn_cid_v1';
+  const SKEY = 'cn_room_v1', DKEY = 'cn_db_v1', CKEY = 'cn_cid_v1', PKEY = 'cn_pins_v1';
   const ABC = '23456789ABCDEFGHJKMNPQRSTUVWXYZ', CODE_RE = /^[23456789ABCDEFGHJKMNPQRSTUVWXYZ]{5}$/, MAXP = 24;
   const RULES = `{
   "rules": {
     "cnrooms": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.length === 5 && newData.exists() && (!data.exists() || newData.child('rev').val() === data.child('rev').val() + 1)",
+        ".validate": "newData.hasChildren(['rev', 't', 'data'])",
+        "rev": { ".validate": "newData.isNumber()" },
+        "t": { ".validate": "newData.isNumber()" },
+        "data": { ".validate": "newData.isString() && newData.val().length < 60000" },
+        "$other": { ".validate": false }
+      }
+    },
+    "cnpins": {
       "$code": {
         ".read": true,
         ".write": "$code.length === 5 && newData.exists() && (!data.exists() || newData.child('rev').val() === data.child('rev').val() + 1)",
@@ -5387,6 +5429,7 @@ const Room = (() => {
     const c = o.cfg || {}, marks = {};
     Object.keys(o.marks || {}).forEach(k => { if (/^\d{1,2}$/.test(k)) marks[k] = str(o.marks[k], 16); });
     const out = { v: 1, host: str(o.host, 40), cfg: { start: ['r', 'b', 'x'].includes(c.start) ? c.start : 'x', tl: int(c.tl, 0, 600), ta: int(c.ta, 0, 600), mode: c.mode === 'duo' || c.mode === 'trio' ? c.mode : 'normal', level: Rules.LEVELS[c.level] ? c.level : 'normal' }, players: cleanPlayers(o.players), match: cleanMatch(o.match), marks };
+    if (o.pin === true) out.pin = true;
     if (out.cfg.mode !== 'trio') out.players.forEach(p => { if (p.team === 'n') { p.team = null; p.leader = false; } });
     if (o.test === true) out.test = true;
     return out;
@@ -5597,6 +5640,7 @@ const Room = (() => {
     if (web() && !testing()) parent.postMessage({ cs: 'roomset', hash: link().slice(site.base.length) }, '*');
     const p = myName && room.players.find(x => x.name === myName);
     if (p && !p.cid) claim(myName);
+    if (room.pin && !room.test) pinGet(c, d).then(g => { if (g.doc) { pinsInfo[c] = g.doc.d; pinAddLocal(c, d, g.doc.d); if (active && code === c && view === 'room') route(); } });
     return true;
   }
   function leave(silent) {
@@ -6195,12 +6239,114 @@ const Room = (() => {
     write(DKEY, d); sub = 'home'; render(); toast('✓ تم الربط بنجاح');
   }
 
+
+  /* ---------- الغرف المثبّتة ----------
+     محلياً: قائمة بلا حد في cn_pins_v1. مشتركاً: cnpins/<الكود> = { rev, t, data } حيث data نص JSON
+     { v, name, emoji, color, owner, archived, at } وتُضاف إليه لاحقاً الإحصائيات. المثبّتة هي غرفة عادية
+     كودها ثابت وعليها pin:true، فلا تُحذف ولا يتغيّر رابطها. */
+  const PCOLORS = ['#4cc4f5', '#ff6b6b', '#ffd23f', '#6bd66b', '#b583ff', '#ff9f43', '#ff7eb6', '#9aa7b2'];
+  const PEMOJI = ['🕵️', '🎯', '🔥', '⭐', '🏆', '🎲', '🦊', '🐯', '🌙', '☕', '🚀', '👑'];
+  const purl = (d = db, c = code) => `${d}/cnpins/${c}.json`;
+  const lpins = () => { try { const a = JSON.parse(read(PKEY)); return Array.isArray(a) ? a.filter(x => x && CODE_RE.test(x.code) && normDb(x.db)) : []; } catch (e) { return []; } };
+  const spins = a => write(PKEY, JSON.stringify(a));
+  const cleanPin = o => {
+    if (!o || o.v !== 1) return null;
+    return { v: 1, name: cleanName(o.name) || 'غرفتنا', emoji: str(o.emoji, 8) || PEMOJI[0], color: PCOLORS.includes(o.color) ? o.color : PCOLORS[0], owner: str(o.owner, 40), archived: o.archived === true, at: num(o.at) };
+  };
+  const parsePin = j => { try { const d = cleanPin(JSON.parse(j.data)); return d && Number.isInteger(j.rev) ? { rev: j.rev, d } : null; } catch (e) { return null; } };
+  async function pinGet(c, d) { const r = await http('GET', purl(d, c)); if (!r.ok) return { err: r.status ? 'رُفض الوصول، انشر القواعد الجديدة (cnpins)' : 'لا يوجد اتصال' }; if (!r.j) return { none: true }; const x = parsePin(r.j); return x ? { doc: x } : { err: 'بيانات الغرفة المثبّتة غير صالحة' }; }
+  /* كتابة مشتركة بنمط rev+1 مع إعادة المحاولة؛ fn(data) يعدّل نسخة من البيانات ويعيد false للإلغاء */
+  async function pinCommit(c, d, fn) {
+    let got = await pinGet(c, d);
+    for (let k = 0; k < 8; k++) {
+      if (got.err) return { ok: false, err: got.err };
+      const base = got.doc ? got.doc.d : { v: 1, name: '', emoji: '', color: '', owner: '', archived: false, at: Date.now() }, rev = got.doc ? got.doc.rev : 0;
+      const nd = JSON.parse(JSON.stringify(base)); if (fn(nd) === false) return { ok: false };
+      const w = await http('PUT', purl(d, c), { rev: rev + 1, t: { '.sv': 'timestamp' }, data: JSON.stringify(nd) });
+      if (w.ok) return { ok: true, d: cleanPin(nd), rev: rev + 1 };
+      if (w.status === 0) return { ok: false, err: 'لا يوجد اتصال، حاول مرة أخرى' };
+      if (w.status !== 401 && w.status !== 403 && w.status !== 412) return { ok: false, err: 'تعذّر الحفظ (' + w.status + ')' };
+      await new Promise(z => setTimeout(z, 60 + Words.rnd(140))); got = await pinGet(c, d);
+    }
+    return { ok: false, err: 'تعذّر الحفظ، تأكد من نشر قواعد cnpins' };
+  }
+  let pinsInfo = {}, pinsAt = 0, pinForm = null, showArch = false;
+  /* أسماء وألوان وحالة المثبّتات من Firebase (تتحدث عند فتح الشاشة) */
+  async function pinsRefresh() {
+    const list = lpins(); if (!list.length) return;
+    const rs = await Promise.all(list.map(x => pinGet(x.code, x.db).then(g => [x, g]))); let ch = false;
+    const next = list.map(x => { const g = rs.find(r => r[0] === x)[1]; if (g.doc) { pinsInfo[x.code] = g.doc.d; const d = g.doc.d; if (x.name !== d.name || x.emoji !== d.emoji || x.color !== d.color || !!x.arch !== d.archived) { ch = true; return { ...x, name: d.name, emoji: d.emoji, color: d.color, arch: d.archived }; } } return x; });
+    if (ch) spins(next); pinsAt = Date.now(); if (!active && view === 'room' && sub === 'home') render();
+  }
+  function pinAddLocal(c, d, info) {
+    const a = lpins().filter(x => !(x.code === c && x.db === d)); a.push({ code: c, db: d, name: info.name, emoji: info.emoji, color: info.color, arch: !!info.archived, at: Date.now() }); spins(a);
+  }
+  const pinCard = x => `<button class="pcard" data-a="rm-pgo" data-c="${x.code}" style="--pc:${esc(x.color || PCOLORS[0])}"><i>${esc(x.emoji || '📌')}</i><span><b>${esc(x.name)}</b><small dir="ltr">${x.code}</small></span></button>`;
+  function pinsHtml() {
+    const all = lpins(), live = all.filter(x => !x.arch), arch = all.filter(x => x.arch);
+    return `<section class="panel"><h2>📌 غرفي المثبّتة</h2>
+    ${live.length ? `<div class="pgrid">${live.map(pinCard).join('')}</div>` : '<p class="st">لا توجد غرف مثبّتة بعد. المثبّتة لها كود ثابت وإحصائيات مشتركة بين كل من يدخلها.</p>'}
+    <button class="btn" data-a="rm-pnew">📌 إنشاء غرفة مثبّتة</button>
+    ${arch.length ? `<button class="rlink" data-a="rm-parch">${showArch ? 'إخفاء' : 'عرض'} المؤرشفة (${arch.length})</button>${showArch ? `<div class="pgrid arch">${arch.map(pinCard).join('')}</div>` : ''}` : ''}</section>`;
+  }
+  /* نموذج الاسم واللون والرمز (إنشاء أو تعديل) */
+  function pinFormHtml() {
+    const f = pinForm;
+    return `${head('rm-pformx', f.code ? 'تعديل الغرفة المثبّتة' : 'غرفة مثبّتة جديدة')}<main class="wrap"><section class="panel"><h2>الاسم</h2>
+    <input class="inp" id="rmpn" maxlength="16" autocomplete="off" placeholder="مثلاً: شلّة الخميس" value="${esc(f.name)}" aria-label="اسم الغرفة">
+    <h2>الرمز</h2><div class="pem">${PEMOJI.map(e => `<button data-a="rm-pem" data-v="${e}" aria-pressed="${f.emoji === e}">${e}</button>`).join('')}</div>
+    <h2>اللون</h2><div class="pcl">${PCOLORS.map(c => `<button data-a="rm-pcl" data-v="${c}" aria-pressed="${f.color === c}" aria-label="لون" style="background:${c}"></button>`).join('')}</div>
+    <button class="btn" data-a="rm-pformok">${f.code ? 'حفظ' : f.fromRoom ? '📌 تثبيت الغرفة' : '📌 إنشاء الغرفة'}</button></section></main>`;
+  }
+  async function pinFormOk() {
+    const f = pinForm, i = $('#rmpn'); if (i) f.name = i.value; const name = cleanName(f.name);
+    if (!name) return toast('اكتب اسماً للغرفة');
+    if (busy) return; busy = true;
+    try {
+      if (f.code) { /* تعديل */
+        const r = await pinCommit(f.code, f.db, d => { d.name = name; d.emoji = f.emoji; d.color = f.color; });
+        if (!r.ok) return toast(r.err || 'تعذّر الحفظ');
+        pinsInfo[f.code] = r.d; pinAddLocal(f.code, f.db, r.d); pinForm = null; sub = active ? 'lobby' : 'home'; toast('✓ تم الحفظ'); return route0();
+      }
+      if (f.fromRoom) { /* تثبيت الغرفة الحالية */
+        const c = code, d = db, r = await pinCommit(c, d, x => { x.name = name; x.emoji = f.emoji; x.color = f.color; x.owner = CID; x.archived = false; x.at = Date.now(); });
+        if (!r.ok) return toast(r.err || 'تعذّر التثبيت');
+        const w = await commit(room => { if (room.host !== CID) return { ok: false, err: 'لصاحب الغرفة فقط' }; room.pin = true; return { ok: true }; });
+        if (!w || !w.ok) return;
+        pinsInfo[c] = r.d; pinAddLocal(c, d, r.d); pinForm = null; toast('📌 تم تثبيت الغرفة'); return route0();
+      }
+      /* إنشاء غرفة جديدة مثبّتة */
+      const d = ownDb(); if (!d) { pinForm = null; view = 'room'; sub = 'db'; return render(); }
+      if (Words.poolInfo().missing) return toast(`ينقصك ${Words.poolInfo().missing} كلمة، اختر قوائم أخرى`);
+      toast('جارٍ إنشاء الغرفة المثبّتة…');
+      const t = Tm.cfg, room = cleanRoom({ v: 1, host: CID, cfg: { start: 'x', tl: t.l, ta: t.a }, players: [], match: null, marks: {}, pin: true });
+      let c = '', err = '';
+      for (let k = 0; k < 5 && !c; k++) {
+        const x = rid(5), g = await http('GET', roomUrl(d, x)); if (!g.ok) { err = g.status ? 'رُفض الوصول: تأكد من نشر القواعد' : 'لا يوجد اتصال'; break; }
+        if (g.j) continue; const g2 = await http('GET', purl(d, x)); if (g2.ok && g2.j) continue;
+        const pr = await pinCommit(x, d, n => { n.name = name; n.emoji = f.emoji; n.color = f.color; n.owner = CID; n.archived = false; n.at = Date.now(); });
+        if (!pr.ok) { err = pr.err || 'تعذّر الإنشاء'; break; }
+        const w = await http('PUT', roomUrl(d, x), { rev: 1, t: { '.sv': 'timestamp' }, data: JSON.stringify(room) });
+        if (w.ok) { c = x; pinsInfo[x] = pr.d; pinAddLocal(x, d, pr.d); } else { err = w.status ? 'رُفضت الكتابة: تأكد من نشر القواعد' : 'لا يوجد اتصال'; break; }
+      }
+      if (!c) return toast(err || 'تعذّر إنشاء الغرفة');
+      pinForm = null; $('#toast').innerHTML = ''; busy = false; view = 'room'; await enter(c, d);
+    } finally { busy = false; }
+  }
+  const route0 = () => { if (active) { view = 'room'; route(); } else { view = 'room'; sub = 'home'; render(); } };
+  async function pinArchive(c, d, on) {
+    const r = await pinCommit(c, d, x => { x.archived = on; }); if (!r.ok) return toast(r.err || 'تعذّر التنفيذ');
+    pinsInfo[c] = r.d; pinAddLocal(c, d, r.d); toast(on ? 'أُرشفت الغرفة' : 'أُعيدت الغرفة'); route0();
+  }
+  function pinRemoveLocal(c, d) { spins(lpins().filter(x => !(x.code === c && x.db === d))); }
+
   /* ---------- الشاشات ---------- */
   const head = (act2, title) => `<div class="top"><button class="rb" data-a="${act2}" aria-label="رجوع">✕</button><b>${title}</b><span style="width:44px"></span></div>`;
   function homeHtml() {
     const d = ownDb(), s = session();
     return `${head('rm-back', 'الغرفة')}<main class="wrap">
     ${note ? `<p class="st bad rnote" role="alert">${esc(note)}</p>` : ''}
+    ${pinsHtml()}
     <section class="panel"><h2>كل واحد من هاتفه</h2><p class="st">أنشئ غرفة وأرسل رابطها. كل لاعب يدخل ويكتب اسمه، ثم توزّع أنت الأدوار.</p>
     <button class="btn" data-a="rm-new">➕ إنشاء غرفة</button>${d ? '' : '<p class="hint">يلزم ربط Firebase مرة واحدة قبل إنشاء أول غرفة.</p>'}</section>
     <section class="panel"><h2>إدخال كود الغرفة</h2><input class="inp rin" id="rmj" autocomplete="off" autocapitalize="characters" placeholder="الكود أو رابط الدعوة" value="${esc(joinText)}" aria-label="كود الغرفة">
@@ -6250,7 +6396,10 @@ const Room = (() => {
     ${web() ? '' : '<p class="st bad">الملف مفتوح من جهازك، فلا يوجد رابط يُرسل. انشر الموقع على رابط https.</p>'}</section>`;
     const trial = `<section class="panel rtest-info"><h2>🧪 غرفة تجربة</h2><p class="st"><b class="ok">✓ الاتصال بقاعدة البيانات يعمل.</b><br>اللاعبون هنا وهميون. اختر من الشريط أسفل الشاشة من تريد أن تلعب بدوره، وعلامة <span class="rdue">الدور</span> تدل على من عليه التصرف الآن.</p></section>`;
     const nobody = !test && host && !r.players.some(p => p.cid !== CID);
+    const pi = r.pin ? pinsInfo[code] || { name: 'غرفة مثبّتة', emoji: '📌', color: PCOLORS[0] } : null;
+    const pinBox = test ? '' : pi ? `<section class="panel pbanner" style="--pc:${esc(pi.color)}"><i>${esc(pi.emoji)}</i><div><h2>${esc(pi.name)}${pi.archived ? ' · مؤرشفة' : ''}</h2><p class="st">غرفة مثبّتة · الكود ثابت دائماً</p></div>${host ? `<div class="sm"><button class="btn bl" data-a="rm-pedit">✏ تعديل</button><button class="btn gr" data-a="rm-parc">${pi.archived ? 'إعادة' : 'أرشفة'}</button></div>` : ''}</section>` : host ? `<button class="btn gr" data-a="rm-ppin">📌 تثبيت هذه الغرفة (كود ثابت وإحصائيات)</button>` : '';
     return `${head('rm-exit', test ? 'تجربة الغرفة' : 'غرفة الانتظار')}<main class="wrap">
+    ${pinBox}
     ${test ? trial : invite}
     ${VC.panel()}
     <section class="panel"><h2>اللاعبون والفرق</h2><p class="st">أنت: <b>${seat ? esc(seat.name) : 'مشاهد'}</b>${host ? ' · صاحب الغرفة' : ''}${test ? '' : ' <button class="rlink" data-a="rm-pick">تغيير الاسم</button>'}</p>
@@ -6266,6 +6415,8 @@ const Room = (() => {
     <div class="dock"><p class="st ok" role="status">${err ? 'صاحب الغرفة يجهّز الفرق…' : 'بانتظار صاحب الغرفة ليبدأ المباراة…'}</p></div>`}</main>`;
   }
   function html() {
+    if (pinForm) return pinFormHtml();
+    if (!active && sub === 'home' && Date.now() - pinsAt > 15000) { pinsAt = Date.now(); setTimeout(pinsRefresh, 0); }
     if (!active && sub !== 'db' && sub !== 'loading') sub = 'home';
     if (sub === 'loading') return `${head('rm-cancel', 'الغرفة')}<main class="wrap"><section class="panel"><p class="st" role="status">جارٍ الدخول إلى الغرفة ${code}…</p></section></main>`;
     if (sub === 'db') return dbHtml();
@@ -6402,7 +6553,18 @@ const Room = (() => {
     if (a === 'rm-join') { joinText = $('#rmj').value; return join(joinText); }
     if (a === 'rm-resume') { const s = session(); if (s) enter(s.code, s.db); return; }
     if (a === 'rm-leave') return exit();
+    if (a === 'rm-pnew') { if (!ownDb()) { sub = 'db'; dbDraft = ''; return render(); } pinForm = { name: '', emoji: PEMOJI[0], color: PCOLORS[0], code: '', db: '', fromRoom: false }; return render(); }
+    if (a === 'rm-pgo') { const x = lpins().find(y => y.code === b.dataset.c); if (x) enter(x.code, x.db); return; }
+    if (a === 'rm-parch') { showArch = !showArch; return render(); }
+    if (a === 'rm-pformx') { pinForm = null; return render(); }
+    if (a === 'rm-pem') { const i = $('#rmpn'); if (i) pinForm.name = i.value; pinForm.emoji = b.dataset.v; return render(); }
+    if (a === 'rm-pcl') { const i = $('#rmpn'); if (i) pinForm.name = i.value; pinForm.color = b.dataset.v; return render(); }
+    if (a === 'rm-pformok') return pinFormOk();
     if (!active) return;
+    if (a === 'rm-ppin') { if (!isHost() || testing()) return; pinForm = { name: '', emoji: PEMOJI[0], color: PCOLORS[0], code: '', db, fromRoom: true }; return render(); }
+    if (a === 'rm-pedit') { const x = pinsInfo[code] || {}; pinForm = { name: x.name || '', emoji: x.emoji || PEMOJI[0], color: x.color || PCOLORS[0], code, db, fromRoom: false }; return render(); }
+    if (a === 'rm-parc') { if (!isHost()) return; return openModal(`<h3>أرشفة الغرفة؟</h3><p>تختفي من القائمة الرئيسية ويبقى كودها وإحصائياتها، ويمكن إعادتها لاحقاً.</p><button class="btn" data-a="rm-parcok">أرشفة</button><button class="btn gr" data-a="back">تراجع</button>`); }
+    if (a === 'rm-parcok') { closeModal(); return pinArchive(code, db, !(pinsInfo[code] && pinsInfo[code].archived)); }
     if (a === 'rm-vmic') return VC.toggle();
     if (a === 'rm-vpeer') return VC.mutePeer(b.dataset.c);
     if (a === 'rm-copen') return VC.chatOpen();
