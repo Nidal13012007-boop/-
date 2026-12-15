@@ -303,6 +303,35 @@ html.gp body>*:not(iframe){visibility:hidden}html.gp *,html.gp *::before,html.gp
 .nx-wrap .zk{border:2px solid #ffc940!important;background:linear-gradient(90deg,#2c1766,#4c1d95,#2c1766)!important}
 @media(max-width:339px){.nx-home .nx-grid{grid-template-columns:1fr}}
 @media(hover:hover){.nx-c,.nx-f{transition:translate .2s,filter .2s}.nx-c:hover,.nx-f:hover{translate:0 -4px;filter:brightness(1.12)}}
+/* ===== بطاقات الألعاب: مربعة، صف دائري لا نهائي، والبطاقة التي في المنتصف تكبر ===== */
+.nx-home .nx-grid{--cw:clamp(104px,28vw,124px);display:flex;flex-wrap:nowrap;align-items:center;gap:10px;overflow-x:auto;overflow-y:hidden;margin:-12px -16px -28px;padding:20px 0 40px;scroll-snap-type:x mandatory;overscroll-behavior-x:contain;-webkit-overflow-scrolling:touch;touch-action:pan-x pan-y;user-select:none;-webkit-user-select:none;scrollbar-width:none}
+.nx-home .nx-grid::-webkit-scrollbar{display:none}
+.nx-home .nx-grid::before,.nx-home .nx-grid::after{content:"";flex:0 0 calc(50% - var(--cw)/2 - 10px)}
+.nx-home .nx-grid{cursor:grab;scroll-behavior:auto}
+.nx-home .nx-grid.drag,.nx-home .nx-grid.glide{scroll-snap-type:none}.nx-home .nx-grid.drag{cursor:grabbing}.nx-home .nx-grid.drag .nx-c{pointer-events:none}
+.nx-home .nx-grid.nj .nx-c,.nx-home .nx-grid.nj .nx-c::after,.nx-home .nx-grid.nj .nx-ic{transition:none!important}
+.nx-home .nx-grid .nx-c{flex:0 0 var(--cw);width:var(--cw);height:var(--cw);min-height:0;padding:8px 6px 6px;flex-direction:column;align-items:center;justify-content:center;gap:6px;overflow:visible;scroll-snap-align:center;border-radius:20px;border:2px solid rgba(var(--ga),.55);background:linear-gradient(160deg,rgba(var(--ga),.42),#190e36 85%);box-shadow:0 5px 12px rgba(var(--ga),.16);scale:calc((.9 + .22 * var(--p,0)) * var(--pr,1));opacity:calc(.8 + .2 * var(--p,0));will-change:scale,opacity;transition:border-color .2s,translate .2s,--pr .16s ease-out;animation-duration:.35s;animation-delay:calc(var(--i)*25ms)}
+.nx-home .nx-grid .nx-c::before{content:"";position:absolute;inset:0;border-radius:inherit;background:repeating-linear-gradient(45deg,#ffffff10 0 2px,transparent 2px 14px);pointer-events:none}
+.nx-home .nx-grid .nx-c::after{content:"";position:absolute;inset:0;border-radius:inherit;box-shadow:0 12px 26px rgba(var(--ga),.55),0 0 0 3px rgba(var(--ga),.25);opacity:var(--p,0);will-change:opacity;pointer-events:none}
+.nx-home .nx-grid .nx-c.cur{z-index:2;border-color:rgb(var(--ga))}
+@property --pr{syntax:'<number>';inherits:true;initial-value:1}
+@property --p{syntax:'<number>';inherits:true;initial-value:0}
+.nx-home .nx-grid.pick .nx-c{transition:border-color .2s,translate .2s,--pr .16s ease-out,--p .24s cubic-bezier(.2,.8,.2,1)}
+.nx-home .nx-grid .nx-c:active{--pr:.93}
+@media(hover:hover){.nx-home .nx-grid .nx-c:hover{translate:0 -3px;filter:none}}
+.nx-home .nx-grid .nx-bad{opacity:calc(.5 + .22 * var(--p,0))}
+.nx-home .nx-grid .nx-c .nx-ic{flex:none;width:44px;height:44px;border:0;border-radius:14px;background:radial-gradient(circle at 50% 55%,#fff5,transparent 55%),linear-gradient(165deg,rgb(var(--ga)),#2a0f5c);scale:calc(1 + .1 * var(--p,0))}
+.nx-home .nx-grid .nx-c .nx-ic::before{inset:0;border:0;border-radius:14px;background:repeating-linear-gradient(45deg,#ffffff14 0 2px,transparent 2px 12px)}
+.nx-home .nx-grid .nx-c .nx-ic .ic{width:28px;height:28px;color:#fff;filter:none;rotate:-8deg}
+.nx-home .nx-grid .nx-c.off .nx-ic,.nx-home .nx-grid .nx-c.off .nx-ic *{animation-play-state:paused!important}
+.nx-home .nx-grid .nx-nm{flex:none;width:100%;margin:0;padding:0;text-align:center;position:relative;z-index:1}
+.nx-home .nx-grid .nx-nm b{display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;font-size:.82rem;line-height:1.25;color:#fff;text-shadow:0 1px 4px rgba(0,0,0,.45)}
+.nx-home .nx-grid .nx-c>.fav{position:absolute;top:3px;left:3px;z-index:2;width:24px;height:24px;padding:5px}.nx-home .nx-grid .nx-c>.fav .ic{width:100%;height:100%}
+.nx-home .nx-grid .nx-c>.lockic{position:absolute;top:8px;left:8px;z-index:2;width:16px;height:16px}
+.nx-home .nx-grid .nx-lk{background:repeating-linear-gradient(135deg,rgba(255,255,255,.04) 0 6px,transparent 6px 12px),#120b26;border-color:rgba(255,255,255,.14);box-shadow:none}
+.nx-home .nx-grid .nx-lk.cur{border-color:rgba(255,255,255,.3)}.nx-home .nx-grid .nx-lk.cur::after{box-shadow:0 10px 22px rgba(0,0,0,.5)}
+@media(min-width:760px){.nx-home .nx-grid{margin:-12px 0 -28px}}
+@media(prefers-reduced-motion:reduce){.nx-home .nx-grid .nx-c,.nx-home .nx-grid .nx-c .nx-ic{transition:none}}
 @media(orientation:landscape) and (max-height:500px){.nx-art{display:none}}
 @media(min-width:760px){
 main:has(.nx-home){max-width:1160px}
@@ -443,6 +472,25 @@ const beep = (f = 520, d = .08) => {
     o.connect(g).connect(ac.destination); o.start(); o.stop(t + d);
   } catch (e) {}
 };
+
+// مؤثرات بطاقات الألعاب (تحترم وضع الصامت): نقرة خفيفة عند مرور كل بطاقة، نغمة صاعدة عند الاختيار، ونغمة منخفضة للمختومة
+const gxTone = (f, d, o = {}) => {
+  if (S.mute) return;
+  try {
+    ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume();
+    const t = ac.currentTime + (o.at || 0), os = ac.createOscillator(), g = ac.createGain();
+    os.type = o.type || 'sine'; os.frequency.setValueAtTime(f, t);
+    if (o.to) os.frequency.exponentialRampToValueAtTime(o.to, t + d);
+    g.gain.setValueAtTime(.0001, t); g.gain.exponentialRampToValueAtTime(o.v || .08, t + .008); g.gain.exponentialRampToValueAtTime(.0001, t + d);
+    os.connect(g).connect(ac.destination); os.start(t); os.stop(t + d + .03);
+  } catch (e) {}
+};
+const gxSfx = {
+  tick: i => gxTone(1380 + (i % 3) * 90, .04, {type: 'triangle', v: .04, to: 1000}),
+  pick: () => { gxTone(523, .1, {v: .09}); gxTone(784, .14, {v: .08, at: .07}); gxTone(1047, .2, {v: .05, at: .14}); },
+  lock: () => { gxTone(190, .2, {type: 'square', v: .04, to: 120}); gxTone(150, .22, {type: 'square', v: .04, at: .13, to: 95}); }
+};
+document.addEventListener('pointerdown', () => { try { ac = ac || new AudioContext(); if (ac.state === 'suspended') ac.resume(); } catch (e) {} }, {passive: true});
 const vib = p => { if (S.vib && navigator.vibrate) navigator.vibrate(p); };
 const toast = m => {
   const t = $('#toast'); t.textContent = m; t.classList.add('on');
@@ -466,12 +514,10 @@ const nxData = (g, i) => `id="c-${g.id}" data-a="play" data-v="${g.id}" data-n="
 const nxFav = g => g.l ? ic('lock', 'lockic') : `<button class="fav ${S.fav.includes(g.id) ? 'on' : ''}" data-a="fav" data-v="${g.id}" aria-label="المفضلة">${ic('heart')}</button>`;
 function card(g, i) {
   const bad = !g.l && !fits(g);
-  const st = g.l ? 'مختومة' : bad ? (n() < g.a ? `تحتاج ${nxa(g.a)}+` : `حتى ${nxa(g.b)}`) : 'جاهزة';
   return `<div class="nx-g nx-c ${g.l ? 'nx-lk' : ''} ${bad ? 'nx-bad' : ''}" ${nxData(g, i)}>
-    <div class="nx-top"><span class="nx-no">${nxa(String(G.indexOf(g) + 1).padStart(2, '0'))}</span>${nxFav(g)}</div>
     <div class="nx-ic">${ic(g.i)}</div>
-    <div class="nx-nm"><b>${g.n}</b><div class="nx-mt"><span>${ic('users', 'sm')}${nxa(g.s || g.a + '-' + g.b)}</span><span class="nx-st"><i></i>${st}</span></div></div>
-    ${g.l ? '' : `<span class="nx-play">${ic('play', 'sm')} العب الآن</span>`}
+    <div class="nx-nm"><b>${g.n}</b></div>
+    ${nxFav(g)}
   </div>`;
 }
 function feat(g) {
@@ -484,6 +530,118 @@ function feat(g) {
     ${nxFav(g)}
   </div>`;
 }
+// ===== الصف الدائري اللانهائي =====
+// تُنسخ بطاقات الصف قبل الأصل وبعده (3 نسخ). عند توقف السحب نعود بصمت إلى النسخة الوسطى،
+// فيبدو الصف بلا نهاية: بعد آخر لعبة تأتي الأولى وهكذا. لا حلقة إن كانت البطاقات الظاهرة أقل من 3
+const GXD = getComputedStyle(document.documentElement).direction === 'rtl' ? -1 : 1; // اتجاه scrollLeft
+const gxStep = g => g._st || (g._st = (c => c && c.offsetWidth ? c.offsetWidth + 10 : 0)(g.querySelector('.nx-c:not([hidden])'))); // عرض البطاقة + الفاصل (مخزّن لتجنّب إعادة التخطيط أثناء التمرير)
+const gxCards = g => g._cs || (g._cs = [...g.querySelectorAll('.nx-c:not([hidden])')]);
+// إيقاف حركة أيقونات البطاقات الخارجة عن الشاشة لتوفير الأداء
+const gxIO = window.IntersectionObserver ? new IntersectionObserver(es => es.forEach(x => x.target.classList.toggle('off', !x.isIntersecting)), {rootMargin: '0px 40px'}) : null;
+const gxBuild = g => {
+  g.querySelectorAll('.cl').forEach(c => c.remove());
+  g.querySelectorAll('.cur').forEach(c => c.classList.remove('cur'));
+  g._cur = null; g._sel = null; g._act = null; g._loop = 0; g._cs = null; g._st = 0;
+  const os = [...g.querySelectorAll('.nx-c')], n = os.filter(c => !c.hidden).length;
+  if (n < 3) { g.scrollLeft = 0; return; }
+  const fb = document.createDocumentFragment(), fa = document.createDocumentFragment();
+  const mk = c => { const k = c.cloneNode(true); k.removeAttribute('id'); k.classList.add('cl'); k.querySelectorAll('button').forEach(x => { x.tabIndex = -1; }); if (gxIO) gxIO.observe(k); return k; };
+  os.forEach(c => { fb.appendChild(mk(c)); fa.appendChild(mk(c)); });
+  g.insertBefore(fb, os[0]); g.appendChild(fa); g._loop = 1;
+  g.classList.add('nj'); g.scrollLeft = GXD * n * gxStep(g); void g.offsetWidth; g.classList.remove('nj');
+};
+// البطاقة الأقرب لمنتصف الصف تكبر، وعند الانتقال لبطاقة جديدة تصدر نقرة خفيفة (الحساب بالإزاحة مباشرة لتبقى الحركة خفيفة)
+const gxFocus = (g, snd) => {
+  const cs = gxCards(g); if (!cs.length) return;
+  const st = gxStep(g) || 1, pos = Math.abs(g.scrollLeft) / st;
+  // إن لمس المستخدم الشريط (حرّكه) بعد اختيار بطاقة بالضغط، يعود الاختيار لتتبّع المنتصف
+  if (g._sel && !g._anim && (!g._sel.isConnected || g._sel.hidden || Math.abs(g.scrollLeft - g._ss) > 4)) { g._sel = null; clearTimeout(g._pt); g._pt = setTimeout(() => g.classList.remove('pick'), 280); }
+  const sel = g._sel;
+  // تدرّج متصل: كل بطاقة تكبر وتضيء بنسبة قربها من المنتصف (بدل قفزة واحدة)، فتتبع الحركة الإصبع حرفياً
+  const lo = Math.max(0, Math.floor(pos) - 1), hi = Math.min(cs.length - 1, Math.ceil(pos) + 1), now = [];
+  for (let k = lo; k <= hi; k++) { const d = Math.min(1, Math.abs(k - pos)), v = 1 - d, e = sel ? 0 : v * v * (3 - 2 * v); cs[k].style.setProperty('--p', e.toFixed(3)); now.push(cs[k]); }
+  if (sel) { sel.style.setProperty('--p', '1'); if (!now.includes(sel)) now.push(sel); }
+  if (g._act) g._act.forEach(c => { if (!now.includes(c)) c.style.removeProperty('--p'); });
+  g._act = now;
+  const i = Math.min(cs.length - 1, Math.max(0, Math.round(pos))), b = sel || cs[i];
+  if (g._cur === b) return;
+  if (g._cur) g._cur.classList.remove('cur');
+  b.classList.add('cur'); g._cur = b;
+  if (snd && !sel) { const t = performance.now(); if (t - (g._tk || 0) > 45) { g._tk = t; gxSfx.tick(i); } }
+};
+// تحريك الصف بنعومة قصوى (بدون مكتبات): منحنى تباطؤ طبيعي، ويُلغى فوراً عند لمس الصف
+const gxStop = g => { if (g._raf) { cancelAnimationFrame(g._raf); g._raf = 0; } g._anim = 0; g.classList.remove('glide'); };
+const gxGo = (g, to, dur, ease) => {
+  gxStop(g);
+  const from = g.scrollLeft, max = g.scrollWidth - g.clientWidth;
+  to = GXD < 0 ? -Math.min(max, Math.max(0, -to)) : Math.min(max, Math.max(0, to));
+  const dist = to - from;
+  const fin = () => { g._raf = 0; g._anim = 0; g.classList.remove('glide'); g.scrollLeft = to; g._sel = null; clearTimeout(g._pt); g._pt = setTimeout(() => g.classList.remove('pick'), 280); gxFocus(g, false); gxIdle(g); };
+  if (Math.abs(dist) < .5) return fin();
+  dur = dur || Math.min(620, Math.max(300, 240 + Math.abs(dist) * .5));
+  ease = ease || (t => 1 - Math.pow(1 - t, 4));
+  g._anim = 1; g.classList.add('glide');
+  const t0 = performance.now();
+  const step = now => {
+    const t = Math.min(1, (now - t0) / dur);
+    g.scrollLeft = from + dist * ease(t);
+    if (t < 1) g._raf = requestAnimationFrame(step); else fin();
+  };
+  g._raf = requestAnimationFrame(step);
+};
+// اختيار بطاقة بالضغط: تتحدد فوراً (تكبر وتضيء) وينزلق الشريط بنعومة حتى تستقر في المنتصف دون دخول اللعبة
+const gxSelect = c => {
+  const g = c.closest('.nx-grid'); if (!g) return;
+  const i = gxCards(g).indexOf(c); if (i < 0) return;
+  gxStop(g); clearTimeout(g._pt); g.classList.add('pick');
+  g._sel = c; g._ss = g.scrollLeft; gxFocus(g, false);
+  gxSfx.tick(i); vib(8);
+  gxGo(g, GXD * i * gxStep(g));
+};
+// إعادة الموضع إلى النسخة الوسطى (بلا حركة) بعد توقف السحب
+const gxNorm = g => {
+  if (!g._loop) return;
+  const n = g.querySelectorAll('.nx-c:not([hidden])').length / 3, st = gxStep(g), i = Math.round(Math.abs(g.scrollLeft) / (st || 1));
+  if (!st || (i >= n && i < 2 * n)) return;
+  g.classList.add('nj'); g.scrollLeft = GXD * (i < n ? i + n : i - n) * st; gxFocus(g, false); void g.offsetWidth; g.classList.remove('nj');
+};
+let gxT = 0; // 1 أثناء لمس الشاشة، فلا نقفز والإصبع على الصف
+const gxIdle = g => { clearTimeout(g._it); g._it = setTimeout(() => { if (gxT || g._anim || g.classList.contains('drag')) return gxIdle(g); gxNorm(g); }, 140); };
+document.addEventListener('touchstart', e => { gxT = 1; const g = e.target.closest && e.target.closest('.nx-grid'); if (g && g._anim) gxStop(g); }, {capture: true, passive: true});
+document.addEventListener('touchend', () => { gxT = 0; }, true); document.addEventListener('touchcancel', () => { gxT = 0; }, true);
+document.addEventListener('scroll', e => { const g = e.target; if (g && g.classList && g.classList.contains('nx-grid')) { gxFocus(g, true); if (g._loop) gxIdle(g); } }, true);
+let gxW = innerWidth; // عند تغيّر عرض الشاشة (تدوير الجهاز) نُبقي البطاقة المحددة في المنتصف
+window.addEventListener('resize', () => { if (innerWidth === gxW) return; gxW = innerWidth; document.querySelectorAll('.nx-grid').forEach(g => { g._st = 0; if (g._cur) g._cur.scrollIntoView({inline: 'center', block: 'nearest'}); gxFocus(g, false); }); });
+// سحب الصف بالماوس على الحاسوب: يتبع المؤشر حرفياً، وعند الإفلات ينزلق بقصور ذاتي ثم يستقر على أقرب بطاقة (على الجوال السحب بالإصبع أصلي وسلس)
+(() => {
+  let g, x0, s0, mv, last = 0, pid, smp = [];
+  document.addEventListener('pointerdown', e => {
+    if (e.pointerType !== 'mouse' || e.button) return;
+    g = e.target.closest('.nx-grid'); if (!g) return; gxStop(g); x0 = e.clientX; s0 = g.scrollLeft; mv = 0; pid = e.pointerId; smp = [[performance.now(), s0]];
+  });
+  document.addEventListener('pointermove', e => {
+    if (!g) return; const dx = e.clientX - x0;
+    if (!mv) { if (Math.abs(dx) < 6) return; mv = 1; g.classList.add('drag'); try { g.setPointerCapture(pid); } catch (_) {} }
+    g.scrollLeft = s0 - dx;
+    const t = performance.now(); smp.push([t, g.scrollLeft]); while (smp.length > 2 && t - smp[0][0] > 90) smp.shift();
+  });
+  const end = e => {
+    if (!g) return; const gg = g; g = null;
+    try { gg.releasePointerCapture(pid); } catch (_) {}
+    if (!mv) return;
+    last = Date.now();
+    const st = gxStep(gg) || 1, a = smp[0], b = smp[smp.length - 1], dt = Math.max(1, b[0] - a[0]);
+    let v = e && e.type === 'pointercancel' ? 0 : (b[1] - a[1]) / dt; // بكسل/مللي ثانية
+    if (performance.now() - b[0] > 80) v = 0; // توقف قبل الإفلات: لا قصور
+    const cap = Math.max(1, (gg.querySelectorAll('.nx-c:not([hidden])').length / (gg._loop ? 3 : 1)) - 1) * st;
+    const proj = Math.max(-cap, Math.min(cap, v * 320)), cur = gg.scrollLeft;
+    const tgt = Math.round((cur + proj) / st / GXD) * st * GXD, dist = Math.abs(tgt - cur);
+    gg.classList.remove('drag');
+    gxGo(gg, tgt, Math.min(900, Math.max(300, Math.abs(v) > .05 ? 3 * dist / Math.abs(v) : 300)));
+  };
+  document.addEventListener('pointerup', end); document.addEventListener('pointercancel', end);
+  document.addEventListener('click', e => { if (Date.now() - last < 250 && e.target.closest('.nx-grid')) { e.stopPropagation(); e.preventDefault(); } }, true);
+})();
 // البحث والتصنيف بلا إعادة رسم حتى تبقى الحركة انسيابية
 function gxApply() {
   const q = GX.q.trim().toLowerCase(), f = GX.f; let vis = 0;
@@ -493,6 +651,7 @@ function gxApply() {
   });
   document.querySelectorAll('.nx-grp').forEach(s => s.hidden = !s.querySelector('.nx-g:not([hidden])'));
   const e = $('.nx-em'); if (e) e.hidden = !!vis;
+  document.querySelectorAll('.nx-grid').forEach(g => { gxBuild(g); gxFocus(g, false); });
 }
 // أذكار وأحاديث صحيحة تتبدل كل 30 ثانية أو بالضغط عليها، والأيقونة الإسلامية تتبدل معها
 const Z = [
@@ -546,8 +705,9 @@ function names() {
 }
 function render() {
   document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === T));
+  const gsx = [...document.querySelectorAll('.nx-grid')].map(e => e.scrollLeft);
   $('#app').innerHTML = T === 'res' && window.hubHTML ? hubHTML() : T === 'games' ? games() : names();
-  if (T === 'games') gxApply();
+  if (T === 'games') { gxApply(); document.querySelectorAll('.nx-grid').forEach((e, i) => { if (gsx[i]) { e.style.scrollBehavior = 'auto'; e.scrollLeft = gsx[i]; e.style.scrollBehavior = ''; } gxFocus(e, false); }); if (gxIO) document.querySelectorAll('.nx-grid .nx-c').forEach(c => gxIO.observe(c)); }
 }
 const modal = h => { $('#modal').innerHTML = `<div class="ov" data-a="close"><div class="box">${h}</div></div>`; };
 const sw = (k, l) => `<div class="sw"><span>${l}</span><button data-a="tg" data-v="${k}" class="${S[k] ? 'on' : ''}" role="switch" aria-checked="${!!S[k]}"><b></b></button></div>`;
@@ -556,8 +716,8 @@ const sw = (k, l) => `<div class="sw"><span>${l}</span><button data-a="tg" data-
 const A = {
   tab,
   close() { $('#modal').innerHTML = ''; },
-  play(id) {
-    const g = gm(id), el = $('#c-' + id);
+  play(id, ec) {
+    const g = gm(id), el = ec && ec.classList && ec.classList.contains('nx-c') ? ec : $('#c-' + id);
     if (g.l) { el.classList.remove('shake'); void el.offsetWidth; el.classList.add('shake'); vib([30, 40, 30]); return toast('هذه اللعبة قريباً'); }
     if ((id === 'bara' && n() < g.a) || (['xo', 'c4', 'pent'].includes(id) && n() < 2)) return A.lob(id);
     if (id === 'bara' && !fits(g)) return toast(n() < g.a ? `تحتاج ${g.a} لاعبين على الأقل` : `الحد الأقصى ${g.b} لاعباً`);
@@ -571,8 +731,8 @@ const A = {
     const w = p[Math.random() * p.length | 0]; let k = 0;
     const step = () => {
       document.querySelectorAll('.hl').forEach(c => c.classList.remove('hl'));
-      if (k < 9) { $('#c-' + p[k % p.length].id).classList.add('hl'); beep(400 + k * 60, .05); k++; setTimeout(step, 90 + k * 12); }
-      else { $('#c-' + w.id).classList.add('hl'); beep(900, .2); vib(40); setTimeout(() => A.play(w.id), 600); }
+      if (k < 9) { const e = $('#c-' + p[k % p.length].id); e.classList.add('hl'); e.scrollIntoView({inline: 'center', block: 'nearest'}); beep(400 + k * 60, .05); k++; setTimeout(step, 90 + k * 12); }
+      else { const e = $('#c-' + w.id); e.classList.add('hl'); e.scrollIntoView({inline: 'center', block: 'nearest'}); beep(900, .2); vib(40); setTimeout(() => A.play(w.id), 600); }
     };
     step();
   },
@@ -631,7 +791,9 @@ document.addEventListener('change', e => {
 document.addEventListener('click', e => {
   const el = e.target.closest('[data-a]');
   if (!el || (el.classList.contains('ov') && e.target !== el)) return;
-  beep(600); vib(10);
+  if (el.classList.contains('nx-c') && el.closest('.nx-grid') && !el.classList.contains('cur')) { gxSelect(el); return; }
+  if (el.classList.contains('nx-g')) (el.classList.contains('nx-lk') ? gxSfx.lock : gxSfx.pick)(); else beep(600);
+  vib(10);
   if (A[el.dataset.a]) A[el.dataset.a](el.dataset.v, el);
 });
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && e.target.id === 'nm') A.add(); });
