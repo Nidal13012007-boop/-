@@ -534,7 +534,7 @@ function games() {
   ${ft ? grp('الأبرز', [ft], feat(ft)) : ''}${grp('الألعاب', rest, grid(rest))}${grp('مختومة', sealed, grid(sealed))}
   <div class="nx-em" hidden>${ic('search')}<b>لا توجد ألعاب مطابقة</b><small>جرّب كلمة أخرى أو غيّر التصنيف</small></div>
   </div>
-  ${zk()}<div class="ver"><small>الإصدار 11.30.0 · حسابات</small><small class="by">NIDAL</small></div></div>`;
+  ${zk()}<div class="ver"><small>الإصدار 11.31.0 · حسابات</small><small class="by">NIDAL</small></div></div>`;
 }
 function names() {
   const cnt = n() ? `${nxa(n())} من ${nxa(12)} لاعباً في المجلس` : 'أضف لاعبيك ليبدأ المجلس';
@@ -745,7 +745,7 @@ const head = () => {
     w.style.cssText = 'display:flex;gap:8px'; hd.append(w); w.append(b, st);
   }
   b.style.cssText = 'width:auto;padding:0 14px;gap:6px;font:800 .85rem Cairo,sans-serif';
-  b.innerHTML = U ? `${ic('user')}<span>${esc(U.name)}</span>` : `${ic('user')}<span>دخول</span>`;
+  b.innerHTML = U ? `${ic('user')}<span>${esc(dn())}</span>` : `${ic('user')}<span>دخول</span>`;
 };
 const form = () => `<div class="nx-set"><h3>${mode === 'in' ? 'تسجيل الدخول' : 'حساب جديد'}</h3>
   <p class="lbl">اسم المستخدم</p><input id="au" style="width:100%;box-sizing:border-box" maxlength="14" autocomplete="username" placeholder="اسمك في اللعبة">
@@ -755,10 +755,7 @@ const form = () => `<div class="nx-set"><h3>${mode === 'in' ? 'تسجيل الد
   <button class="btn ghost" data-a="amode">${mode === 'in' ? 'ليس لدي حساب' : 'لدي حساب بالفعل'}</button>
   <button class="btn ghost" data-a="close">إلغاء</button></div>`;
 
-A.acct = () => U
-  ? modal(`<div class="nx-set"><h3>${esc(U.name)}</h3><p class="lbl">بياناتك محفوظة في حسابك وتظهر على أي جهاز</p>
-    <button class="btn ghost" data-a="asyn">مزامنة الآن</button><button class="btn danger" data-a="aout">تسجيل الخروج</button><button class="btn ghost" data-a="close">إغلاق</button></div>`)
-  : (mode = 'in', modal(form()));
+A.acct = () => U ? document.querySelector('nav [data-t=prof]').click() : (mode = 'in', modal(form()));
 A.amode = () => { mode = mode === 'in' ? 'up' : 'in'; modal(form()); };
 A.aok = async (v, el) => {
   if (!KEY) return toast('ضع apiKey في أعلى الملف (AJ_API_KEY)');
@@ -772,7 +769,7 @@ A.aok = async (v, el) => {
     const j = up ? null : await pull();
     if (j && j.data && S.names.length && !confirm('سيتم استبدال بيانات هذا الجهاز ببيانات حسابك. متابعة؟')) { U = null; put(); el.disabled = false; return; }
     if (j && j.data) apply(j); else await push();
-    A.close(); head(); render(); toast(up ? 'تم إنشاء حسابك' : 'أهلاً ' + nm);
+    if (!pr().since) { (S.prof = S.prof || {}).since = Date.now(); save(); } A.close(); head(); render(); toast(up ? 'تم إنشاء حسابك' : 'أهلاً ' + nm);
   } catch (e) { U = null; put(); el.disabled = false; toast(ERR[e.message] || 'تعذّر الاتصال، حاول مرة أخرى'); }
 };
 A.asyn = () => sync().then(() => toast('تمت المزامنة')).catch(() => toast('تعذّرت المزامنة'));
@@ -782,13 +779,58 @@ A.aout = async () => {
   U = null; put(); ls.removeItem('aj_dirty'); ls.removeItem('aj_ts'); S = fresh(); save(); A.close(); head(); render(); toast('تم تسجيل الخروج');
 };
 document.addEventListener('keydown', e => { if (e.key === 'Enter' && ['au', 'ac', 'ac2'].includes(e.target.id)) A.aok(0, $('#modal [data-a=aok]')); });
+const COL = ['#c9a24b', '#e5484d', '#2fb344', '#3b82f6', '#a855f7', '#f97316'];
+const EMO = ['😀', '😎', '🤩', '🥳', '🦁', '🐯', '🦊', '🐼', '🐸', '🦄', '🐙', '🦉', '👑', '🔥', '⚡', '🎮', '🎯', '🚀', '🌙', '💎'];
+const pr = () => S.prof || {}, dn = () => pr().dn || U.name;
+const av = (p, z) => `<div style="width:${z}px;height:${z}px;border-radius:50%;border:3px solid ${COL[p.col | 0]};background:#17171d;background-image:${p.ph ? `url('${p.ph}')` : 'none'};background-size:cover;background-position:center;display:grid;place-items:center;font:900 ${z * .45}px Cairo,sans-serif;overflow:hidden;margin:0 auto 10px;color:#fff">${p.ph ? '' : esc(p.em || [...dn()][0])}</div>`;
+const sty = document.createElement('style');
+sty.textContent = '.pe{width:40px;height:40px;border-radius:12px;border:2px solid var(--bd);background:var(--card);font-size:1.3rem;cursor:pointer;padding:0}.pe.on{border-color:#c9a24b;transform:scale(1.1)}.pta{width:100%;box-sizing:border-box;border:2px solid var(--bd);background:var(--card);color:var(--t);border-radius:18px;padding:12px 16px;font:600 1rem Cairo,sans-serif;outline:0;resize:none}';
+document.head.append(sty);
+let D = {};
+const pv = () => { $('#pav').innerHTML = av(D, 84); };
+const pick = (a, v) => document.querySelectorAll('[data-a=' + a + ']').forEach(b => b.classList.toggle('on', b.dataset.v === String(v)));
+const pform = () => `<div class="nx-set"><h3>تعديل الملف الشخصي</h3><div id="pav">${av(D, 84)}</div>
+  <div class="row" style="margin-bottom:6px"><button class="btn ghost" data-a="pph">📷 صورة</button><button class="btn ghost" data-a="pphx">إزالة الصورة</button></div>
+  <input type="file" id="pphf" accept="image/*" hidden>
+  <p class="lbl">الرمز</p><div class="chips" style="display:flex;flex-wrap:wrap;gap:6px">${EMO.map(e => `<button class="pe ${D.em === e && !D.ph ? 'on' : ''}" data-a="pem" data-v="${e}">${e}</button>`).join('')}</div>
+  <p class="lbl">اللون</p><div style="display:flex;gap:8px">${COL.map((c, i) => `<button class="pe ${(D.col | 0) === i ? 'on' : ''}" style="background:${c}" data-a="pcol" data-v="${i}" aria-label="لون"></button>`).join('')}</div>
+  <p class="lbl">الاسم الظاهر</p><input id="pdn" style="width:100%;box-sizing:border-box" maxlength="14" value="${esc(D.dn || U.name)}">
+  <p class="lbl">الحالة</p><input id="pst" style="width:100%;box-sizing:border-box" maxlength="30" placeholder="مثال: جاهز للعب 🎮" value="${esc(D.st || '')}">
+  <p class="lbl">نبذة عنك</p><textarea id="pbi" class="pta" rows="3" maxlength="120" placeholder="اكتب وصفاً قصيراً عنك">${esc(D.bio || '')}</textarea>
+  <p class="lbl">المدينة</p><input id="pci" style="width:100%;box-sizing:border-box" maxlength="20" placeholder="اختياري" value="${esc(D.city || '')}">
+  <p class="lbl">لعبتي المفضلة</p><select id="pfg" class="pta"><option value="">—</option>${G.filter(g => !g.l).map(g => `<option value="${g.id}" ${D.fg === g.id ? 'selected' : ''}>${esc(g.n)}</option>`).join('')}</select>
+  <button class="btn" data-a="psave">حفظ</button><button class="btn ghost" data-a="close">إلغاء</button></div>`;
+A.pedit = () => { D = Object.assign({}, pr()); modal(pform()); };
+A.pem = v => { D.em = v; D.ph = ''; pv(); pick('pem', v); };
+A.pcol = v => { D.col = +v; pv(); pick('pcol', v); };
+A.pph = () => $('#pphf').click();
+A.pphx = () => { D.ph = ''; pv(); };
+document.addEventListener('change', e => {
+  if (e.target.id !== 'pphf') return; e.stopPropagation();
+  const f = e.target.files[0]; if (!f) return;
+  const im = new Image(), u = URL.createObjectURL(f);
+  im.onload = () => { const c = document.createElement('canvas'), s = Math.min(im.width, im.height); c.width = c.height = 160;
+    c.getContext('2d').drawImage(im, (im.width - s) / 2, (im.height - s) / 2, s, s, 0, 0, 160, 160);
+    D.ph = c.toDataURL('image/jpeg', .75); URL.revokeObjectURL(u); pv(); pick('pem', ''); };
+  im.onerror = () => toast('تعذّر قراءة الصورة'); im.src = u;
+}, true);
+A.psave = () => {
+  const nm = $('#pdn').value.trim().replace(/\s+/g, ' ');
+  if (nm.length < 2) return toast('الاسم حرفان على الأقل');
+  Object.assign(S.prof = S.prof || {}, {dn: nm === U.name ? '' : nm, st: $('#pst').value.trim(), bio: $('#pbi').value.trim(), city: $('#pci').value.trim(), fg: $('#pfg').value, em: D.em || '', col: D.col | 0, ph: D.ph || ''});
+  save(); A.close(); head(); render(); toast('تم حفظ الملف الشخصي');
+};
 const prof = () => {
   const pts = Object.values(S.pts || {}).reduce((a, b) => a + b, 0), rounds = Object.values(S.g || {}).reduce((a, r) => a + (r.rounds || 0), 0);
   if (!U) return `<div class="nx-wrap"><div class="nx-hd"><div class="nx-sig">${ic('user')}</div><div class="nx-tag">الملف الشخصي</div><div class="nx-sub">سجّل دخولك لحفظ بياناتك وفتحها على أي جهاز</div></div>
     <div class="nx-set" style="padding:0 16px"><button class="btn" data-a="acct">تسجيل الدخول / حساب جديد</button></div></div>`;
-  return `<div class="nx-wrap"><div class="nx-hd"><div class="nx-sig"><b style="font:900 1.6rem Cairo,sans-serif">${esc([...U.name][0])}</b></div><div class="nx-tag">${esc(U.name)}</div><div class="nx-sub">بياناتك محفوظة في حسابك</div></div>
+  const p = pr(), g = p.fg && gm(p.fg), cs = 'border:1px solid rgba(201,162,75,.4);border-radius:30px;padding:6px 14px;font-weight:700;font-size:.85rem',
+    chip = (i, x) => x ? `<span style="${cs}">${i} ${esc(x)}</span>` : '';
+  return `<div class="nx-wrap"><div class="nx-hd">${av(p, 104)}<div class="nx-tag">${esc(dn())}</div><div class="nx-sub">@${esc(U.name)}${p.st ? ' · ' + esc(p.st) : ''}</div></div>
+    ${p.bio ? `<p style="margin:10px 20px;text-align:center;line-height:1.8;white-space:pre-wrap">${esc(p.bio)}</p>` : ''}
+    <div style="display:flex;flex-wrap:wrap;gap:8px;justify-content:center;margin:8px 16px">${chip('📍', p.city)}${chip('🎮', g && g.n)}${chip('📅', p.since && 'انضم ' + new Date(p.since).toLocaleDateString('ar'))}</div>
     <div class="nx-stats" style="margin:12px 16px"><div>👥<b>${S.names.length}</b>لاعبين</div><div>⭐<b>${pts}</b>نقطة</div><div>🎮<b>${rounds}</b>جولة</div><div>❤️<b>${S.fav.length}</b>مفضلة</div></div>
-    <div class="nx-set" style="padding:0 16px"><button class="btn ghost" data-a="asyn">مزامنة الآن</button><button class="btn danger" data-a="aout">تسجيل الخروج</button></div></div>`;
+    <div class="nx-set" style="padding:0 16px"><button class="btn" data-a="pedit">تعديل الملف الشخصي</button><button class="btn ghost" data-a="asyn">مزامنة الآن</button><button class="btn danger" data-a="aout">تسجيل الخروج</button></div></div>`;
 };
 const r0 = render;
 render = () => { if (T !== 'prof') return r0(); document.querySelectorAll('nav button').forEach(b => b.classList.toggle('on', b.dataset.t === 'prof')); $('#app').innerHTML = prof(); };
