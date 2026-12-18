@@ -4972,6 +4972,17 @@ button.card{transition:transform .18s var(--e),filter .25s,box-shadow .25s}
 .nm>span{overflow:hidden;text-overflow:ellipsis}
 .rlink{background:none;border:0;color:#6fd0f7;font:700 14px Cairo,sans-serif;text-decoration:underline;cursor:pointer;padding:6px}
 .rhere{text-align:center;overflow-wrap:anywhere}.rnobody{margin-top:8px}
+.psec{font:700 30px/1.4 monospace;letter-spacing:6px;text-align:center;background:#000a;border:3px dashed #ffd23f;border-radius:12px;padding:12px;margin:10px 0;user-select:all}
+.mchips{display:flex;flex-wrap:wrap;gap:8px;margin-top:8px}.mchip{padding:9px 14px;border-radius:20px;border:3px solid #ffffff40;background:#143549;color:#fff;font:inherit;cursor:pointer}.mchip:disabled{opacity:.35;cursor:not-allowed}
+.plive{display:block;font-style:normal;font-size:11px;opacity:.85;margin-top:2px}.pmem{display:flex;align-items:center;justify-content:space-between;gap:8px;padding:8px 2px;border-bottom:1px solid #ffffff18}.pmem span{display:flex;flex-direction:column}.pmem small{opacity:.7}
+.pwrap{position:relative}.pwrap .pcard{width:100%;padding-inline-end:46px}.pst{position:absolute;inset-inline-end:6px;top:50%;transform:translateY(-50%);width:38px;height:38px;border-radius:10px;border:2px solid #ffffff30;background:#143549;font-size:18px;cursor:pointer}
+.ptabs{display:flex;gap:6px;margin-bottom:10px}.ptabs button{flex:1;padding:10px 4px;border-radius:12px;border:3px solid #ffffff30;background:#0c2638;color:#fff;font:inherit;font-size:14px;cursor:pointer}.ptabs button[aria-pressed=true]{border-color:#ffd23f;background:#1b4560}
+.prow{display:grid;grid-template-columns:28px 1fr auto 52px;gap:8px;align-items:center;padding:9px 4px;border-bottom:1px solid #ffffff18}.prow b{opacity:.6;text-align:center}.prow em{font-style:normal;opacity:.75;font-size:13px}.prow strong{color:#6bd66b;text-align:end}
+.pstar{background:#ffd23f22;border:2px solid #ffd23f66;border-radius:12px;padding:10px;margin:8px 0 0}
+.prec{display:flex;gap:12px;align-items:center;padding:9px 2px;border-bottom:1px solid #ffffff18}.prec i{font-style:normal;font-size:26px;width:36px;text-align:center}.prec span{display:flex;flex-direction:column}.prec small{opacity:.8}
+.pmat{display:flex;flex-direction:column;gap:2px;width:100%;text-align:start;padding:10px 12px;margin:6px 0;border-radius:12px;border:3px solid #ffffff30;background:#0c2638;color:#fff;font:inherit;cursor:pointer}.pmat.r{border-inline-start-color:#e5483a}.pmat.b{border-inline-start-color:#2f9ae0}.pmat small{opacity:.75}
+.pbd{display:grid;grid-template-columns:repeat(5,1fr);gap:4px;margin:10px 0 }.pbd span{font-size:10px;line-height:1.2;padding:6px 2px;border-radius:6px;text-align:center;background:#d8c9a3;color:#222;overflow-wrap:anywhere;opacity:.55}.pbd span.on{opacity:1}
+.pbd .r{background:#e5483a;color:#fff}.pbd .b{background:#2f9ae0;color:#fff}.pbd .k{background:#111;color:#fff}.pbd .n{background:#d8c9a3}.pcl2{padding:4px 0;font-size:14px}.pdet{max-height:78vh;overflow:auto}
 .pgrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(150px,1fr));gap:10px;margin:8px 0 12px}.pgrid.arch{opacity:.65}
 .pcard{display:flex;align-items:center;gap:10px;padding:10px 12px;border-radius:14px;border:3px solid var(--pc,#4cc4f5);background:#0c2638;color:#fff;font:inherit;cursor:pointer;text-align:start;min-height:56px}
 .pcard i{font-style:normal;font-size:26px}.pcard span{display:flex;flex-direction:column;min-width:0}.pcard b{overflow:hidden;text-overflow:ellipsis;white-space:nowrap}.pcard small{opacity:.7;letter-spacing:2px}
@@ -6897,6 +6908,15 @@ const Room = (() => {
         "$other": { ".validate": false }
       }
     },
+    "cnpinlog": {
+      "$code": {
+        ".read": true,
+        ".write": "$code.length === 5",
+        "$mid": {
+          ".validate": "newData.isString() && newData.val().length < 9000"
+        }
+      }
+    },
     "cnvoice": {
       "$code": {
         ".read": true,
@@ -7012,6 +7032,8 @@ const Room = (() => {
     Object.keys(o.marks || {}).forEach(k => { if (/^\d{1,2}$/.test(k)) marks[k] = str(o.marks[k], 16); });
     const out = { v: 1, host: str(o.host, 40), cfg: { start: ['r', 'b', 'x'].includes(c.start) ? c.start : 'x', tl: int(c.tl, 0, 600), ta: int(c.ta, 0, 600), mode: c.mode === 'duo' || c.mode === 'trio' ? c.mode : 'normal', level: Rules.LEVELS[c.level] ? c.level : 'normal' }, players: cleanPlayers(o.players), match: cleanMatch(o.match), marks };
     if (o.pin === true) out.pin = true;
+    if (Array.isArray(o.adm)) out.adm = o.adm.slice(0, 10).map(a => a && typeof a === 'object' ? { c: str(a.c, 40), n: cleanName(a.n) } : null).filter(a => a && a.c);
+    if (Number.isFinite(o.pc)) out.pc = o.pc;
     if (out.cfg.mode !== 'trio') out.players.forEach(p => { if (p.team === 'n') { p.team = null; p.leader = false; } });
     if (o.test === true) out.test = true;
     return out;
@@ -7025,7 +7047,8 @@ const Room = (() => {
   /* في «تجربة الغرفة» يرى صاحبها اللعبة بعين أي لاعب: as = معرّف اللاعب المختار، أو null للمشاهد */
   const testing = () => !!R() && R().test === true && R().host === CID;
   const meCid = () => testing() ? as : CID;
-  const isHost = () => !!R() && R().host === CID && meCid() === CID;
+  const hostOk = (room, cid = CID) => !!room && (room.host === cid || (!!room.pin && Array.isArray(room.adm) && room.adm.some(a => a.c === cid)));
+  const isHost = () => hostOk(R()) && meCid() === CID;
   const seatOf = (room, id) => room && id ? room.players.find(p => p.cid === id) || null : null;
   const mySeat = () => seatOf(R(), meCid());
   const meIn = s => { const p = mySeat(); return p && s ? s.players.find(x => x.name === p.name) || null : null; };
@@ -7137,7 +7160,7 @@ const Room = (() => {
     cur = doc;
     if (leaving) return;
     const s = room.match, ps = prev && prev.match;
-    m = s; localTime();
+    m = s; localTime(); pinMaybeRecord(room); pinMaybeMember(room);
     /* المقعد: هل أُخذ مني أو أُزيل؟ */
     if (!testing() && oldMine && !seatOf(room, CID) && myName === oldMine.name) { const p = room.players.find(x => x.name === oldMine.name); myName = null; keep(); toast(p ? 'دخل جهاز آخر باسمك' : 'أزالك صاحب الغرفة من القائمة'); }
     if (prev && s) s.players.filter(p => p.leader).forEach(p => {
@@ -7153,6 +7176,7 @@ const Room = (() => {
     if (s) {
       const isNew = !ps || ps.id !== s.id;
       if (isNew) {
+        if (s.phase !== 'over') pstat = null;
         resetUi(); closeModal(); expiring = '';
         if (s.phase === 'over') showEnd = true;
         else if (!first) { banner(s.turn); turnAlert(s); }
@@ -7179,6 +7203,7 @@ const Room = (() => {
   }
   /* أي شاشة أعرض؟ لا نقاطع صاحب الغرفة وهو يعدّل القوائم */
   function route() {
+    if (pstat) { view = 'room'; refresh(); testBar(); return; }
     if (view === 'game' || view === 'room') {
       const seated = !!mySeat() || watching || testing();
       if (picking && view === 'room') sub = 'pick';
@@ -7222,12 +7247,12 @@ const Room = (() => {
     if (web() && !testing()) parent.postMessage({ cs: 'roomset', hash: link().slice(site.base.length) }, '*');
     const p = myName && room.players.find(x => x.name === myName);
     if (p && !p.cid) claim(myName);
-    if (room.pin && !room.test) pinGet(c, d).then(g => { if (g.doc) { pinsInfo[c] = g.doc.d; pinAddLocal(c, d, g.doc.d); if (active && code === c && view === 'room') route(); } });
+    if (room.pin && !room.test) pinGet(c, d).then(g => { if (g.doc && g.doc.d.gone) { pinRemoveLocal(c, d); return; } if (g.doc) { pinsInfo[c] = g.doc.d; pinAddLocal(c, d, g.doc.d); if (active && code === c) { applyCfg(g.doc.d); pinMaybeMember(R()); if (view === 'room') route(); } } });
     return true;
   }
   function leave(silent) {
     const test = testing(); VC.stop(); VC.unwatch();
-    gen++; active = false; cur = null; leaving = false; picking = false; newName = ''; setOnline(true); clearInterval(pollT); if (es) es.close(); es = null; testBar();
+    gen++; active = false; cur = null; leaving = false; picking = false; pstat = null; newName = ''; setOnline(true); clearInterval(pollT); if (es) es.close(); es = null; testBar();
     m = Store.load(); if (m) Tm.fix(); resetUi(); showEnd = !!m && m.phase === 'over'; expiring = ''; closeModal();
     $('#toast').innerHTML = '';
     if (!silent) { if (!test) parent.postMessage({ cs: 'roomclear' }, '*'); view = test ? 'room' : 'menu'; sub = 'home'; note = ''; render(); }
@@ -7296,7 +7321,7 @@ const Room = (() => {
     watching = true; picking = false; myName = null; newName = '';
     return act(room => { if (room.match) release(room); else room.players = room.players.filter(x => x.cid !== CID); return { ok: true }; }).then(() => { keep(); view = 'room'; route(); });
   }
-  const hostEdit = fn => act(room => { if (room.host !== CID) return { ok: false, err: 'لصاحب الغرفة فقط' }; return fn(room) || { ok: true }; });
+  const hostEdit = fn => act(room => { if (!hostOk(room)) return { ok: false, err: 'لصاحب الغرفة فقط' }; return fn(room) || { ok: true }; });
   const modeOf = r => r ? (r.match ? (r.match.mode || 'normal') : r.cfg.mode) : 'normal';
   const duoRoom = () => modeOf(R()) === 'duo', trioRoom = () => modeOf(R()) === 'trio';
   const roleOf = (me, w) => me.team === 'n' ? '★ قائد محايد' : `${me.leader ? '★ قائد' : w} ${TN(me.team)}`;
@@ -7831,9 +7856,41 @@ const Room = (() => {
   const purl = (d = db, c = code) => `${d}/cnpins/${c}.json`;
   const lpins = () => { try { const a = JSON.parse(read(PKEY)); return Array.isArray(a) ? a.filter(x => x && CODE_RE.test(x.code) && normDb(x.db)) : []; } catch (e) { return []; } };
   const spins = a => write(PKEY, JSON.stringify(a));
+  /* ----- الإحصائيات المشتركة -----
+     matches: آخر المباريات بصيغة مضغوطة { i معرّف, e نهاية, s بداية, w الفائز, r سبب 0..3, t أدوار, m '' | d | t,
+       p [[اسم, رمز, فريق, قائد]], k [[بواسطة, هوية البطاقة, فريق]] }.
+     agg: ما طُوي من أقدم المباريات: pl إحصائيات كل لاعب، g إجماليات وأرقام قياسية. تُحسب النتيجة = agg + matches. */
+  const RC = ['agents', 'opponent-agents', 'assassin', 'bot-agents'], PF = ['matches', 'wins', 'losses', 'red', 'blue', 'redWins', 'blueWins', 'leader', 'assassin', 'correct', 'neutral', 'opp', 'bestWin', 'bestLoss', 'curWin', 'curLoss'];
+  const cnum = v => Number.isFinite(v) && v >= 0 ? Math.min(Math.floor(v), 1e14) : 0;
+  const blankP = (name, emoji) => { const o = { name, emoji: emoji || '', last: 0 }; PF.forEach(f => o[f] = 0); return o; };
+  const blankAgg = () => ({ pl: {}, g: { n: 0, rw: 0, bw: 0, kill: 0, fast: null, turns: null, best1: null } });
+  function cleanAgg(o) {
+    const out = blankAgg(); if (!o || typeof o !== 'object') return out;
+    const pl = o.pl && typeof o.pl === 'object' ? o.pl : {};
+    Object.keys(pl).slice(0, 150).forEach(k => { const p = pl[k], name = cleanName(k); if (!name || !p || typeof p !== 'object') return; const b = blankP(name, str(p.emoji, 8)); PF.forEach(f => b[f] = cnum(p[f])); b.last = cnum(p.last); out.pl[name] = b; });
+    const g = o.g && typeof o.g === 'object' ? o.g : {};
+    ['n', 'rw', 'bw', 'kill'].forEach(f => out.g[f] = cnum(g[f]));
+    if (g.fast && cnum(g.fast.d) > 0) out.g.fast = { d: cnum(g.fast.d), e: cnum(g.fast.e) };
+    if (g.turns && cnum(g.turns.t) > 0) out.g.turns = { t: cnum(g.turns.t), e: cnum(g.turns.e) };
+    if (g.best1 && cnum(g.best1.c) > 0 && cleanName(g.best1.name)) out.g.best1 = { c: cnum(g.best1.c), name: cleanName(g.best1.name), e: cnum(g.best1.e) };
+    return out;
+  }
+  function cleanRecs(a) {
+    const out = [], seen = new Set();
+    (Array.isArray(a) ? a : []).slice(0, 400).forEach(r => {
+      if (!r || typeof r !== 'object') return; const i = str(r.i, 40).replace(/[^A-Za-z0-9-]/g, ''); if (!i || seen.has(i) || (r.w !== 'r' && r.w !== 'b')) return; seen.add(i);
+      const p = (Array.isArray(r.p) ? r.p : []).slice(0, 24).map(x => Array.isArray(x) ? [cleanName(x[0]), str(x[1], 8), ['r', 'b', 'n'].includes(x[2]) ? x[2] : 'r', x[3] ? 1 : 0] : null).filter(x => x && x[0]);
+      const k = (Array.isArray(r.k) ? r.k : []).slice(0, 25).map(x => Array.isArray(x) && ['r', 'b', 'n', 'k'].includes(x[1]) && (x[2] === 'r' || x[2] === 'b') ? [cleanName(x[0]), x[1], x[2]] : null).filter(Boolean);
+      out.push({ i, e: cnum(r.e), s: cnum(r.s), w: r.w, r: Math.min(3, cnum(r.r)), t: Math.min(99, cnum(r.t)), m: r.m === 'd' || r.m === 't' ? r.m : '', p, k });
+    });
+    return out.sort((a, b) => a.e - b.e);
+  }
   const cleanPin = o => {
     if (!o || o.v !== 1) return null;
-    return { v: 1, name: cleanName(o.name) || 'غرفتنا', emoji: str(o.emoji, 8) || PEMOJI[0], color: PCOLORS.includes(o.color) ? o.color : PCOLORS[0], owner: str(o.owner, 40), archived: o.archived === true, at: num(o.at) };
+    return { v: 1, name: cleanName(o.name) || 'غرفتنا', emoji: str(o.emoji, 8) || PEMOJI[0], color: PCOLORS.includes(o.color) ? o.color : PCOLORS[0], owner: str(o.owner, 40), archived: o.archived === true, at: num(o.at), matches: cleanRecs(o.matches), agg: cleanAgg(o.agg),
+      adm: (Array.isArray(o.adm) ? o.adm : []).slice(0, 10).map(a => a && typeof a === 'object' ? { c: str(a.c, 40), n: cleanName(a.n) } : null).filter(a => a && a.c), sec: /^[0-9a-f]{64}$/.test(o.sec) ? o.sec : '',
+      members: (Array.isArray(o.members) ? o.members : []).slice(0, 80).map(x => x && typeof x === 'object' ? { n: cleanName(x.n), e: str(x.e, 8), at: cnum(x.at) } : null).filter(x => x && x.n), gone: o.gone === true,
+      cfg: o.cfg && typeof o.cfg === 'object' ? { mode: o.cfg.mode === 'duo' || o.cfg.mode === 'trio' ? o.cfg.mode : 'normal', level: Rules.LEVELS[o.cfg.level] ? o.cfg.level : 'normal', tl: int(o.cfg.tl, 0, 600), ta: int(o.cfg.ta, 0, 600), start: ['r', 'b', 'x'].includes(o.cfg.start) ? o.cfg.start : 'x', lists: (Array.isArray(o.cfg.lists) ? o.cfg.lists : []).slice(0, 30).map(x => str(x, 40)).filter(Boolean), at: cnum(o.cfg.at) } : null };
   };
   const parsePin = j => { try { const d = cleanPin(JSON.parse(j.data)); return d && Number.isInteger(j.rev) ? { rev: j.rev, d } : null; } catch (e) { return null; } };
   async function pinGet(c, d) { const r = await http('GET', purl(d, c)); if (!r.ok) return { err: r.status ? 'رُفض الوصول، انشر القواعد الجديدة (cnpins)' : 'لا يوجد اتصال' }; if (!r.j) return { none: true }; const x = parsePin(r.j); return x ? { doc: x } : { err: 'بيانات الغرفة المثبّتة غير صالحة' }; }
@@ -7842,7 +7899,7 @@ const Room = (() => {
     let got = await pinGet(c, d);
     for (let k = 0; k < 8; k++) {
       if (got.err) return { ok: false, err: got.err };
-      const base = got.doc ? got.doc.d : { v: 1, name: '', emoji: '', color: '', owner: '', archived: false, at: Date.now() }, rev = got.doc ? got.doc.rev : 0;
+      const base = got.doc ? got.doc.d : { v: 1, name: '', emoji: '', color: '', owner: '', archived: false, at: Date.now(), matches: [], agg: blankAgg(), adm: [], sec: '', members: [], gone: false, cfg: null }, rev = got.doc ? got.doc.rev : 0;
       const nd = JSON.parse(JSON.stringify(base)); if (fn(nd) === false) return { ok: false };
       const w = await http('PUT', purl(d, c), { rev: rev + 1, t: { '.sv': 'timestamp' }, data: JSON.stringify(nd) });
       if (w.ok) return { ok: true, d: cleanPin(nd), rev: rev + 1 };
@@ -7857,18 +7914,18 @@ const Room = (() => {
   async function pinsRefresh() {
     const list = lpins(); if (!list.length) return;
     const rs = await Promise.all(list.map(x => pinGet(x.code, x.db).then(g => [x, g]))); let ch = false;
-    const next = list.map(x => { const g = rs.find(r => r[0] === x)[1]; if (g.doc) { pinsInfo[x.code] = g.doc.d; const d = g.doc.d; if (x.name !== d.name || x.emoji !== d.emoji || x.color !== d.color || !!x.arch !== d.archived) { ch = true; return { ...x, name: d.name, emoji: d.emoji, color: d.color, arch: d.archived }; } } return x; });
-    if (ch) spins(next); pinsAt = Date.now(); if (!active && view === 'room' && sub === 'home') render();
+    const next = list.map(x => { const g = rs.find(r => r[0] === x)[1]; if (g.doc && g.doc.d.gone) { ch = true; return null; } if (g.doc) { pinsInfo[x.code] = g.doc.d; const d = g.doc.d; if (x.name !== d.name || x.emoji !== d.emoji || x.color !== d.color || !!x.arch !== d.archived) { ch = true; return { ...x, name: d.name, emoji: d.emoji, color: d.color, arch: d.archived }; } } return x; });
+    if (ch) spins(next.filter(Boolean)); pinsAt = Date.now(); if (!active && view === 'room' && sub === 'home') render();
   }
   function pinAddLocal(c, d, info) {
     const a = lpins().filter(x => !(x.code === c && x.db === d)); a.push({ code: c, db: d, name: info.name, emoji: info.emoji, color: info.color, arch: !!info.archived, at: Date.now() }); spins(a);
   }
-  const pinCard = x => `<button class="pcard" data-a="rm-pgo" data-c="${x.code}" style="--pc:${esc(x.color || PCOLORS[0])}"><i>${esc(x.emoji || '📌')}</i><span><b>${esc(x.name)}</b><small dir="ltr">${x.code}</small></span></button>`;
+  const pinCard = x => `<div class="pwrap"><button class="pcard" data-a="rm-pgo" data-c="${x.code}" style="--pc:${esc(x.color || PCOLORS[0])}"><i>${esc(x.emoji || '📌')}</i><span><b>${esc(x.name)}</b><small dir="ltr">${x.code}</small>${live[x.code] ? `<em class="plive">${liveText(x.code)}</em>` : ''}</span></button><button class="pst" data-a="rm-pstat" data-c="${x.code}" aria-label="إحصائيات ${esc(x.name)}">📊</button></div>`;
   function pinsHtml() {
     const all = lpins(), live = all.filter(x => !x.arch), arch = all.filter(x => x.arch);
     return `<section class="panel"><h2>📌 غرفي المثبّتة</h2>
     ${live.length ? `<div class="pgrid">${live.map(pinCard).join('')}</div>` : '<p class="st">لا توجد غرف مثبّتة بعد. المثبّتة لها كود ثابت وإحصائيات مشتركة بين كل من يدخلها.</p>'}
-    <button class="btn" data-a="rm-pnew">📌 إنشاء غرفة مثبّتة</button>
+    <button class="btn" data-a="rm-pnew">📌 إنشاء غرفة مثبّتة</button><button class="rlink" data-a="rm-prec">🔑 استعادة صلاحيات غرفة</button>
     ${arch.length ? `<button class="rlink" data-a="rm-parch">${showArch ? 'إخفاء' : 'عرض'} المؤرشفة (${arch.length})</button>${showArch ? `<div class="pgrid arch">${arch.map(pinCard).join('')}</div>` : ''}` : ''}</section>`;
   }
   /* نموذج الاسم واللون والرمز (إنشاء أو تعديل) */
@@ -7891,28 +7948,28 @@ const Room = (() => {
         pinsInfo[f.code] = r.d; pinAddLocal(f.code, f.db, r.d); pinForm = null; sub = active ? 'lobby' : 'home'; toast('✓ تم الحفظ'); return route0();
       }
       if (f.fromRoom) { /* تثبيت الغرفة الحالية */
-        const c = code, d = db, r = await pinCommit(c, d, x => { x.name = name; x.emoji = f.emoji; x.color = f.color; x.owner = CID; x.archived = false; x.at = Date.now(); });
+        const c = code, d = db, sec = mkSecret(), sh = secHash(sec), r = await pinCommit(c, d, x => { x.name = name; x.emoji = f.emoji; x.color = f.color; x.owner = CID; x.archived = false; x.at = Date.now(); x.sec = sh; });
         if (!r.ok) return toast(r.err || 'تعذّر التثبيت');
         const w = await commit(room => { if (room.host !== CID) return { ok: false, err: 'لصاحب الغرفة فقط' }; room.pin = true; return { ok: true }; });
         if (!w || !w.ok) return;
-        pinsInfo[c] = r.d; pinAddLocal(c, d, r.d); pinForm = null; toast('📌 تم تثبيت الغرفة'); return route0();
+        pinsInfo[c] = r.d; pinAddLocal(c, d, r.d); pinForm = null; toast('📌 تم تثبيت الغرفة'); route0(); return showSecret(sec, r.d.name);
       }
       /* إنشاء غرفة جديدة مثبّتة */
       const d = ownDb(); if (!d) { pinForm = null; view = 'room'; sub = 'db'; return render(); }
       if (Words.poolInfo().missing) return toast(`ينقصك ${Words.poolInfo().missing} كلمة، اختر قوائم أخرى`);
       toast('جارٍ إنشاء الغرفة المثبّتة…');
       const t = Tm.cfg, room = cleanRoom({ v: 1, host: CID, cfg: { start: 'x', tl: t.l, ta: t.a }, players: [], match: null, marks: {}, pin: true });
-      let c = '', err = '';
+      let c = '', err = '', secNew = mkSecret(); const shNew = secHash(secNew);
       for (let k = 0; k < 5 && !c; k++) {
         const x = rid(5), g = await http('GET', roomUrl(d, x)); if (!g.ok) { err = g.status ? 'رُفض الوصول: تأكد من نشر القواعد' : 'لا يوجد اتصال'; break; }
         if (g.j) continue; const g2 = await http('GET', purl(d, x)); if (g2.ok && g2.j) continue;
-        const pr = await pinCommit(x, d, n => { n.name = name; n.emoji = f.emoji; n.color = f.color; n.owner = CID; n.archived = false; n.at = Date.now(); });
+        const pr = await pinCommit(x, d, n => { n.name = name; n.emoji = f.emoji; n.color = f.color; n.owner = CID; n.archived = false; n.at = Date.now(); n.sec = shNew; });
         if (!pr.ok) { err = pr.err || 'تعذّر الإنشاء'; break; }
         const w = await http('PUT', roomUrl(d, x), { rev: 1, t: { '.sv': 'timestamp' }, data: JSON.stringify(room) });
         if (w.ok) { c = x; pinsInfo[x] = pr.d; pinAddLocal(x, d, pr.d); } else { err = w.status ? 'رُفضت الكتابة: تأكد من نشر القواعد' : 'لا يوجد اتصال'; break; }
       }
       if (!c) return toast(err || 'تعذّر إنشاء الغرفة');
-      pinForm = null; $('#toast').innerHTML = ''; busy = false; view = 'room'; await enter(c, d);
+      pinForm = null; $('#toast').innerHTML = ''; busy = false; view = 'room'; await enter(c, d); showSecret(secNew, name);
     } finally { busy = false; }
   }
   const route0 = () => { if (active) { view = 'room'; route(); } else { view = 'room'; sub = 'home'; render(); } };
@@ -7921,6 +7978,269 @@ const Room = (() => {
     pinsInfo[c] = r.d; pinAddLocal(c, d, r.d); toast(on ? 'أُرشفت الغرفة' : 'أُعيدت الغرفة'); route0();
   }
   function pinRemoveLocal(c, d) { spins(lpins().filter(x => !(x.code === c && x.db === d))); }
+
+  /* ---------- إحصائيات الغرفة المثبّتة ---------- */
+  function foldRec(pl, g, r) {
+    r.p.forEach(([name, emoji, team, ld]) => {
+      const o = pl[name] || (pl[name] = blankP(name, emoji)); o.emoji = emoji || o.emoji;
+      if (team === 'n') { o.leader++; return; }
+      o.matches++; o[team === 'r' ? 'red' : 'blue']++; if (ld) o.leader++;
+      if (team === r.w) { o.wins++; o[team === 'r' ? 'redWins' : 'blueWins']++; o.curWin++; o.curLoss = 0; o.bestWin = Math.max(o.bestWin, o.curWin); }
+      else { o.losses++; o.curLoss++; o.curWin = 0; o.bestLoss = Math.max(o.bestLoss, o.curLoss); }
+      o.last = r.e;
+    });
+    const per = {};
+    r.k.forEach(([by, id, t]) => {
+      const o = by && pl[by]; if (!o) return;
+      if (id === 'k') o.assassin++; else if (id === t) { o.correct++; per[by] = (per[by] || 0) + 1; } else if (id === 'n') o.neutral++; else o.opp++;
+    });
+    g.n++; r.w === 'r' ? g.rw++ : g.bw++; if (r.r === 2) g.kill++;
+    const d = r.e - r.s; if (r.s > 0 && d > 0 && d < 216e5 && (!g.fast || d < g.fast.d)) g.fast = { d, e: r.e };
+    if (r.t > 0 && r.r !== 2 && (!g.turns || r.t < g.turns.t)) g.turns = { t: r.t, e: r.e };
+    Object.keys(per).forEach(n => { if (!g.best1 || per[n] > g.best1.c) g.best1 = { c: per[n], name: n, e: r.e }; });
+  }
+  function pinCompute(d) {
+    const pl = {}, g = JSON.parse(JSON.stringify(d.agg.g));
+    Object.keys(d.agg.pl).forEach(k => pl[k] = { ...d.agg.pl[k] });
+    d.matches.slice().sort((a, b) => a.e - b.e).forEach(r => foldRec(pl, g, r));
+    return { pl: Object.values(pl), g };
+  }
+  /* يطوي أقدم المباريات في agg حتى يبقى المستند أقل من الحد */
+  function pinPrune(x) {
+    x.matches.sort((a, b) => a.e - b.e);
+    while (x.matches.length > 150 || (x.matches.length > 0 && JSON.stringify(x).length > 42000)) foldRec(x.agg.pl, x.agg.g, x.matches.shift());
+  }
+  function pinRec(s) {
+    return { i: s.id, e: s.endedAt || Date.now(), s: s.startedAt || 0, w: s.winner, r: Math.max(0, RC.indexOf(s.reason)), t: s.turns, m: s.mode === 'duo' ? 'd' : s.mode === 'trio' ? 't' : '',
+      p: s.players.map(p => [p.name, p.emoji || '', p.team, p.leader ? 1 : 0]), k: s.log.filter(e => e.k === 'reveal').map(e => [e.by || '', e.id, e.t]) };
+  }
+  /* الأرشيف الكامل لمباراة واحدة: اللوحة والتلميحات والكشف */
+  function pinFull(s) {
+    const o = { wd: s.words, id: s.ids, rv: s.revealed.map(x => x ? 1 : 0), st: s.start, w: s.winner, rs: s.reason,
+      lg: s.log.filter(e => e.k === 'clue' || e.k === 'reveal' || e.k === 'timeout').map(e => e.k === 'clue' ? ['c', e.t, e.word, e.num, e.by || ''] : e.k === 'reveal' ? ['r', e.t, e.i, e.by || ''] : ['x', e.t]) };
+    while (JSON.stringify(o).length > 8500 && o.lg.length) o.lg.pop();
+    return JSON.stringify(o);
+  }
+  const plogUrl = (d, c, i) => `${d}/cnpinlog/${c}/${i}.json`;
+  const recorded = new Set();
+  async function pinRecord(s, c, d) {
+    const key = c + s.id; if (recorded.has(key)) return; recorded.add(key);
+    const rec = pinRec(s);
+    const r = await pinCommit(c, d, x => { if (x.matches.some(y => y.i === rec.i)) return false; x.matches.push(rec); rec.p.forEach(q => { if (q[0] && !x.members.some(y => y.n === q[0]) && x.members.length < 80) x.members.push({ n: q[0], e: q[1], at: Date.now() }); }); pinPrune(x); });
+    if (r.err) { recorded.delete(key); return; }
+    if (r.ok) pinsInfo[c] = r.d;
+    http('PUT', plogUrl(d, c, rec.i), pinFull(s));
+  }
+  function pinMaybeRecord(room) {
+    const s = room.match; if (!room.pin || room.test || !s || s.phase !== 'over' || !s.winner || !(mySeat() || isHost())) return;
+    if (recorded.has(code + s.id)) return; const c = code, d = db;
+    setTimeout(() => { if (active && code === c) pinRecord(s, c, d); }, Words.rnd(700));
+  }
+
+  /* ---------- شاشة الإحصائيات ---------- */
+  let pstat = null;
+  const rpl = r => r.p.map(([name, emoji, team, leader]) => ({ name, emoji, team, leader }));
+  const pct = (a, b) => b ? Math.round(a * 100 / b) : 0;
+  const fdur = ms => { const t = Math.round(ms / 1000); return Math.floor(t / 60) + ':' + String(t % 60).padStart(2, '0'); };
+  const fdate = e => e ? new Date(e).toLocaleDateString('ar-u-nu-latn', { day: 'numeric', month: 'short' }) : '';
+  function ranked(c) {
+    const all = c.pl.filter(p => p.matches > 0), mx = all.reduce((a, p) => Math.max(a, p.matches), 0), min = Math.min(3, Math.max(1, mx));
+    const by = (a, b) => pct(b.wins, b.matches) - pct(a.wins, a.matches) || b.wins - a.wins || b.matches - a.matches;
+    return { top: all.filter(p => p.matches >= min).sort(by), rest: all.filter(p => p.matches < min).sort(by), min };
+  }
+  function monthStar(d) {
+    const t0 = new Date(); t0.setDate(1); t0.setHours(0, 0, 0, 0); const mp = {}, g = { n: 0, rw: 0, bw: 0, kill: 0, fast: null, turns: null, best1: null };
+    d.matches.filter(r => r.e >= t0.getTime()).sort((a, b) => a.e - b.e).forEach(r => foldRec(mp, g, r));
+    const a = Object.values(mp).filter(p => p.matches >= 2).sort((a, b) => b.wins - a.wins || pct(b.wins, b.matches) - pct(a.wins, a.matches) || b.matches - a.matches);
+    return a[0] || null;
+  }
+  function recordsOf(c) {
+    const P = c.pl.filter(p => p.matches > 0), best = (f, k) => P.reduce((a, p) => (!a || f(p) > f(a)) && f(p) > 0 ? p : a, null), out = [];
+    const bs = best(p => p.bestWin); if (bs) out.push(['🔥', 'أطول سلسلة انتصارات', bs.name, bs.bestWin + ' متتالية']);
+    const bl = best(p => p.bestLoss); if (bl) out.push(['🧊', 'أطول سلسلة خسائر', bl.name, bl.bestLoss + ' متتالية']);
+    const mm = best(p => p.matches); if (mm) out.push(['🎮', 'الأكثر لعباً', mm.name, mm.matches + ' مباراة']);
+    const mw = best(p => p.wins); if (mw) out.push(['🏅', 'الأكثر فوزاً', mw.name, mw.wins + ' فوز']);
+    const ml = best(p => p.leader); if (ml) out.push(['★', 'الأكثر قيادة', ml.name, ml.leader + ' مرة']);
+    const ma = best(p => p.assassin); if (ma) out.push(['☠', 'الأكثر وقوعاً في القاتل', ma.name, ma.assassin + ' مرة']);
+    const acc = P.filter(p => p.correct + p.neutral + p.opp + p.assassin >= 10).sort((a, b) => b.correct / (b.correct + b.neutral + b.opp + b.assassin) - a.correct / (a.correct + a.neutral + a.opp + a.assassin))[0];
+    if (acc) out.push(['🎯', 'أدقّ مخمّن (10 اختيارات فأكثر)', acc.name, pct(acc.correct, acc.correct + acc.neutral + acc.opp + acc.assassin) + '%']);
+    if (c.g.best1) out.push(['💥', 'أكثر إصابات في مباراة', c.g.best1.name, c.g.best1.c + ' كلمة · ' + fdate(c.g.best1.e)]);
+    if (c.g.fast) out.push(['⚡', 'أسرع مباراة', '', fdur(c.g.fast.d) + ' · ' + fdate(c.g.fast.e)]);
+    if (c.g.turns) out.push(['⏱', 'أقل عدد أدوار في فوز', '', c.g.turns.t + ' أدوار · ' + fdate(c.g.turns.e)]);
+    return out;
+  }
+  function pstatText(d) {
+    const c = pinCompute(d), rk = ranked(c), st = monthStar(d), rec = recordsOf(c);
+    return [`${d.emoji} «${d.name}» · إحصائيات الغرفة`, `المباريات: ${c.g.n} · 🔴 ${c.g.rw} · 🔵 ${c.g.bw}`, '',
+      ...rk.top.slice(0, 10).map((p, i) => `${i + 1}. ${p.emoji} ${p.name} — ${p.wins} فوز من ${p.matches} (${pct(p.wins, p.matches)}%)`),
+      ...(st ? ['', `👑 لاعب الشهر: ${st.name} (${st.wins} فوز)`] : []), ...rec.slice(0, 3).map(r => `${r[0]} ${r[1]}: ${r[2] ? r[2] + ' · ' : ''}${r[3]}`)].join('\n');
+  }
+  function pstatImage(d) {
+    const c = pinCompute(d), rk = ranked(c).top.slice(0, 8), W = 900, H = 230 + Math.max(1, rk.length) * 74 + 50, cv = document.createElement('canvas'); cv.width = W; cv.height = H;
+    const x = cv.getContext('2d'); x.direction = 'rtl'; x.textAlign = 'right'; const F = '"Segoe UI",Tahoma,Arial,sans-serif';
+    x.fillStyle = '#0b2233'; x.fillRect(0, 0, W, H); x.fillStyle = d.color; x.fillRect(0, 0, W, 10);
+    x.fillStyle = '#fff'; x.font = `bold 46px ${F}`; x.fillText(`${d.emoji} ${d.name}`, W - 40, 90);
+    x.fillStyle = '#9fc3d8'; x.font = `28px ${F}`; x.fillText(`${c.g.n} مباراة · 🔴 ${c.g.rw} · 🔵 ${c.g.bw}`, W - 40, 140);
+    x.fillStyle = '#ffd23f'; x.font = `bold 30px ${F}`; x.fillText('ترتيب اللاعبين', W - 40, 200);
+    rk.forEach((p, i) => { const y = 250 + i * 74; x.fillStyle = i % 2 ? '#102b3d' : '#143549'; x.fillRect(30, y - 38, W - 60, 64);
+      x.fillStyle = '#fff'; x.font = `bold 30px ${F}`; x.fillText(`${i + 1}. ${p.emoji} ${p.name}`, W - 50, y + 4);
+      x.textAlign = 'left'; x.fillStyle = '#6bd66b'; x.fillText(`${pct(p.wins, p.matches)}%  ·  ${p.wins}/${p.matches}`, 50, y + 4); x.textAlign = 'right'; });
+    if (!rk.length) { x.fillStyle = '#9fc3d8'; x.font = `28px ${F}`; x.fillText('لا توجد مباريات بعد', W - 50, 270); }
+    x.fillStyle = '#5d8199'; x.font = `22px ${F}`; x.fillText('كود نيمز', W - 40, H - 20);
+    return cv;
+  }
+  function pstatShareImg(d) {
+    pstatImage(d).toBlob(b => {
+      if (!b) return toast('تعذّر إنشاء الصورة'); const f = new File([b], 'codenames-stats.png', { type: 'image/png' });
+      if (navigator.canShare && navigator.canShare({ files: [f] })) return navigator.share({ files: [f], title: d.name }).catch(() => {});
+      const a = document.createElement('a'); a.href = URL.createObjectURL(b); a.download = 'codenames-stats.png'; document.body.appendChild(a); a.click(); a.remove(); setTimeout(() => URL.revokeObjectURL(a.href), 3000); toast('نُزّلت الصورة');
+    });
+  }
+  async function pstatOpen(c, d) {
+    pstat = { code: c, db: d, tab: 'rank', d: pinsInfo[c] && pinsInfo[c].matches ? pinsInfo[c] : null, err: '' }; view = 'room'; render();
+    const g = await pinGet(c, d); if (!pstat || pstat.code !== c) return;
+    if (g.doc) { pstat.d = g.doc.d; pinsInfo[c] = g.doc.d; } else pstat.err = g.err || 'لا توجد بيانات لهذه الغرفة'; render();
+  }
+  function pstatHtml() {
+    const f = pstat, d = f.d; const bar = head('rm-pstx', d ? esc(d.name) : 'إحصائيات الغرفة');
+    if (!d) return `${bar}<main class="wrap"><section class="panel"><p class="st ${f.err ? 'bad' : ''}" role="status">${f.err ? esc(f.err) : 'جارٍ التحميل…'}</p></section></main>`;
+    const c = pinCompute(d), tabs = [['rank', '🏆 الترتيب'], ['rec', '🔥 الأرقام'], ['games', '📜 المباريات'], ['mem', '👥 الأعضاء']];
+    let body = '';
+    if (f.tab === 'rank') {
+      const rk = ranked(c), st = monthStar(d), row = (p, i) => `<div class="prow"><b>${i}</b><span>${esc(p.emoji)} ${esc(p.name)}</span><em>${p.wins}/${p.matches}</em><strong>${pct(p.wins, p.matches)}%</strong></div>`;
+      body = `<section class="panel"><h2>${d.emoji} ${c.g.n} مباراة</h2><p class="st">🔴 ${c.g.rw} فوز · 🔵 ${c.g.bw} فوز · ☠ ${c.g.kill} ضربة قاتل</p>
+      ${st ? `<p class="pstar">👑 لاعب هذا الشهر: <b>${esc(st.emoji)} ${esc(st.name)}</b> · ${st.wins} فوز من ${st.matches}</p>` : ''}</section>
+      <section class="panel"><h2>ترتيب اللاعبين</h2>${rk.top.length ? rk.top.map((p, i) => row(p, i + 1)).join('') : '<p class="st">لا مباريات مسجّلة بعد. العبوا مباراة وستظهر هنا.</p>'}
+      ${rk.top.length ? `<p class="hint">الحد الأدنى للترتيب: ${rk.min} ${rk.min === 1 ? 'مباراة' : 'مباريات'}.</p>` : ''}
+      ${rk.rest.length ? `<h2>لاعبون جدد</h2>${rk.rest.map(p => row(p, '·')).join('')}` : ''}</section>`;
+    } else if (f.tab === 'rec') {
+      const rc = recordsOf(c);
+      body = `<section class="panel"><h2>الأرقام القياسية</h2>${rc.length ? rc.map(r => `<div class="prec"><i>${r[0]}</i><span><b>${r[1]}</b><small>${r[2] ? esc(r[2]) + ' · ' : ''}${esc(r[3])}</small></span></div>`).join('') : '<p class="st">تظهر الأرقام بعد أول مباراة.</p>'}</section>`;
+    } else if (f.tab === 'mem') {
+      const inRoom = active && code === f.code && R(), canAdm = inRoom && R().host === CID;
+      body = `<section class="panel"><h2>أعضاء الغرفة (${d.members.length})</h2>${d.members.length ? d.members.map(m => { const st = c.pl.find(p => p.name === m.n), adm = d.adm.some(a => a.n === m.n), here = inRoom && R().players.find(p => p.cid && sameName(p.name, m.n));
+        return `<div class="pmem"><span>${esc(m.e)} ${esc(m.n)}${d.owner && R() && inRoom && here && here.cid === d.owner ? ' 👑' : ''}${adm ? ' 🛡' : ''}<small>${st ? st.wins + '/' + st.matches + ' فوز' : 'بلا مباريات'}</small></span>${canAdm && here && here.cid !== CID ? `<button class="btn bl" data-a="rm-padm" data-n="${esc(m.n)}">${adm ? 'إزالة الإشراف' : '🛡 مشرف'}</button>` : ''}</div>`; }).join('') : '<p class="st">يُضاف كل لاعب تلقائياً عند دخوله الغرفة.</p>'}
+      <p class="hint">المشرف يملك صلاحيات صاحب الغرفة. الترقية متاحة لصاحب الغرفة وهو داخل الغرفة واللاعب حاضر.</p></section>`;
+    } else {
+      const ms = d.matches.slice().sort((a, b) => b.e - a.e);
+      body = `<section class="panel"><h2>آخر المباريات</h2>${ms.length ? ms.map(r => { const win = rpl(r).filter(p => p.team === r.w).map(p => p.name);
+        return `<button class="pmat ${r.w}" data-a="rm-pmatch" data-i="${esc(r.i)}"><b>${r.w === 'r' ? '🔴' : '🔵'} ${esc(win.join('، ') || (r.w === 'r' ? 'الأحمر' : 'الأزرق'))}</b><small>${fdate(r.e)} · ${r.t} أدوار${r.s && r.e > r.s ? ' · ' + fdur(r.e - r.s) : ''}${r.r === 2 ? ' · ☠' : ''}${r.m === 'd' ? ' · ثنائي' : r.m === 't' ? ' · ثلاثي' : ''}</small></button>`; }).join('') : '<p class="st">لا مباريات بعد.</p>'}
+      ${d.agg.g.n ? `<p class="hint">+ ${d.agg.g.n} مباراة أقدم محسوبة في الإحصائيات وغير معروضة هنا.</p>` : ''}</section>`;
+    }
+    return `${bar}<main class="wrap"><div class="ptabs">${tabs.map(([k, t]) => `<button data-a="rm-ptab" data-v="${k}" aria-pressed="${f.tab === k}">${t}</button>`).join('')}</div>${body}
+    <section class="panel"><div class="sm"><button class="btn bl" data-a="rm-pcopy">📋 نسخ كنص</button><button class="btn bl" data-a="rm-pimg">🖼 صورة</button></div></section>
+    ${isPinAdm(d) ? `<section class="panel"><h2>إدارة</h2><div class="sm"><button class="btn gr" data-a="rm-pclr">🧹 مسح الإحصائيات</button><button class="btn gr" data-a="rm-pdel">🗑 حذف الغرفة</button></div></section>` : ''}</main>`;
+  }
+  async function pmatchOpen(i) {
+    const f = pstat; if (!f || !f.d) return; const r = f.d.matches.find(x => x.i === i); if (!r) return;
+    openModal(`<h3>جارٍ التحميل…</h3>`);
+    const g = await http('GET', plogUrl(f.db, f.code, i)); let full = null; try { full = g.ok && typeof g.j === 'string' ? JSON.parse(g.j) : null; } catch (e) {}
+    const tn = t => t === 'r' ? '🔴' : '🔵', team = t => rpl(r).filter(p => p.team === t).map(p => (p.leader ? '★' : '') + esc(p.name)).join('، ') || '—';
+    let board = '', clues = '';
+    if (full && Array.isArray(full.wd) && full.wd.length === 25) {
+      board = `<div class="pbd">${full.wd.map((w, k) => `<span class="${full.id[k]}${full.rv[k] ? ' on' : ''}">${esc(w)}</span>`).join('')}</div>`;
+      clues = (full.lg || []).filter(e => e[0] === 'c').map(e => `<div class="pcl2">${tn(e[1])} <b>${esc(e[2])}</b> ${e[3]}${e[4] ? ' · ' + esc(e[4]) : ''}</div>`).join('');
+    } else board = '<p class="st">تفاصيل اللوحة غير متوفرة لهذه المباراة.</p>';
+    openModal(`<div class="pdet"><h3>${tn(r.w)} فاز ${fdate(r.e)}</h3><p class="st">🔴 ${team('r')}<br>🔵 ${team('b')}${r.p.some(p => p[2] === 'n') ? '<br>⚪ ' + team('n') : ''}</p>${board}${clues ? `<h3>التلميحات</h3>${clues}` : ''}<button class="btn gr" data-a="back">إغلاق</button></div>`);
+  }
+
+  /* ---------- الدفعة 3: الأعضاء والمشرفون والاستعادة والإعدادات والحالة الحية ---------- */
+  function sha256(str) {
+    const K = [0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4, 0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe, 0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f, 0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7, 0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc, 0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b, 0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116, 0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3, 0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7, 0xc67178f2];
+    const b = Array.from(new TextEncoder().encode(str)), L = b.length * 8; b.push(0x80); while (b.length % 64 !== 56) b.push(0);
+    for (let i = 7; i >= 0; i--) b.push(i > 3 ? 0 : (L >>> (i * 8)) & 255);
+    let H = [0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c, 0x1f83d9ab, 0x5be0cd19]; const R = (x, n) => (x >>> n) | (x << (32 - n));
+    for (let o = 0; o < b.length; o += 64) {
+      const w = []; for (let i = 0; i < 16; i++) w[i] = (b[o + i * 4] << 24) | (b[o + i * 4 + 1] << 16) | (b[o + i * 4 + 2] << 8) | b[o + i * 4 + 3];
+      for (let i = 16; i < 64; i++) { const a = R(w[i - 15], 7) ^ R(w[i - 15], 18) ^ (w[i - 15] >>> 3), c = R(w[i - 2], 17) ^ R(w[i - 2], 19) ^ (w[i - 2] >>> 10); w[i] = (w[i - 16] + a + w[i - 7] + c) | 0; }
+      let [a, c, d, e, f, g, h, k] = H;
+      for (let i = 0; i < 64; i++) { const t1 = (k + (R(f, 6) ^ R(f, 11) ^ R(f, 25)) + ((f & g) ^ (~f & h)) + K[i] + w[i]) | 0, t2 = ((R(a, 2) ^ R(a, 13) ^ R(a, 22)) + ((a & c) ^ (a & d) ^ (c & d))) | 0; k = h; h = g; g = f; f = e + t1 | 0; e = d; d = c; c = a; a = (t1 + t2) | 0; }
+      H = [a, c, d, e, f, g, h, k].map((v, i) => (H[i] + v) | 0);
+    }
+    return H.map(v => (v >>> 0).toString(16).padStart(8, '0')).join('');
+  }
+  const mkSecret = () => { const a = rid(8); return a.slice(0, 4) + '-' + a.slice(4); };
+  const normSecret = t => String(t || '').toUpperCase().replace(/[^A-Z0-9]/g, '');
+  const secHash = t => sha256('cn1|' + normSecret(t));
+  function showSecret(sec, name) {
+    openModal(`<h3>🔑 رمز استعادة الصلاحيات</h3><p class="st">لغرفة «${esc(name)}». يُعرض هذه المرة فقط، احتفظ به في مكان آمن. من يملكه يستعيد صلاحيات صاحب الغرفة من أي جهاز.</p><div class="psec" dir="ltr">${esc(sec)}</div><button class="btn" data-a="rm-seccopy" data-s="${esc(sec)}">نسخ الرمز</button><button class="btn gr" data-a="back">تم، حفظته</button>`);
+  }
+  const isPinAdm = d => !!d && (d.owner === CID || d.adm.some(a => a.c === CID));
+  /* ----- الأعضاء الدائمون ----- */
+  const memDone = new Set();
+  function pinMaybeMember(room) {
+    const q = mySeat(); if (!room.pin || room.test || !q) return; const info = pinsInfo[code];
+    if (!info || info.members.some(x => x.n === q.name && x.e === q.emoji) || memDone.has(code + q.name + q.emoji)) return; memDone.add(code + q.name + q.emoji);
+    const c = code, d = db, nm = q.name, em = q.emoji;
+    pinCommit(c, d, x => { const i = x.members.findIndex(y => y.n === nm); if (i >= 0 && x.members[i].e === em) return false; if (i >= 0) x.members[i].e = em; else x.members.push({ n: nm, e: em, at: Date.now() }); }).then(r => { if (r.ok) pinsInfo[c] = r.d; });
+  }
+  const memChips = () => {
+    const info = pinsInfo[code]; if (!info || !R() || !R().pin || !info.members.length) return '';
+    const taken = n => R().players.some(p => p.cid && p.cid !== CID && sameName(p.name, n));
+    return `<section class="panel"><h2>👥 أعضاء الغرفة</h2><p class="st">اضغط على اسمك للدخول بسرعة.</p><div class="mchips">${info.members.map(x => `<button class="mchip" data-a="rm-mem" data-n="${esc(x.n)}"${taken(x.n) ? ' disabled' : ''}>${esc(x.e)} ${esc(x.n)}</button>`).join('')}</div></section>`;
+  };
+  /* ----- المشرفون ----- */
+  async function toggleAdmin(name) {
+    if (!active || !R() || R().host !== CID) return toast('لصاحب الغرفة فقط');
+    const q = R().players.find(p => sameName(p.name, name)); if (!q || !q.cid) return toast('اللاعب يجب أن يكون داخل الغرفة الآن');
+    if (q.cid === CID) return toast('أنت صاحب الغرفة');
+    const on = !(R().adm || []).some(a => a.c === q.cid), c = code, d = db;
+    const w = await act(room => { room.adm = (room.adm || []).filter(a => a.c !== q.cid); if (on) { if (room.adm.length >= 10) return { ok: false, err: 'الحد الأقصى 10 مشرفين' }; room.adm.push({ c: q.cid, n: q.name }); } return { ok: true }; });
+    if (!w || !w.ok) return;
+    const r = await pinCommit(c, d, x => { x.adm = x.adm.filter(a => a.c !== q.cid); if (on) x.adm.push({ c: q.cid, n: q.name }); });
+    if (r.ok) pinsInfo[c] = r.d; toast(on ? `🛡 ${q.name} صار مشرفاً` : `أُزيلت صلاحيات ${q.name}`); if (pstat) render();
+  }
+  /* ----- استعادة الصلاحيات ----- */
+  let precForm = null;
+  const recoverHtml = () => `${head('rm-precx', 'استعادة صلاحيات غرفة')}<main class="wrap"><section class="panel"><p class="st">اكتب كود الغرفة المثبّتة ورمز الاستعادة الذي ظهر لك عند تثبيتها.</p>
+    <input class="inp rin" id="rmrc" autocomplete="off" autocapitalize="characters" placeholder="كود الغرفة" value="${esc(precForm.code)}" aria-label="كود الغرفة">
+    <input class="inp rin" id="rmrs" autocomplete="off" autocapitalize="characters" dir="ltr" placeholder="XXXX-XXXX" value="${esc(precForm.sec)}" aria-label="رمز الاستعادة">
+    <button class="btn" data-a="rm-precok">استعادة</button></section></main>`;
+  async function recoverOk() {
+    const c = ($('#rmrc').value || '').toUpperCase().replace(/\s+/g, ''), sc = $('#rmrs').value; precForm = { code: c, sec: sc };
+    if (!CODE_RE.test(c)) return toast('كود الغرفة 5 خانات'); if (normSecret(sc).length !== 8) return toast('الرمز 8 خانات');
+    const d = ownDb() || (session() || {}).db; if (!d) return toast('اربط Firebase أولاً');
+    if (busy) return; busy = true;
+    try {
+      const g = await pinGet(c, d); if (g.err) return toast(g.err); if (!g.doc || !g.doc.d.sec) return toast('هذه الغرفة ليست مثبّتة أو بلا رمز استعادة');
+      if (g.doc.d.sec !== secHash(sc)) return toast('الرمز غير صحيح');
+      const r = await pinCommit(c, d, x => { x.owner = CID; x.adm = x.adm.filter(a => a.c !== CID); x.gone = false; });
+      if (!r.ok) return toast(r.err || 'تعذّرت الاستعادة');
+      pinsInfo[c] = r.d; pinAddLocal(c, d, r.d); precForm = null; busy = false;
+      const ok = await enter(c, d);
+      if (ok) { const w = await commit(room => { room.host = CID; room.pin = true; return { ok: true }; }); toast(w && w.ok ? '✓ استُعيدت صلاحيات صاحب الغرفة' : 'دخلت الغرفة لكن تعذّر تحديث الصلاحيات'); }
+    } finally { busy = false; }
+  }
+  /* ----- إعدادات محفوظة ----- */
+  async function saveCfg() {
+    if (!isHost() || !R().pin) return; const r0 = R().cfg, lists = Words.BANK.map(b => b.id).filter(id => Words.isSel(id)), at = Date.now();
+    const r = await pinCommit(code, db, x => { x.cfg = { mode: r0.mode, level: r0.level, tl: r0.tl, ta: r0.ta, start: r0.start, lists, at }; });
+    if (!r.ok) return toast(r.err || 'تعذّر الحفظ'); pinsInfo[code] = r.d; await commit(room => { room.pc = at; return { ok: true }; }); toast('💾 حُفظت الإعدادات: تُطبَّق تلقائياً في كل مرة تفتح فيها الغرفة');
+  }
+  function applyCfg(info) {
+    if (!info || !info.cfg || !isHost() || !R() || R().match || testing() || R().pc === info.cfg.at) return;
+    const c = info.cfg, noTeams = !R().players.some(p => p.team);
+    Words.BANK.forEach(b => { if (c.lists.length && Words.isSel(b.id) !== c.lists.includes(b.id)) Words.toggle(b.id); });
+    commit(room => { if (room.match) return { ok: false }; room.cfg.start = c.start; room.cfg.tl = c.tl; room.cfg.ta = c.ta; room.cfg.level = c.level; if (!room.players.some(p => p.team)) room.cfg.mode = c.mode; room.pc = c.at; return { ok: true }; }).then(r => { if (r && r.ok) toast('تم تطبيق إعدادات الغرفة المحفوظة'); });
+  }
+  /* ----- الحذف ----- */
+  async function pinClear(gone) {
+    const c = pstat ? pstat.code : code, d = pstat ? pstat.db : db;
+    const r = await pinCommit(c, d, x => { x.matches = []; x.agg = blankAgg(); if (gone) { x.gone = true; x.archived = true; } });
+    if (!r.ok) return toast(r.err || 'تعذّر التنفيذ'); http('DELETE', `${d}/cnpinlog/${c}.json`);
+    if (gone) { pinRemoveLocal(c, d); delete pinsInfo[c]; pstat = null; toast('حُذفت الغرفة المثبّتة وسجلها'); return route0(); }
+    pinsInfo[c] = r.d; if (pstat) pstat.d = r.d; toast('مُسحت الإحصائيات'); render();
+  }
+  /* ----- الحالة الحية على البطاقة ----- */
+  let live = {};
+  const ago = t => { const m = Math.max(0, Math.round((Date.now() - t) / 6e4)); return m < 1 ? 'الآن' : m < 60 ? `منذ ${m} د` : m < 1440 ? `منذ ${Math.round(m / 60)} س` : `منذ ${Math.round(m / 1440)} يوم`; };
+  const liveText = c => { const v = live[c]; if (!v) return ''; return v.n > 0 ? `🟢 ${v.n} داخل الغرفة${v.m ? ' · مباراة جارية' : v.o ? ' · مباراة انتهت' : ''}` : v.m ? '🟡 مباراة معلّقة' : `⚪ ${v.t ? 'آخر نشاط ' + ago(v.t) : 'فارغة'}`; };
+  async function liveRefresh() {
+    const list = lpins().filter(x => !x.arch); if (!list.length) return;
+    await Promise.all(list.map(async x => { const r = await http('GET', roomUrl(x.db, x.code)); if (!r.ok || !r.j) return; const o = parseDoc(r.j); if (!o) return; const s = o.room.match; live[x.code] = { n: o.room.players.filter(p => p.cid).length, m: !!s && s.phase !== 'over', o: !!s && s.phase === 'over', t: Number(r.j.t) || 0 }; }));
+    if (!active && view === 'room' && sub === 'home' && !pinForm && !pstat && !precForm && !(document.activeElement && document.activeElement.tagName === 'INPUT')) render();
+  }
+  setInterval(() => { if (!active && view === 'room' && sub === 'home' && !document.hidden) { pinsRefresh(); liveRefresh(); } }, 15000);
 
   /* ---------- الشاشات ---------- */
   const head = (act2, title) => `<div class="top"><button class="rb" data-a="${act2}" aria-label="رجوع">✕</button><b>${title}</b><span style="width:44px"></span></div>`;
@@ -7956,11 +8276,12 @@ const Room = (() => {
     <input class="inp rin" id="rmn" maxlength="16" autocomplete="off" enterkeyhint="go" placeholder="اسمك" value="${esc(newName)}" aria-label="اسمك">
     <button class="btn" data-a="rm-enter">${rename ? 'حفظ الاسم' : 'دخول الغرفة'}</button>
     ${r.match ? '<p class="hint">المباراة جارية: إن كنت من لاعبيها فاكتب اسمك نفسه، وإلا فستشاهد حتى يضيفك صاحب الغرفة إلى فريق.</p>' : ''}</section>
+    ${memChips()}
     ${here ? `<p class="st rhere">في الغرفة الآن: ${here}</p>` : ''}
     <button class="btn gr" data-a="rm-watch">👀 أشاهد فقط</button></main>`;
   }
   function row(p, k, host, scope) {
-    const joined = !p.cid ? '<em class="rj">غادر</em>' : p.cid === R().host ? '<em class="rj on">👑 صاحب الغرفة</em>' : '<em class="rj on">✓ دخل</em>';
+    const joined = !p.cid ? '<em class="rj">غادر</em>' : p.cid === R().host ? '<em class="rj on">👑 صاحب الغرفة</em>' : (R().adm || []).some(a => a.c === p.cid) ? '<em class="rj on">🛡 مشرف</em>' : '<em class="rj on">✓ دخل</em>';
     return `<div class="pl"><span class="nm"><span>${p.leader ? '★ ' : ''}${esc(p.emoji)} ${esc(p.name)}${p.cid && p.cid === meCid() ? ' <small>(أنت)</small>' : ''}</span>${joined}</span>${host ? `
     ${duoRoom() ? '' : `<button class="pb b" data-a="${scope}t" data-k="${k}" data-t="b" aria-pressed="${p.team === 'b'}" aria-label="${esc(p.name)} مع الفريق الأزرق">🔵</button>`}
     <button class="pb r" data-a="${scope}t" data-k="${k}" data-t="r" aria-pressed="${p.team === 'r'}" aria-label="${esc(p.name)} مع الفريق الأحمر">🔴</button>
@@ -7979,7 +8300,7 @@ const Room = (() => {
     const trial = `<section class="panel rtest-info"><h2>🧪 غرفة تجربة</h2><p class="st"><b class="ok">✓ الاتصال بقاعدة البيانات يعمل.</b><br>اللاعبون هنا وهميون. اختر من الشريط أسفل الشاشة من تريد أن تلعب بدوره، وعلامة <span class="rdue">الدور</span> تدل على من عليه التصرف الآن.</p></section>`;
     const nobody = !test && host && !r.players.some(p => p.cid !== CID);
     const pi = r.pin ? pinsInfo[code] || { name: 'غرفة مثبّتة', emoji: '📌', color: PCOLORS[0] } : null;
-    const pinBox = test ? '' : pi ? `<section class="panel pbanner" style="--pc:${esc(pi.color)}"><i>${esc(pi.emoji)}</i><div><h2>${esc(pi.name)}${pi.archived ? ' · مؤرشفة' : ''}</h2><p class="st">غرفة مثبّتة · الكود ثابت دائماً</p></div>${host ? `<div class="sm"><button class="btn bl" data-a="rm-pedit">✏ تعديل</button><button class="btn gr" data-a="rm-parc">${pi.archived ? 'إعادة' : 'أرشفة'}</button></div>` : ''}</section>` : host ? `<button class="btn gr" data-a="rm-ppin">📌 تثبيت هذه الغرفة (كود ثابت وإحصائيات)</button>` : '';
+    const pinBox = test ? '' : pi ? `<section class="panel pbanner" style="--pc:${esc(pi.color)}"><i>${esc(pi.emoji)}</i><div><h2>${esc(pi.name)}${pi.archived ? ' · مؤرشفة' : ''}</h2><p class="st">غرفة مثبّتة · الكود ثابت دائماً</p><button class="btn bl" data-a="rm-pstat">📊 إحصائيات الغرفة</button></div>${host ? `<div class="sm"><button class="btn bl" data-a="rm-pedit">✏ تعديل</button><button class="btn gr" data-a="rm-parc">${pi.archived ? 'إعادة' : 'أرشفة'}</button><button class="btn gr" data-a="rm-psave">💾 حفظ إعداداتي</button>${r.host === CID ? '<button class="btn gr" data-a="rm-pnewsec">🔑 رمز استعادة جديد</button>' : ''}</div>` : ''}</section>` : host ? `<button class="btn gr" data-a="rm-ppin">📌 تثبيت هذه الغرفة (كود ثابت وإحصائيات)</button>` : '';
     return `${head('rm-exit', test ? 'تجربة الغرفة' : 'غرفة الانتظار')}<main class="wrap">
     ${pinBox}
     ${test ? trial : invite}
@@ -7997,8 +8318,10 @@ const Room = (() => {
     <div class="dock"><p class="st ok" role="status">${err ? 'صاحب الغرفة يجهّز الفرق…' : 'بانتظار صاحب الغرفة ليبدأ المباراة…'}</p></div>`}</main>`;
   }
   function html() {
+    if (precForm) return recoverHtml();
     if (pinForm) return pinFormHtml();
-    if (!active && sub === 'home' && Date.now() - pinsAt > 15000) { pinsAt = Date.now(); setTimeout(pinsRefresh, 0); }
+    if (pstat) return pstatHtml();
+    if (!active && sub === 'home' && Date.now() - pinsAt > 15000) { pinsAt = Date.now(); setTimeout(() => { pinsRefresh(); liveRefresh(); }, 0); }
     if (!active && sub !== 'db' && sub !== 'loading') sub = 'home';
     if (sub === 'loading') return `${head('rm-cancel', 'الغرفة')}<main class="wrap"><section class="panel"><p class="st" role="status">جارٍ الدخول إلى الغرفة ${code}…</p></section></main>`;
     if (sub === 'db') return dbHtml();
@@ -8052,7 +8375,7 @@ const Room = (() => {
   function endFooterButtons() {
     return `${isHost() ? '<button class="end" style="flex:1;background:linear-gradient(#4cc4f5,#0b86c9)" data-a="again">مباراة جديدة</button>' : '<span class="rwait">بانتظار صاحب الغرفة…</span>'}<button class="end" style="flex:1" data-a="menu">${testing() ? 'إنهاء التجربة' : 'خروج'}</button>`;
   }
-  const endFooter = () => `<div class="rfoot">${isHost() ? '<button class="btn" data-a="again">مباراة جديدة</button>' : ''}<button class="btn gr" data-a="board">عرض اللوحة</button><button class="btn bl" data-a="menu">${testing() ? 'إنهاء التجربة' : 'خروج من الغرفة'}</button></div>`;
+  const endFooter = () => `<div class="rfoot">${isHost() ? '<button class="btn" data-a="again">مباراة جديدة</button>' : ''}<button class="btn gr" data-a="board">عرض اللوحة</button>${R() && R().pin ? '<button class="btn gr" data-a="rm-pstat">📊 إحصائيات الغرفة</button>' : ''}<button class="btn bl" data-a="menu">${testing() ? 'إنهاء التجربة' : 'خروج من الغرفة'}</button></div>`;
 
   /* تعديل الأدوار أثناء المباراة */
   function manageModal() {
@@ -8142,7 +8465,24 @@ const Room = (() => {
     if (a === 'rm-pem') { const i = $('#rmpn'); if (i) pinForm.name = i.value; pinForm.emoji = b.dataset.v; return render(); }
     if (a === 'rm-pcl') { const i = $('#rmpn'); if (i) pinForm.name = i.value; pinForm.color = b.dataset.v; return render(); }
     if (a === 'rm-pformok') return pinFormOk();
+    if (a === 'rm-prec') { precForm = { code: '', sec: '' }; return render(); }
+    if (a === 'rm-precx') { precForm = null; return render(); }
+    if (a === 'rm-precok') return recoverOk();
+    if (a === 'rm-seccopy') return copyText(b.dataset.s);
+    if (a === 'rm-pclr' || a === 'rm-pdel') { if (!pstat || !isPinAdm(pstat.d)) return; const del = a === 'rm-pdel'; return openModal(`<h3>${del ? 'حذف الغرفة المثبّتة نهائياً؟' : 'مسح الإحصائيات؟'}</h3><p>${del ? 'تُحذف الغرفة من قوائم الجميع وتُمسح إحصائياتها وأرشيفها.' : 'تُمسح كل المباريات والأرقام والأرشيف، وتبقى الغرفة وأعضاؤها.'} لا يمكن التراجع.</p><button class="btn" data-a="${del ? 'rm-pdelok' : 'rm-pclrok'}">${del ? 'حذف نهائياً' : 'مسح'}</button><button class="btn gr" data-a="back">تراجع</button>`); }
+    if (a === 'rm-pclrok') { closeModal(); return pinClear(false); }
+    if (a === 'rm-pdelok') { closeModal(); return pinClear(true); }
+    if (a === 'rm-mem') { newName = b.dataset.n; return enterName(); }
+    if (a === 'rm-pstat') { const x = b.dataset.c ? lpins().find(y => y.code === b.dataset.c) : { code, db }; if (x) pstatOpen(x.code, x.db); return; }
+    if (a === 'rm-pstx') { pstat = null; return route0(); }
+    if (a === 'rm-ptab') { if (pstat) { pstat.tab = b.dataset.v; render(); } return; }
+    if (a === 'rm-pmatch') return pmatchOpen(b.dataset.i);
+    if (a === 'rm-pcopy') { if (pstat && pstat.d) copyText(pstatText(pstat.d)); return; }
+    if (a === 'rm-pimg') { if (pstat && pstat.d) pstatShareImg(pstat.d); return; }
     if (!active) return;
+    if (a === 'rm-padm') return toggleAdmin(b.dataset.n);
+    if (a === 'rm-psave') return saveCfg();
+    if (a === 'rm-pnewsec') { if (R().host !== CID || !R().pin) return; const sec = mkSecret(), sh = secHash(sec); return pinCommit(code, db, x => { x.sec = sh; }).then(r => { if (!r.ok) return toast(r.err || 'تعذّر الحفظ'); pinsInfo[code] = r.d; showSecret(sec, r.d.name); }); }
     if (a === 'rm-ppin') { if (!isHost() || testing()) return; pinForm = { name: '', emoji: PEMOJI[0], color: PCOLORS[0], code: '', db, fromRoom: true }; return render(); }
     if (a === 'rm-pedit') { const x = pinsInfo[code] || {}; pinForm = { name: x.name || '', emoji: x.emoji || PEMOJI[0], color: x.color || PCOLORS[0], code, db, fromRoom: false }; return render(); }
     if (a === 'rm-parc') { if (!isHost()) return; return openModal(`<h3>أرشفة الغرفة؟</h3><p>تختفي من القائمة الرئيسية ويبقى كودها وإحصائياتها، ويمكن إعادتها لاحقاً.</p><button class="btn" data-a="rm-parcok">أرشفة</button><button class="btn gr" data-a="back">تراجع</button>`); }
