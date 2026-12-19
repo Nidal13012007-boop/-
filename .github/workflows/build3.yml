@@ -1,0 +1,61 @@
+name: Build APK
+
+on:
+  push:
+    branches: [ main, master ]
+  workflow_dispatch:
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Copy site files into www
+        run: |
+          mkdir www
+          for f in *; do
+            case "$f" in
+              www|android|node_modules|package.json|package-lock.json|capacitor.config.json|README*) ;;
+              *) cp -r "$f" www/ ;;
+            esac
+          done
+
+      - name: Install dependencies
+        run: npm install
+
+      - name: Add Android platform
+        run: |
+          npx cap add android
+          npx cap sync android
+
+      - name: Add microphone permissions
+        run: |
+          sed -i 's#</manifest>#    <uses-permission android:name="android.permission.RECORD_AUDIO" />\n    <uses-permission android:name="android.permission.MODIFY_AUDIO_SETTINGS" />\n</manifest>#' android/app/src/main/AndroidManifest.xml
+          grep -n "AUDIO" android/app/src/main/AndroidManifest.xml
+
+      - name: Use fixed signing key
+        run: |
+          mkdir -p ~/.android
+          echo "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" | base64 -d > ~/.android/debug.keystore
+
+      - name: Build debug APK
+        working-directory: android
+        run: |
+          chmod +x gradlew
+          ./gradlew assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: app-apk
+          path: android/app/build/outputs/apk/debug/app-debug.apk
